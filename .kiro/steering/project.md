@@ -52,7 +52,7 @@ Fictitious example, to be refined with the product owner:
 
 ## Toolchain
 - API: .NET 10 LTS (`net10.0`), SDK pinned with `global.json`.
-- Database: PostgreSQL 19 on localhost, through EF Core and Npgsql. Connection strings only in user-secrets or environment variables.
+- Database: PostgreSQL 14 on localhost, through EF Core and Npgsql. Use no feature newer than 14. Connection strings only in user-secrets or environment variables.
 - Front-ends: Node.js 26. The machine's global Node is 20 and must stay unchanged for other projects.
   Before any npm or ng command, prepend the portable Node 26 to `PATH` in that terminal only:
   `$env:Path = "C:\Users\84961\tools\node-26;" + $env:Path`. Never change the system PATH or install Node globally.

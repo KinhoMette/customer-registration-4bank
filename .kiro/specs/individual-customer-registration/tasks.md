@@ -48,7 +48,8 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
     - _Requirements: 3.1, 3.5, 3.7, 4.3, 5.3, 6.2, 7.2, 7.5, 8.7, 14.3_
 
 - [ ] 4. Implement persistence
-  - Prerequisite: PostgreSQL 19 installed and running on localhost, installed by the owner.
+  - Prerequisite: PostgreSQL 14 running and listening on localhost only (installed: 14.24, service `postgresql-x64-14`).
+  - Confirm that the Npgsql 10.x provider works with PostgreSQL 14 before writing the migration.
   - Write `api/db/setup-local.sql` (database and the owner and app roles, passwords passed as `psql` variables). The owner runs it once.
   - EF Core context on Npgsql with `customers` and `consent_records`, `numeric(12,2)` money, `bytea` ciphertext, a unique index on `ssn_hmac`, and the first migration. Apply grants so the app role has no `UPDATE` or `DELETE` on `consent_records`.
   - Connection strings from user-secrets only. Keep EF Core sensitive data logging off. Add no update or delete path for consent records.
