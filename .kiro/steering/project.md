@@ -16,8 +16,12 @@ Credit analysis calls are mocked or fictitious.
 
 ## Domain (US format)
 - Addresses (state, ZIP), phone (+1), SSN, dates MM/DD/YYYY, amounts in USD.
-- Do not invent business rules. Record doubts and assumptions in `docs/open-questions.md`
-  (create it when the first one appears), labeled "assumption" or "question".
+- The owner delegated routine business decisions to the AI. Decide, then record the rule and its
+  rationale in `docs/open-questions.md` with status `decided-ai`. Escalate to the owner only
+  critical items or items with large impact. Check this file before proposing or implementing a rule.
+- Status meanings: `decision` = approved by the owner, `decided-ai` = working rule the owner can
+  change, `question` and `assumption` = not decided. Never present them as legal conclusions.
+- Business rules are not decided silently: anything not recorded in that file is not a rule yet.
 
 ### Draft customer data (illustrative, not final)
 Fictitious example, to be refined with the product owner:
