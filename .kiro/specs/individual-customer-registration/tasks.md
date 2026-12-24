@@ -18,7 +18,8 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
 ## Tasks
 
 - [ ] 1. Create the API solution skeleton
-  - Create `api/` with a minimal-API project and a test project, and a `.gitignore` for `bin/`, `obj/`, and `api/data/`.
+  - Prerequisite: .NET 11 SDK installed by the owner.
+  - Create `api/` with a minimal-API project and a test project targeting `net11.0`, a `global.json` pinning the .NET 11 SDK, and a `.gitignore` for `bin/`, `obj/`, and `api/data/`.
   - Configure localhost-only binding, the HTTPS dev certificate, a 32 KB body limit, `Cache-Control: no-store` and security headers, and a CORS allowlist from configuration.
   - Add the problem-details error handler for every environment.
   - _Requirements: 1.5, 11.6, 11.7, 11.8, 12.1, 12.3_
@@ -69,7 +70,8 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
   - Run `dotnet build` and `dotnet test` and report the real results. Ask the owner before continuing.
 
 - [ ] 8. Build the Angular front-end
-  - [ ] 8.1 Create the Angular app skeleton with an API base URL setting and no analytics
+  - [ ] 8.1 Create the Angular 22 app skeleton with an API base URL setting and no analytics
+    - Prerequisite: Node.js 26 installed by the owner. Add `.nvmrc` and `engines` for Node 26.
     - _Requirements: 13.8_
   - [ ] 8.2 Build the registration form
     - Sections, labels, masks, conditional fields, years-and-months conversion, MM/DD/YYYY to ISO conversion. Hidden fields are not sent.
@@ -81,7 +83,8 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
     - _Requirements: 13.3, 13.4, 13.5, 13.7_
 
 - [ ] 9. Build the React front-end
-  - [ ] 9.1 Create the React and TypeScript app skeleton with an API base URL setting and no analytics
+  - [ ] 9.1 Create the React and TypeScript app skeleton with Vite, an API base URL setting, and no analytics
+    - Prerequisite: Node.js 26 installed by the owner. Add `.nvmrc` and `engines` for Node 26.
     - _Requirements: 13.8_
   - [ ] 9.2 Build the registration form with the same behavior as task 8.2
     - _Requirements: 5.6, 13.1, 13.2, 13.3, 13.4, 13.7_

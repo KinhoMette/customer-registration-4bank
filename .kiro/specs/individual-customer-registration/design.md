@@ -24,15 +24,16 @@ React UI (web-react/) ──────┘
 
 | Area | Choice | Why |
 |---|---|---|
-| API runtime | ASP.NET Core on the current .NET LTS, minimal APIs | Small surface (two endpoints). No controllers needed. |
+| API runtime | ASP.NET Core on .NET 11 (`net11.0`), minimal APIs. SDK pinned with `global.json` | Latest .NET release (Nov 2026). As an STS release it is supported until Nov 14, 2028, the same end date as .NET 10 LTS. Two endpoints, so no controllers. |
+| Node.js | Node.js 26 (Active LTS), pinned with `.nvmrc` and `engines` in each `package.json` | Latest LTS line, required range for Angular 22 includes `^26.0.0`. |
 | Validation | Hand-written validator classes, no library | Rules are conditional and need exact error codes. Avoids a dependency. |
 | Persistence | EF Core with SQLite | Single file, no server, enough for a local learning project. Supports a unique index for duplicates. |
 | Encryption | AES-GCM from `System.Security.Cryptography` | Authenticated encryption, built into .NET, no dependency. |
 | Duplicate hash | HMAC-SHA256 from `System.Security.Cryptography` | Keyed hash, built in. |
 | Clock | `TimeProvider` (built in) | Lets tests fix the date. |
 | API tests | xUnit, `Microsoft.AspNetCore.Mvc.Testing` | Standard for ASP.NET Core integration tests. |
-| Angular | Current stable Angular, reactive forms | Version fixed when the Angular task starts. |
-| React | Current stable React with TypeScript and Vite | Version fixed when the React task starts. |
+| Angular | Angular 22 (latest major), reactive forms, TypeScript as required by Angular 22 (6.0.x) | Latest stable major. Exact minor fixed by the CLI when task 8.1 starts. |
+| React | Latest stable React with TypeScript, created with `create-vite` (`react-ts` template) | Exact versions fixed by the template when task 9.1 starts. |
 
 Dependencies are listed for approval in `tasks.md`. Libraries such as FluentValidation, AutoMapper, or a repository layer are intentionally not used.
 
