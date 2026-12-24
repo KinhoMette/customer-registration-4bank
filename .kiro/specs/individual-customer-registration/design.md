@@ -1,12 +1,16 @@
-# Design: Individual customer registration (US)
+# Design Document
 
 Status: draft for owner review. Implements `requirements.md` in this folder. Rules come from `docs/open-questions.md`. The API contract draft is `docs/api/openapi.yaml`.
 
 Nothing in this design is built yet. Creating projects and adding dependencies require owner approval of this design and of the tasks.
 
-## 1. Overview
+## Overview
 
-```
+Individual customer registration in US format. One ASP.NET Core API owns all rules and data. An Angular UI and a React UI submit the same form to it.
+
+## Architecture
+
+```text
 Angular UI (web-angular/) ──┐
                             ├── HTTPS/JSON ──> ASP.NET Core API (api/) ──> SQLite file (local)
 React UI (web-react/) ──────┘
@@ -16,7 +20,7 @@ React UI (web-react/) ──────┘
 - One API owns all rules and data. The two UIs are clients of the same contract.
 - Local development only (C2). The API listens on localhost.
 
-## 2. Technology choices
+### Technology choices
 
 | Area | Choice | Why |
 |---|---|---|
@@ -32,9 +36,9 @@ React UI (web-react/) ──────┘
 
 Dependencies are listed for approval in `tasks.md`. Libraries such as FluentValidation, AutoMapper, or a repository layer are intentionally not used.
 
-## 3. API
+## Components and Interfaces
 
-### Endpoints
+### API endpoints
 
 | Method | Path | Success | Errors |
 |---|---|---|---|
@@ -69,7 +73,7 @@ These close gaps G2 to G25 from `docs/qa/test-plan.md`. They are recorded as `de
 - **Money (G20):** JSON number. Values with more than two decimals are rejected.
 - **GUID (G21):** the all-zero GUID is a well-formed ID and returns 404.
 
-### Error format (R12, G17)
+### Error format (Requirement 12, G17)
 
 RFC 9457 problem details:
 
@@ -95,7 +99,7 @@ RFC 9457 problem details:
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
 - CORS: only the origins in configuration, by default `https://localhost:4200` (Angular) and `https://localhost:5173` (React).
 
-## 4. Data model
+## Data Models
 
 SQLite file outside version control (`api/data/`, ignored by git).
 
@@ -134,14 +138,14 @@ SQLite file outside version control (`api/data/`, ignored by git).
 | ip_address | text |
 | user_agent | text(256), nullable |
 
-## 5. Sensitive data handling
+## Sensitive Data Handling
 
 - **Keys:** `Crypto:EncryptionKey` and `Crypto:HmacKey`, base64, at least 32 bytes each, from user-secrets in development or environment variables. Never in `appsettings*.json`. Startup fails when a key is missing, too short, or both keys are equal (R11.3, G12).
 - **Key version:** one byte stored with each ciphertext, so a future rotation can tell keys apart. Rotation itself is out of scope.
 - **Logging:** no request or response body logging, EF Core sensitive data logging off, exception messages are not logged with parameters. Log entries contain the route, status, duration, and customer ID only.
 - **Response model:** `CustomerResponse` has `ssnLast4` and no field for the full SSN, ID number, consent record, hash, or ciphertext.
 
-## 6. Front-ends
+## Front-end Components
 
 Both UIs implement the same screen. Shared definitions in this design are the oracle for parity tests (G18).
 
@@ -190,13 +194,22 @@ Both UIs implement the same screen. Shared definitions in this design are the or
 - **Storage:** form state in memory only. Nothing in local storage, session storage, URLs, or the console. No analytics or error tracking.
 - **Autocomplete:** `off` for SSN and ID number. Standard tokens for name, email, phone, address, and birthday.
 
-## 7. Testing
+## Error Handling
+
+- 400 with one entry per failing field, all errors returned together.
+- 409 for a duplicate SSN, with no data about the existing customer.
+- 404 for an unknown customer, 400 for a malformed ID, 413 for a body over 32 KB, 415 for a wrong content type.
+- 500 with a generic problem body. No stack traces or internal details in any environment.
+- The API does not start when a key is missing, shorter than 32 bytes, or equal to the other key.
+- The UIs keep the entered values on network failure and show an accessible error.
+
+## Testing Strategy
 
 - API unit tests for each validator and the crypto helpers. API integration tests through `WebApplicationFactory` with a temporary SQLite database, fixed `TimeProvider`, and test keys.
 - Component tests in each UI for field rendering, error display, and conditional fields.
 - The full case list and traceability are in `docs/qa/test-plan.md`.
 - SSN fixtures that must pass validation use `987-65-4320` to `987-65-4329`. Several secondary sources describe this range as reserved for advertising. The SSA page itself was not checked, so it is recorded as partly verified.
 
-## 8. Out of scope for this design
+## Out of Scope
 
 Authentication, rate limiting, deployment, key rotation, retention and purge, consent revocation, credit mock, MCP server. See `docs/security/review.md` for what changes before any deployment.

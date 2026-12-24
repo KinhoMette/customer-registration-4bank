@@ -50,6 +50,10 @@ Fictitious example, to be refined with the product owner:
 - Never claim tests passed unless they were run. If not run, say so.
 - When finishing, report: changed files, checks executed, and pending items.
 
+## Git
+- After each set of changes, commit them with an English commit message. Do not wait for review; fixes go in a follow-up commit.
+- Stage files by name. Do not push, amend, or rewrite history unless the owner asks.
+
 ## Security, privacy, accessibility
 - Never use real personal data or real credentials in code, tests, examples, or logs.
   Use clearly fictitious data (invalid SSN, `example.com`, 555 phone numbers).
