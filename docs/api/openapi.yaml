@@ -15,6 +15,10 @@ paths:
     post:
       operationId: createCustomer
       summary: Register an individual customer
+      description: |
+        Validates every field, then stores the customer and the credit inquiry consent in one transaction.
+        All validation errors are returned together. A duplicate SSN returns 409 and stores nothing,
+        so a repeated call cannot create a second customer.
       requestBody:
         required: true
         content:
@@ -78,6 +82,9 @@ paths:
     get:
       operationId: getCustomer
       summary: Read one customer with masked sensitive values
+      description: |
+        Returns one customer by ID. The SSN is reduced to its last four digits. The ID number,
+        the consent record, hashes, and ciphertext are never returned.
       parameters:
         - name: id
           in: path
@@ -277,37 +284,57 @@ components:
           description: Must be true. Placeholder consent text, version consent-v0-placeholder.
     CustomerResponse:
       type: object
-      description: Never contains the full SSN, the ID number, the consent record, hashes, or ciphertext.
+      description: |
+        Never contains the full SSN, the ID number, the consent record, hashes, or ciphertext.
+        x-data-classification marks each field for future consumers such as an MCP server:
+        public (safe to show), personal (identifies a person), sensitive (financial or identity data).
       required: [id, createdAtUtc, name, dateOfBirth, ssnLast4, email, phone, address, housing, employment, grossAnnualIncome, governmentId]
       properties:
         id:
           type: string
           format: uuid
+          x-data-classification: public
         createdAtUtc:
           type: string
           format: date-time
+          x-data-classification: public
         name:
-          $ref: '#/components/schemas/PersonName'
+          allOf:
+            - $ref: '#/components/schemas/PersonName'
+          x-data-classification: personal
         dateOfBirth:
           type: string
           format: date
+          x-data-classification: sensitive
         ssnLast4:
           type: string
           pattern: '^[0-9]{4}$'
+          x-data-classification: sensitive
         email:
           type: string
+          x-data-classification: personal
         phone:
           type: string
           description: E.164, for example +15125550198
+          x-data-classification: personal
         address:
-          $ref: '#/components/schemas/AddressRequest'
+          allOf:
+            - $ref: '#/components/schemas/AddressRequest'
+          x-data-classification: personal
         housing:
-          $ref: '#/components/schemas/HousingRequest'
+          allOf:
+            - $ref: '#/components/schemas/HousingRequest'
+          x-data-classification: sensitive
         employment:
-          $ref: '#/components/schemas/EmploymentRequest'
+          allOf:
+            - $ref: '#/components/schemas/EmploymentRequest'
+          x-data-classification: personal
         grossAnnualIncome:
-          $ref: '#/components/schemas/Money'
+          allOf:
+            - $ref: '#/components/schemas/Money'
+          x-data-classification: sensitive
         governmentId:
+          x-data-classification: personal
           type: object
           required: [type, issuingAuthority, expirationDate]
           properties:
@@ -328,6 +355,9 @@ components:
           type: string
         status:
           type: integer
+        traceId:
+          type: string
+          description: Request trace identifier for support and logs. Contains no customer data.
     ValidationProblem:
       allOf:
         - $ref: '#/components/schemas/Problem'

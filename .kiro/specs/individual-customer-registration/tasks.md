@@ -9,9 +9,9 @@ Before task 1, the owner approves `requirements.md`, `design.md`, and the contra
 Each task ends with a report: changed files, checks executed and not executed, pending items. Tests are counted as passed only when they were run.
 
 Dependencies that need owner approval when their task starts:
-- API: `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` (migrations), `xunit`, `Microsoft.AspNetCore.Mvc.Testing`.
-- Angular: Angular CLI defaults only.
-- React: Vite React TypeScript template defaults, plus Vitest with React Testing Library.
+- API: `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` (migrations), `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, and `YamlDotNet` (test project only, for the contract drift test).
+- Angular: Angular CLI defaults, plus `openapi-typescript` and `axe-core` as dev dependencies.
+- React: Vite React TypeScript template defaults, plus Vitest, React Testing Library, `openapi-typescript`, and `axe-core` as dev dependencies.
 
 Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-dev` in `web-angular/`. Task 9 uses `react-dev` in `web-react/`. Task 10 uses `security-privacy` in `docs/security/`. Task 11 uses `qa` in `docs/qa/` and `tests/e2e/`. Tasks 8 and 9 can run in parallel once the contract is frozen.
 
@@ -64,6 +64,7 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
   - Use `WebApplicationFactory` with a temporary database, a fixed clock (2025-06-15T12:00:00Z), and test keys.
   - Cover contract shape, status codes, error format, over-posting, size limit, content type, duplicate and concurrent duplicate, consent storage, CORS, and headers.
   - Leak checks: sentinel SSN and ID number absent from responses, captured logs, and error bodies. No plaintext SSN or ID number in the database file.
+  - Contract drift test: read `docs/api/openapi.yaml` and check paths, operations, status codes, and response property names against the running API. Check that the error code catalog matches `x-error-codes`.
   - _Requirements: 1.1, 1.3, 1.4, 1.5, 2.1, 2.4, 9.3, 10.1, 10.3, 11.4, 11.5, 11.7, 11.8, 12.2, 14.1_
 
 - [ ] 7. Checkpoint: owner review of the API
@@ -72,6 +73,7 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
 - [ ] 8. Build the Angular front-end
   - [ ] 8.1 Create the Angular 22 app skeleton with an API base URL setting and no analytics
     - Prerequisite: Node.js 26 on `PATH` for the terminal (portable copy in `C:\Users\84961\tools\node-26`). Add `.nvmrc` and `engines` for Node 26.
+    - Add `npm run generate:api` with `openapi-typescript`, generate `src/api/schema.ts` from `docs/api/openapi.yaml`, and write the typed `createCustomer` and `getCustomer` client with `HttpClient`.
     - _Requirements: 13.8_
   - [ ] 8.2 Build the registration form
     - Sections, labels, masks, conditional fields, years-and-months conversion, MM/DD/YYYY to ISO conversion. Hidden fields are not sent.
@@ -85,6 +87,7 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
 - [ ] 9. Build the React front-end
   - [ ] 9.1 Create the React and TypeScript app skeleton with Vite, an API base URL setting, and no analytics
     - Prerequisite: Node.js 26 on `PATH` for the terminal (portable copy in `C:\Users\84961\tools\node-26`). Add `.nvmrc` and `engines` for Node 26.
+    - Add `npm run generate:api` with `openapi-typescript`, generate `src/api/schema.ts` from `docs/api/openapi.yaml`, and write the typed `createCustomer` and `getCustomer` client with `fetch`.
     - _Requirements: 13.8_
   - [ ] 9.2 Build the registration form with the same behavior as task 8.2
     - _Requirements: 5.6, 13.1, 13.2, 13.3, 13.4, 13.7_

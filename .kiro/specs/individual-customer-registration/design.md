@@ -35,7 +35,44 @@ React UI (web-react/) ──────┘
 | Angular | Angular 22 (latest major), reactive forms, TypeScript as required by Angular 22 (6.0.x) | Latest stable major. Exact minor fixed by the CLI when task 8.1 starts. |
 | React | Latest stable React with TypeScript, created with `create-vite` (`react-ts` template) | Exact versions fixed by the template when task 9.1 starts. |
 
-Dependencies are listed for approval in `tasks.md`. Libraries such as FluentValidation, AutoMapper, or a repository layer are intentionally not used.
+Dependencies are listed for approval in `tasks.md`. Libraries such as FluentValidation, AutoMapper, MediatR, or a repository layer are intentionally not used.
+
+### Repository layout
+
+```text
+customer-registration-4bank/
+├── .kiro/                      steering, agents, specs (owner only)
+├── docs/
+│   ├── api/openapi.yaml        API contract: single source of truth for all clients
+│   ├── open-questions.md       questions, assumptions, decisions
+│   ├── decisions/              longer decision records, when needed
+│   ├── qa/                     test plan and findings
+│   └── security/               classification and reviews
+├── api/
+│   ├── global.json             pins the .NET 10 SDK
+│   ├── CustomerRegistration.slnx
+│   ├── src/CustomerRegistration.Api/
+│   │   ├── Program.cs          host setup, middleware, endpoint mapping
+│   │   ├── Customers/          endpoints, request and response records, validator, normalizer
+│   │   ├── Consent/            consent record and placeholder text version
+│   │   ├── Security/           key options, AES-GCM protector, SSN HMAC
+│   │   ├── Data/               DbContext, entities, migrations
+│   │   └── Errors/             error codes, messages, problem-details writer
+│   ├── tests/CustomerRegistration.Api.Tests/
+│   │   ├── Unit/               validators, normalizer, crypto
+│   │   ├── Integration/        HTTP tests with WebApplicationFactory
+│   │   └── Support/            request builder, fixed clock, test keys, log capture
+│   └── data/                   local SQLite file (git-ignored)
+├── web-angular/                Angular 22 app
+├── web-react/                  React + TypeScript app (Vite)
+├── tests/e2e/                  cross-component tests (task 11)
+├── .editorconfig
+└── .gitignore
+```
+
+- One API project organized by feature folders, not by technical layers. Two endpoints do not justify separate Domain, Application, and Infrastructure projects.
+- Each component has its own folder, build, and dependencies, matching the agents' folder ownership.
+- `docs/api/openapi.yaml` lives outside every component, because the API, both UIs, QA, and the future MCP server all read it.
 
 ## Components and Interfaces
 
@@ -56,6 +93,15 @@ No list, search, update, or delete endpoints (R2.5). Full schemas are in `docs/a
 4. Validation of every field. All errors are collected and returned together (R1.2).
 5. Only for a fully valid request: compute the SSN HMAC and insert. A unique index on the HMAC turns a duplicate into a 409, including the concurrent case (R10.3). Validation comes first, so a 409 is only possible for a valid request.
 6. One database transaction stores the customer and the consent record.
+
+### Validation strategy
+
+- **Where:** only in the API. The UIs never decide whether data is valid (Requirement 13.6).
+- **Shape:** one `CustomerRequestValidator` class with one method per section (name, identity, contact, address, housing, employment, government ID, consent). Each method appends `FieldError(field, code)` to a list. No exceptions for validation failures.
+- **Steps:** the endpoint calls the normalizer, then the validator. A non-empty error list becomes a 400 problem response. An empty list continues to persistence.
+- **Error catalog:** `Errors/ErrorCodes.cs` holds every code with its fixed English message. The same list appears as `x-error-codes` in the contract. A unit test fails if the two lists differ.
+- **Dates:** all "today" checks use the injected `TimeProvider`, converted to a UTC `DateOnly` once per request.
+- **Framework errors:** malformed JSON, wrong types, a wrong content type, and an oversized body are caught before the validator and mapped to the same problem format, with no submitted values.
 
 ### Validation details that refine the requirements
 
@@ -146,6 +192,17 @@ SQLite file outside version control (`api/data/`, ignored by git).
 - **Logging:** no request or response body logging, EF Core sensitive data logging off, exception messages are not logged with parameters. Log entries contain the route, status, duration, and customer ID only.
 - **Response model:** `CustomerResponse` has `ssnLast4` and no field for the full SSN, ID number, consent record, hash, or ciphertext.
 
+## Contract Consumption
+
+The contract is written first (`docs/api/openapi.yaml`), approved, and frozen. The API implements it, and the UIs consume it.
+
+- **Types in the UIs:** each UI generates its TypeScript types from `docs/api/openapi.yaml` with `openapi-typescript` (dev dependency, pending approval), through an `npm run generate:api` script. The generated file (`src/api/schema.ts` in each app) is committed. After a contract change, the script runs again and the TypeScript compiler shows every place that breaks.
+- **HTTP calls:** each UI writes a small hand-made client with two functions, `createCustomer` and `getCustomer`, typed with the generated types. Angular uses `HttpClient`. React uses `fetch`. No generated client library.
+- **Error handling in the UIs:** both read the same `ValidationProblem` shape and map `errors[].field` to form controls by the same JSON paths.
+- **API base URL:** configuration per app (Angular environment file, Vite `VITE_API_BASE_URL`). Default `https://localhost:7001`.
+- **API side:** the API does not generate the contract. An integration test reads `docs/api/openapi.yaml` and checks that every path, operation, status code, and response property name exists in the running API's responses (YAML parsing needs `YamlDotNet` as a test-only dependency, pending approval). This catches drift between the contract and the code.
+- **Labels and display names:** they are UI concerns and are not in the contract. Each UI keeps its own copy of the table below. The e2e parity tests (task 11) compare both UIs against this design.
+
 ## Front-end Components
 
 Both UIs implement the same screen. Shared definitions in this design are the oracle for parity tests (G18).
@@ -206,10 +263,36 @@ Both UIs implement the same screen. Shared definitions in this design are the or
 
 ## Testing Strategy
 
-- API unit tests for each validator and the crypto helpers. API integration tests through `WebApplicationFactory` with a temporary SQLite database, fixed `TimeProvider`, and test keys.
-- Component tests in each UI for field rendering, error display, and conditional fields.
-- The full case list and traceability are in `docs/qa/test-plan.md`.
+The full case list and traceability are in `docs/qa/test-plan.md`. Most tests sit in the API, because the API owns the rules.
+
+| Level | Where | Tool | What it covers |
+|---|---|---|---|
+| API unit | `api/tests/.../Unit` | xUnit | Every validation rule and boundary, normalizer, AES-GCM and HMAC helpers, error catalog matches the contract |
+| API integration | `api/tests/.../Integration` | xUnit, `WebApplicationFactory` | HTTP status codes and bodies, problem format, duplicate and concurrent duplicate, consent row stored, headers, CORS, size limit, contract drift test |
+| API leak checks | integration | log capture provider, DB inspection | A sentinel SSN and ID number never appear in responses, logs, or error bodies, and never as plaintext in the database file |
+| UI component | each UI | CLI default runner for Angular, Vitest + React Testing Library for React (pending approval) | Labels, conditional fields, date and years-and-months conversion, error mapping by `field`, focus to first error, single submit, masked success screen |
+| UI accessibility | each UI | `axe-core` in component tests (pending approval) | No critical or serious violations on the form and the error state |
+| End to end | `tests/e2e/` | Proposed in task 11 (for example Playwright), pending approval | Happy path and error display in both UIs against the running API, payload parity |
+
+Rules:
+- A fixed clock (2025-06-15T12:00:00Z), test keys, and a fresh temporary database for every integration test class.
+- One request builder with a valid default and per-test overrides, so each test changes one field.
+- UI component tests stub the HTTP client with responses that follow the contract examples. They do not call the real API.
+- Only fictitious data (Requirement 14). Tests are reported as passed only when they were run.
 - SSN fixtures that must pass validation use `987-65-4320` to `987-65-4329`. Several secondary sources describe this range as reserved for advertising. The SSA page itself was not checked, so it is recorded as partly verified.
+
+## Future MCP Readiness
+
+The MCP server is not built in this spec. The following choices let it consume the API later without changing the API's shape. None of them adds code beyond what this spec already needs.
+
+- **Contract as the tool source:** every operation has a stable `operationId` (`createCustomer`, `getCustomer`) and a plain `summary` and `description`. A future MCP tool can map one-to-one to an operation.
+- **Data classification in the contract:** response fields carry `x-data-classification` (`public`, `personal`, `sensitive`). The MCP server can use it to decide what may reach an LLM context.
+- **Safe by default:** responses are already masked, and there is no list or search endpoint, so the API cannot return customer data in bulk.
+- **Stable errors:** `code` values do not change once frozen, so a tool can react to them without parsing English messages.
+- **Versioned path:** `/api/v1`. A breaking change becomes `/api/v2`, so an MCP client is not broken silently.
+- **Safe retries:** a repeated `createCustomer` with the same SSN returns 409 and creates nothing, so a retrying client cannot create duplicates.
+- **Trace ID:** every problem response carries the request `traceId`, which an MCP server can log instead of customer data.
+- **Prerequisites recorded for the MCP spec:** API authentication with separate scopes (for example `customers:read` and `customers:create`), a read-only MCP client by default, rate limiting, and treating every customer text field as untrusted input (prompt injection). See S19 and S20 in `docs/security/review.md`.
 
 ## Out of Scope
 
