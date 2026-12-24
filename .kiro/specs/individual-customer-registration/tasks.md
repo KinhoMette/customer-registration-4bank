@@ -2,145 +2,444 @@
 
 ## Overview
 
-Status: draft for owner review. Nothing here is started.
+Status: draft for owner review. No task is started.
 
-Before task 1, the owner approves `requirements.md`, `design.md`, and the contract `docs/api/openapi.yaml`. After approval the contract is frozen: any change goes back to the owner, and the API, Angular, and React work is re-synced.
+The plan builds the API first, in small steps that each end with a build or a test run, and builds the two front-ends in parallel against the frozen contract. Every task ends with a report: changed files, checks executed and not executed, pending items. A test counts as passed only when it was run. Each task is committed with an English message when it is done (steering rule).
 
-Each task ends with a report: changed files, checks executed and not executed, pending items. Tests are counted as passed only when they were run.
+Common checks:
+- API build: `dotnet build api/CustomerRegistration.slnx`
+- API tests: `dotnet test api/CustomerRegistration.slnx` (with `--filter` for the task's tests)
+- Front-ends: Node 26 on `PATH` for the terminal first (steering, Toolchain), then `npm run build` and `npm test` in the app folder, as single runs, never in watch mode.
 
-Dependencies that need owner approval when their task starts:
-- API: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x, `Microsoft.EntityFrameworkCore.Design` (migrations), the `dotnet-ef` local tool, `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, and `YamlDotNet` (test project only, for the contract drift test).
-- Angular: Angular CLI defaults, plus `openapi-typescript` and `axe-core` as dev dependencies.
-- React: Vite React TypeScript template defaults, plus Vitest, React Testing Library, `openapi-typescript`, and `axe-core` as dev dependencies.
-
-Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-dev` in `web-angular/`. Task 9 uses `react-dev` in `web-react/`. Task 10 uses `security-privacy` in `docs/security/`. Task 11 uses `qa` in `docs/qa/` and `tests/e2e/`. Tasks 8 and 9 can run in parallel once the contract is frozen.
+Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need owner approval before the task installs them.
 
 ## Tasks
 
-- [ ] 1. Create the API solution skeleton
-  - Prerequisite: .NET 10 SDK (installed: 10.0.103).
-  - Create `api/` with a minimal-API project and a test project targeting `net10.0`, a `global.json` pinning the .NET 10 SDK, a `.gitignore` for `bin/` and `obj/`, and a `.gitattributes` with line-ending rules.
-  - Configure localhost-only binding, the HTTPS dev certificate, a 32 KB body limit, `Cache-Control: no-store` and security headers, and a CORS allowlist from configuration.
-  - Add the problem-details error handler for every environment.
-  - _Requirements: 1.5, 11.6, 11.7, 11.8, 12.1, 12.3_
+- [ ] 0. [OWNER] Approve the spec and freeze the contract
+  - Objective: owner approves `requirements.md`, `design.md`, and `docs/api/openapi.yaml`. The contract becomes the fixed input for API and front-end work.
+  - Depends on: nothing.
+  - Files: `docs/api/openapi.yaml` (version `0.1.0-draft` becomes `0.1.0`), `docs/open-questions.md` (approval recorded).
+  - Agent: orchestrator (records the approval), owner (decides).
+  - Done when: the owner's approval is recorded and the contract version no longer says `draft`.
+  - Verification: `git log` shows the freeze commit. Any later contract change goes back to the owner.
+  - _Requirements: 12.1, 13.1_
 
-- [ ] 2. Implement key configuration and crypto helpers
-  - [ ] 2.1 Load and check keys
-    - Read `Crypto:EncryptionKey` and `Crypto:HmacKey` from user-secrets or environment variables.
-    - Stop at startup when a key is missing, shorter than 32 bytes, or equal to the other key.
+- [ ] 1. Add repository baseline files
+  - Objective: shared repository settings, so components do not edit the same root files later.
+  - Depends on: 0.
+  - Files: `.gitattributes` (line-ending rules), `.gitignore` (root, with entries for `api/`, `web-angular/`, `web-react/`, and `tests/e2e/`), `.editorconfig`.
+  - Agent: api-dev (one-time exception for root files).
+  - Done when: the three files exist and the LF/CRLF warning no longer appears when a Markdown file is staged.
+  - Verification: `git check-attr -a -- README.md` shows the rule. Stage a changed doc and confirm no line-ending warning.
+  - _Requirements: 11.2, 14.1_
+
+- [ ] 2. Create the API skeleton
+  - [ ] 2.1 Create the solution and projects
+    - Objective: an empty API and test project that build.
+    - Depends on: 1. [OWNER] approves the API dependencies listed in Notes.
+    - Files: `api/global.json`, `api/CustomerRegistration.slnx`, `api/src/CustomerRegistration.Api/`, `api/tests/CustomerRegistration.Api.Tests/`.
+    - Agent: api-dev.
+    - Done when: both projects target `net10.0` and the SDK is pinned to 10.0.x.
+    - Verification: `dotnet --version` inside `api/` shows 10.0.x. API build succeeds. `dotnet test` runs with zero tests.
+    - _Requirements: 11.2_
+  - [ ] 2.2 Configure the host
+    - Objective: secure defaults before any endpoint exists.
+    - Depends on: 2.1.
+    - Files: `api/src/CustomerRegistration.Api/Program.cs`, `appsettings.json`, `appsettings.Development.json`, `Properties/launchSettings.json`.
+    - Agent: api-dev.
+    - Done when: the API listens on `https://localhost:7001` only, has a 32 KB body limit, sends `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`, and allows CORS only from the configured origins.
+    - Verification: integration test that calls an unknown route and checks the headers. Integration test that a preflight from a non-listed origin gets no CORS headers.
+    - _Requirements: 1.5, 11.7, 11.8_
+  - [ ] 2.3 Add the problem-details error handler
+    - Objective: one error format in every environment.
+    - Depends on: 2.2.
+    - Files: `api/src/CustomerRegistration.Api/Errors/`, `Program.cs`.
+    - Agent: api-dev.
+    - Done when: unhandled errors return a generic problem body with `traceId`, also in Development, with no stack trace.
+    - Verification: integration test with a test-only endpoint that throws: 500, problem JSON, no exception text.
+    - _Requirements: 11.6, 12.1_
+
+- [ ] 3. Implement keys and crypto
+  - [ ] 3.1 Load and check the keys at startup
+    - Objective: the API cannot run with missing or weak keys.
+    - Depends on: 2.3.
+    - Files: `api/src/CustomerRegistration.Api/Security/CryptoOptions.cs`, `Program.cs`.
+    - Agent: api-dev.
+    - Done when: startup fails when a key is missing, shorter than 32 bytes, or equal to the other key. Keys come from user-secrets or environment variables only.
+    - Verification: unit tests for each failure case. `git grep` finds no key values in the repository.
     - _Requirements: 11.2, 11.3_
-  - [ ] 2.2 Implement AES-GCM encryption and the SSN HMAC
-    - AES-GCM encrypt and decrypt with a key version byte. HMAC-SHA256 of the normalized SSN.
-    - _Requirements: 10.2, 11.1_
-  - [ ] 2.3 Write unit tests for the crypto helpers
-    - Round trip, different ciphertext for the same input, startup failure cases.
-    - _Requirements: 10.2, 11.1, 11.2, 11.3_
+  - [ ] 3.2 Implement the AES-GCM protector
+    - Objective: encrypt and decrypt the SSN and ID number.
+    - Depends on: 3.1.
+    - Files: `api/src/CustomerRegistration.Api/Security/SensitiveDataProtector.cs`.
+    - Agent: api-dev.
+    - Done when: the output contains a key version byte, nonce, ciphertext, and tag.
+    - Verification: unit tests: round trip, different ciphertext for the same input, tampered ciphertext is rejected.
+    - _Requirements: 11.1_
+  - [ ] 3.3 Implement the SSN HMAC
+    - Objective: duplicate detection without searching encrypted values.
+    - Depends on: 3.1.
+    - Files: `api/src/CustomerRegistration.Api/Security/SsnHasher.cs`.
+    - Agent: api-dev.
+    - Done when: the same normalized SSN always gives the same 32-byte value, and different keys give different values.
+    - Verification: unit tests for both properties.
+    - _Requirements: 10.2_
+  - [ ] 3.4 Checkpoint: run all crypto tests
+    - Depends on: 3.2, 3.3.
+    - Agent: api-dev.
+    - Done when: all tests under `Unit/Security` pass in a real run.
+    - Verification: `dotnet test --filter Security`.
+    - _Requirements: 10.2, 11.1, 11.3_
 
-- [ ] 3. Implement the request model, normalization, and validation
-  - [ ] 3.1 Create request records matching the contract and normalize input
-    - Trim strings, lowercase email, phone to E.164, uppercase ID number.
-    - _Requirements: 1.3, 1.4, 4.1, 4.4_
-  - [ ] 3.2 Implement validators for every field and conditional rule
-    - Collect all errors with the contract error codes. Use an injected `TimeProvider`.
-    - _Requirements: 1.2, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.3, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.1, 9.2, 12.1, 12.3_
-  - [ ] 3.3 Write unit tests for each rule and boundary
-    - Cover the API unit cases in `docs/qa/test-plan.md`.
-    - _Requirements: 3.1, 3.5, 3.7, 4.3, 5.3, 6.2, 7.2, 7.5, 8.7, 14.3_
+- [ ] 4. Create the error catalog
+  - [ ] 4.1 Add error codes and messages
+    - Objective: every validation code with its fixed English message, in one place.
+    - Depends on: 2.3.
+    - Files: `api/src/CustomerRegistration.Api/Errors/ErrorCodes.cs`.
+    - Agent: api-dev.
+    - Done when: every code in `x-error-codes` exists with a message that contains no placeholders for submitted values.
+    - Verification: unit test that no message contains `{`.
+    - _Requirements: 12.1, 12.3_
+  - [ ] 4.2 Test the catalog against the contract
+    - Objective: catch drift between code and contract.
+    - Depends on: 4.1.
+    - Files: `api/tests/CustomerRegistration.Api.Tests/Unit/ErrorCatalogContractTests.cs`.
+    - Agent: api-dev.
+    - Done when: the test reads `docs/api/openapi.yaml` with `YamlDotNet` and fails if the code lists differ.
+    - Verification: run the test. Temporarily remove one code locally to see it fail, then restore it.
+    - _Requirements: 12.1_
 
-- [ ] 4. Implement persistence
-  - Prerequisite: PostgreSQL 14 running and listening on localhost only (installed: 14.24, service `postgresql-x64-14`).
-  - Confirm that the Npgsql 10.x provider works with PostgreSQL 14 before writing the migration.
-  - Write `api/db/setup-local.sql` (database and the owner and app roles, passwords passed as `psql` variables). The owner runs it once.
-  - EF Core context on Npgsql with `customers` and `consent_records`, `numeric(12,2)` money, `bytea` ciphertext, a unique index on `ssn_hmac`, and the first migration. Apply grants so the app role has no `UPDATE` or `DELETE` on `consent_records`.
-  - Connection strings from user-secrets only. Keep EF Core sensitive data logging off. Add no update or delete path for consent records.
-  - Test support: create and drop a database per integration test class from `CUSTOMER_REGISTRATION_TEST_DB`.
-  - _Requirements: 9.3, 9.5, 10.3, 11.1, 11.4_
+- [ ] 5. Create the request model and normalizer
+  - [ ] 5.1 Add request and response records
+    - Objective: C# records that match the contract schemas.
+    - Depends on: 2.3.
+    - Files: `api/src/CustomerRegistration.Api/Customers/CreateCustomerRequest.cs`, `CustomerResponse.cs`.
+    - Agent: api-dev.
+    - Done when: the request has no server-owned fields and the response has no full SSN, ID number, consent, hash, or ciphertext field.
+    - Verification: API build. Unit test with reflection that `CustomerResponse` has no property named like `Ssn`, `IdNumber`, `Hmac`, or `Encrypted` other than `SsnLast4`.
+    - _Requirements: 1.3, 1.4, 2.4_
+  - [ ] 5.2 Implement the normalizer
+    - Objective: one normalized form before validation.
+    - Depends on: 5.1.
+    - Files: `api/src/CustomerRegistration.Api/Customers/CustomerRequestNormalizer.cs`, tests in `Unit/Customers/`.
+    - Agent: api-dev.
+    - Done when: strings are trimmed, email lowercased, phone digits extracted to E.164 when possible, ID number uppercased without spaces, typographic apostrophes replaced, names NFC-normalized.
+    - Verification: unit tests for each transformation.
+    - _Requirements: 3.2, 4.1, 4.4_
 
-- [ ] 5. Implement the endpoints
-  - [ ] 5.1 Implement `POST /api/v1/customers`
-    - Validate, then hash and insert the customer and the consent record in one transaction. Return 201 with Location. Return 409 on a unique index violation.
-    - _Requirements: 1.1, 1.2, 9.2, 9.3, 9.4, 10.1, 10.3_
-  - [ ] 5.2 Implement `GET /api/v1/customers/{id}`
-    - Masked response, 400 for a malformed ID, 404 when not found.
+- [ ] 6. Implement validation, one section at a time
+  - Shared files in all sub-tasks: `api/src/CustomerRegistration.Api/Customers/Validation/CustomerRequestValidator.cs` (orchestrates sections) and `api/tests/.../Support/RequestBuilder.cs`. Each sub-task adds its own rules file and test file. Run the sub-tasks in order.
+  - [ ] 6.1 Name, date of birth, and SSN
+    - Objective: identity rules.
+    - Depends on: 4.1, 5.2.
+    - Files: `Validation/IdentityRules.cs`, `Unit/Validation/IdentityRulesTests.cs`, plus the shared files.
+    - Agent: api-dev.
+    - Done when: rules for name parts, real dates, age 18 to 120 with the 02/29 rule, and SSN format and invalid numbers return the contract codes.
+    - Verification: unit tests for every boundary in `docs/qa/test-plan.md` under R3, using the fixed clock.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
+  - [ ] 6.2 Email and phone
+    - Depends on: 6.1.
+    - Files: `Validation/ContactRules.cs`, `Unit/Validation/ContactRulesTests.cs`, plus the shared files.
+    - Agent: api-dev.
+    - Done when: email and phone rules return the contract codes.
+    - Verification: unit tests for the R4 cases.
+    - _Requirements: 4.1, 4.3, 4.5_
+  - [ ] 6.3 Address and time at address
+    - Depends on: 6.2.
+    - Files: `Validation/AddressRules.cs`, `Unit/Validation/AddressRulesTests.cs`, plus the shared files.
+    - Agent: api-dev.
+    - Done when: lengths, state list, ZIP formats, and start date rules return the contract codes.
+    - Verification: unit tests for the R5 cases.
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+  - [ ] 6.4 Housing, employment, and income
+    - Depends on: 6.3.
+    - Files: `Validation/HousingEmploymentRules.cs`, `Unit/Validation/HousingEmploymentRulesTests.cs`, plus the shared files.
+    - Agent: api-dev.
+    - Done when: the conditional required and not-allowed fields and the money ranges return the contract codes.
+    - Verification: unit tests for every housing and employment status, and the money boundaries.
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
+  - [ ] 6.5 Government ID
+    - Depends on: 6.4.
+    - Files: `Validation/GovernmentIdRules.cs`, `Unit/Validation/GovernmentIdRulesTests.cs`, plus the shared files.
+    - Agent: api-dev.
+    - Done when: type, number, issuing authority per type, and expiration rules return the contract codes.
+    - Verification: unit tests for the R8 cases, including expiration on the server date and one day before.
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
+  - [ ] 6.6 Consent and the full validator
+    - Depends on: 6.5.
+    - Files: `Validation/ConsentRules.cs`, `Unit/Validation/CustomerRequestValidatorTests.cs`, plus the shared files.
+    - Agent: api-dev.
+    - Done when: consent must be true, and one invalid request with errors in several sections returns all of them together.
+    - Verification: all validation unit tests pass in one real run.
+    - _Requirements: 1.2, 9.1, 9.2_
+
+- [ ] 7. Set up the database and persistence
+  - [ ] 7.1 Check provider compatibility with PostgreSQL 14
+    - Objective: confirm Npgsql 10.x works with the installed PostgreSQL 14.24 before writing the schema.
+    - Depends on: 2.1.
+    - Files: none committed, or a short note in `docs/decisions/` with the result.
+    - Agent: api-dev.
+    - Done when: the result is recorded. If it fails, stop and ask the owner.
+    - Verification: a throwaway console check that connects with Npgsql 10.x and runs `SELECT version()`.
+    - _Requirements: 11.1_
+  - [ ] 7.2 [OWNER] Write and run the local setup script
+    - Objective: database and roles without passwords in the repository.
+    - Depends on: 7.1. Recommended before: `listen_addresses = 'localhost'` (security item S22).
+    - Files: `api/db/setup-local.sql`, `api/db/README.md` (how to run it).
+    - Agent: api-dev writes the script. The owner runs it with `psql` and sets the user-secrets.
+    - Done when: database `customer_registration` and roles `customer_registration_owner` and `customer_registration_app` exist.
+    - Verification: `psql` lists the database and roles. The script contains no password.
+    - _Requirements: 11.2_
+  - [ ] 7.3 Add the DbContext, entities, and first migration
+    - Depends on: 7.2.
+    - Files: `api/src/CustomerRegistration.Api/Data/`, `Data/Migrations/`, `api/.config/dotnet-tools.json` (`dotnet-ef`).
+    - Agent: api-dev.
+    - Done when: the migration creates both tables with the design column types and a unique index on `ssn_hmac`. EF Core sensitive data logging is off.
+    - Verification: `dotnet ef database update` with the owner connection string. `psql \d customers` matches the design.
+    - _Requirements: 9.3, 10.3, 11.1, 11.4_
+  - [ ] 7.4 Apply the app role grants
+    - Objective: consent records are append-only in the database.
+    - Depends on: 7.3.
+    - Files: `api/db/grants.sql` or a migration step.
+    - Agent: api-dev.
+    - Done when: the app role has `SELECT` and `INSERT` on both tables and nothing else on `consent_records`.
+    - Verification: as the app role, an `UPDATE consent_records` fails with a permission error.
+    - _Requirements: 9.5_
+  - [ ] 7.5 Add the per-class test database
+    - Depends on: 7.4.
+    - Files: `api/tests/.../Support/TestDatabase.cs`.
+    - Agent: api-dev.
+    - Done when: each integration test class gets a new database from `CUSTOMER_REGISTRATION_TEST_DB`, with migrations applied, and drops it at the end.
+    - Verification: run an empty integration test class twice and confirm no leftover databases in `psql \l`.
+    - _Requirements: 14.3_
+
+- [ ] 8. Implement the endpoints
+  - [ ] 8.1 `POST /api/v1/customers`
+    - Depends on: 3.4, 6.6, 7.5.
+    - Files: `api/src/CustomerRegistration.Api/Customers/CustomerEndpoints.cs`, `Program.cs`.
+    - Agent: api-dev.
+    - Done when: normalize, validate, hash, encrypt, and insert the customer and the consent in one transaction. Return 201 with Location, 400 with all errors, 409 on a unique index violation. IP from the connection only.
+    - Verification: integration tests for 201, 400, 409, and the stored consent row.
+    - _Requirements: 1.1, 1.2, 9.3, 9.4, 10.1, 10.3_
+  - [ ] 8.2 `GET /api/v1/customers/{id}`
+    - Depends on: 8.1.
+    - Files: `Customers/CustomerEndpoints.cs`.
+    - Agent: api-dev.
+    - Done when: masked response, 400 for a malformed ID, 404 when not found, including the all-zero GUID.
+    - Verification: integration tests for 200, 400, and 404.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 6. Write API integration tests
-  - Use `WebApplicationFactory` with a temporary database, a fixed clock (2025-06-15T12:00:00Z), and test keys.
-  - Cover contract shape, status codes, error format, over-posting, size limit, content type, duplicate and concurrent duplicate, consent storage, CORS, and headers.
-  - Leak checks: sentinel SSN and ID number absent from responses, captured logs, and error bodies. No plaintext SSN or ID number in the database file.
-  - Contract drift test: read `docs/api/openapi.yaml` and check paths, operations, status codes, and response property names against the running API. Check that the error code catalog matches `x-error-codes`.
-  - _Requirements: 1.1, 1.3, 1.4, 1.5, 2.1, 2.4, 9.3, 10.1, 10.3, 11.4, 11.5, 11.7, 11.8, 12.2, 14.1_
+- [ ] 9. Complete the API integration tests
+  - Shared file: `api/tests/.../Support/` (builder, factory, log capture). Sub-tasks add separate test files.
+  - [ ] 9.1 Contract behavior
+    - Depends on: 8.2.
+    - Files: `Integration/CustomerApiTests.cs`.
+    - Agent: api-dev.
+    - Done when: over-posting, unknown properties, size limit, content type, malformed JSON, and concurrent duplicate submits are covered.
+    - Verification: tests pass in a real run.
+    - _Requirements: 1.3, 1.4, 1.5, 10.3, 12.2_
+  - [ ] 9.2 Sensitive data leak checks
+    - Depends on: 8.2.
+    - Files: `Integration/SensitiveDataLeakTests.cs`, `Support/LogCapture.cs`.
+    - Agent: api-dev.
+    - Done when: a sentinel SSN and ID number never appear in responses, error bodies, or captured logs, and the database has no plaintext SSN or ID number.
+    - Verification: tests pass in a real run.
+    - _Requirements: 2.4, 11.1, 11.4, 11.5_
+  - [ ] 9.3 Contract drift test
+    - Depends on: 8.2, 4.2.
+    - Files: `Integration/ContractDriftTests.cs`.
+    - Agent: api-dev.
+    - Done when: paths, operations, status codes, and response property names from `docs/api/openapi.yaml` all match the running API.
+    - Verification: tests pass in a real run.
+    - _Requirements: 12.1, 12.2_
 
-- [ ] 7. Checkpoint: owner review of the API
-  - Run `dotnet build` and `dotnet test` and report the real results. Ask the owner before continuing.
+- [ ] 10. [OWNER] API checkpoint
+  - Objective: owner reviews the working API before UIs are connected to it.
+  - Depends on: 9.1, 9.2, 9.3.
+  - Files: none.
+  - Agent: api-dev reports, orchestrator consolidates.
+  - Done when: the owner accepts the report or opens fixes.
+  - Verification: full `dotnet build` and `dotnet test` with real results. Manual `POST` and `GET` with the contract example.
+  - _Requirements: 1.1, 2.1_
 
-- [ ] 8. Build the Angular front-end
-  - [ ] 8.1 Create the Angular 22 app skeleton with an API base URL setting and no analytics
-    - Prerequisite: Node.js 26 on `PATH` for the terminal (portable copy in `C:\Users\84961\tools\node-26`). Add `.nvmrc` and `engines` for Node 26.
-    - Add `npm run generate:api` with `openapi-typescript`, generate `src/api/schema.ts` from `docs/api/openapi.yaml`, and write the typed `createCustomer` and `getCustomer` client with `HttpClient`.
+- [ ] 11. Build the Angular front-end
+  - [ ] 11.1 Create the app skeleton and the API client
+    - Depends on: 0, 1. [OWNER] approves the Angular dev dependencies.
+    - Files: `web-angular/` (CLI output), `web-angular/.nvmrc`, `src/api/schema.ts` (generated), `src/api/customer-api.ts`, `src/environments/`.
+    - Agent: angular-dev.
+    - Done when: Angular 22 app with `engines` for Node 26, `npm run generate:api` produces the types from the contract, and a typed client for `createCustomer` and `getCustomer` exists. No analytics.
+    - Verification: `npm run generate:api`, `npm run build`, `npm test`.
     - _Requirements: 13.8_
-  - [ ] 8.2 Build the registration form
-    - Sections, labels, masks, conditional fields, years-and-months conversion, MM/DD/YYYY to ISO conversion. Hidden fields are not sent.
+  - [ ] 11.2 Build the registration form
+    - Depends on: 11.1.
+    - Files: `web-angular/src/app/registration/`.
+    - Agent: angular-dev.
+    - Done when: sections, labels, and display names match the design, masks and conditional fields work, MM/DD/YYYY and years-and-months convert to ISO dates, and hidden fields are not sent.
+    - Verification: component tests for labels, conditional fields, and conversions.
     - _Requirements: 5.6, 13.1, 13.2, 13.3, 13.4, 13.7_
-  - [ ] 8.3 Implement submit and error handling
-    - One in-flight request, API errors mapped by `field`, a summary for unmatched errors, focus to the first error, a live region, values kept on network failure, and a success screen with masked data only.
+  - [ ] 11.3 Implement submit and error handling
+    - Depends on: 11.2.
+    - Files: `web-angular/src/app/registration/`, `src/app/success/`.
+    - Agent: angular-dev.
+    - Done when: one request in flight, API errors mapped by `field`, summary for unmatched errors, focus to the first error, live region, values kept on network failure, and a masked success screen.
+    - Verification: component tests with a stubbed client for 201, 400, 409, and network failure.
     - _Requirements: 13.5, 13.6, 13.9, 13.10, 13.11_
-  - [ ] 8.4 Write component tests and a basic accessibility check
-    - _Requirements: 13.3, 13.4, 13.5, 13.7_
+  - [ ] 11.4 Add accessibility checks
+    - Depends on: 11.3.
+    - Files: `web-angular/src/app/**/*.spec.ts`.
+    - Agent: angular-dev.
+    - Done when: `axe-core` reports no critical or serious violations on the empty form and the error state.
+    - Verification: `npm test` in a real run.
+    - _Requirements: 13.3, 13.4, 13.5_
 
-- [ ] 9. Build the React front-end
-  - [ ] 9.1 Create the React and TypeScript app skeleton with Vite, an API base URL setting, and no analytics
-    - Prerequisite: Node.js 26 on `PATH` for the terminal (portable copy in `C:\Users\84961\tools\node-26`). Add `.nvmrc` and `engines` for Node 26.
-    - Add `npm run generate:api` with `openapi-typescript`, generate `src/api/schema.ts` from `docs/api/openapi.yaml`, and write the typed `createCustomer` and `getCustomer` client with `fetch`.
+- [ ] 12. Build the React front-end
+  - [ ] 12.1 Create the app skeleton and the API client
+    - Depends on: 0, 1. [OWNER] approves the React dev dependencies.
+    - Files: `web-react/` (Vite `react-ts` output), `web-react/.nvmrc`, `src/api/schema.ts` (generated), `src/api/customerApi.ts`, `.env.example`.
+    - Agent: react-dev.
+    - Done when: React and TypeScript app with `engines` for Node 26, `npm run generate:api` produces the types, and a typed `fetch` client exists. No analytics.
+    - Verification: `npm run generate:api`, `npm run build`, `npx vitest run`.
     - _Requirements: 13.8_
-  - [ ] 9.2 Build the registration form with the same behavior as task 8.2
+  - [ ] 12.2 Build the registration form (same behavior as 11.2)
+    - Depends on: 12.1.
+    - Files: `web-react/src/registration/`.
+    - Agent: react-dev.
+    - Done when: same as 11.2.
+    - Verification: component tests for labels, conditional fields, and conversions.
     - _Requirements: 5.6, 13.1, 13.2, 13.3, 13.4, 13.7_
-  - [ ] 9.3 Implement submit and error handling with the same behavior as task 8.3
+  - [ ] 12.3 Implement submit and error handling (same behavior as 11.3)
+    - Depends on: 12.2.
+    - Files: `web-react/src/registration/`, `src/success/`.
+    - Agent: react-dev.
+    - Done when: same as 11.3.
+    - Verification: component tests with a stubbed client for 201, 400, 409, and network failure.
     - _Requirements: 13.5, 13.6, 13.9, 13.10, 13.11_
-  - [ ] 9.4 Write component tests and a basic accessibility check
-    - _Requirements: 13.3, 13.4, 13.5, 13.7_
+  - [ ] 12.4 Add accessibility checks
+    - Depends on: 12.3.
+    - Files: `web-react/src/**/*.test.tsx`.
+    - Agent: react-dev.
+    - Done when: `axe-core` reports no critical or serious violations on the empty form and the error state.
+    - Verification: `npx vitest run` in a real run.
+    - _Requirements: 13.3, 13.4, 13.5_
 
-- [ ] 10. Review the implemented code for security and privacy
-  - Check S01 to S21 in `docs/security/review.md` against the code. Report findings only.
+- [ ] 13. [OWNER] Front-end checkpoint
+  - Objective: owner tries both UIs against the running API.
+  - Depends on: 10, 11.4, 12.4.
+  - Files: none.
+  - Agent: angular-dev and react-dev report, orchestrator consolidates.
+  - Done when: the owner accepts both UIs or opens fixes.
+  - Verification: manual run of each UI with the API, happy path and one validation error. Build and test results of both apps.
+  - _Requirements: 13.1, 13.5_
+
+- [ ] 14. Review the implemented code for security and privacy
+  - Objective: check S01 to S22 against the code. Findings only, no code changes.
+  - Depends on: 13.
+  - Files: `docs/security/code-review-1.md`.
+  - Agent: security-privacy.
+  - Done when: each item is marked confirmed, partially covered, or missing, with file and line references. [OWNER] decides which findings to fix.
+  - Verification: the review lists the files it read.
   - _Requirements: 11.1, 11.4, 11.5, 11.6, 13.8_
 
-- [ ] 11. Write cross-component tests
-  - Propose the e2e tool and its dependencies for approval first.
-  - Happy path and error display in both UIs against the running API. Parity of request payloads.
-  - _Requirements: 13.1, 13.5, 13.6_
+- [ ] 15. Write cross-component tests
+  - [ ] 15.1 [OWNER] Propose the e2e tool
+    - Depends on: 10.
+    - Files: `docs/qa/e2e-proposal.md`.
+    - Agent: qa.
+    - Done when: the owner approves a tool (for example Playwright) and its dependencies.
+    - Verification: approval recorded.
+    - _Requirements: 13.1_
+  - [ ] 15.2 Write and run the e2e tests
+    - Depends on: 15.1, 13.
+    - Files: `tests/e2e/`, `docs/qa/e2e-report.md`.
+    - Agent: qa.
+    - Done when: happy path and validation error display pass in both UIs against the running API, and both UIs send the same request payload.
+    - Verification: e2e run with real results in the report.
+    - _Requirements: 13.1, 13.5, 13.6_
 
-- [ ] 12. Checkpoint: owner acceptance
-  - Consolidated report of executed and not executed tests, open findings, and pending items. Ask the owner before closing the spec.
+- [ ] 16. [OWNER] Acceptance
+  - Objective: close the spec.
+  - Depends on: 14, 15.2.
+  - Files: `docs/qa/acceptance-report.md`.
+  - Agent: orchestrator consolidates, qa provides results.
+  - Done when: the owner accepts. Open findings and pending items are listed.
+  - Verification: the report lists every test suite with executed or not executed.
+  - _Requirements: 14.1_
 
 ## Task Dependency Graph
 
-Tasks in the same wave do not depend on each other and can run in parallel. The front-end tasks depend only on the frozen contract, not on the API code.
+Tasks in the same wave do not depend on each other. Waves run in order.
 
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["1", "8.1", "9.1"] },
-    { "id": 1, "tasks": ["2.1", "3.1", "8.2", "9.2"] },
-    { "id": 2, "tasks": ["2.2", "3.2", "8.3", "9.3"] },
-    { "id": 3, "tasks": ["2.3", "3.3", "4", "8.4", "9.4"] },
-    { "id": 4, "tasks": ["5.1", "5.2"] },
-    { "id": 5, "tasks": ["6"] },
-    { "id": 6, "tasks": ["7"] },
-    { "id": 7, "tasks": ["10", "11"] },
-    { "id": 8, "tasks": ["12"] }
+    { "id": 0, "tasks": ["0"] },
+    { "id": 1, "tasks": ["1"] },
+    { "id": 2, "tasks": ["2.1", "11.1", "12.1"] },
+    { "id": 3, "tasks": ["2.2", "7.1", "11.2", "12.2"] },
+    { "id": 4, "tasks": ["2.3", "7.2", "11.3", "12.3"] },
+    { "id": 5, "tasks": ["3.1", "4.1", "5.1", "7.3", "11.4", "12.4"] },
+    { "id": 6, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
+    { "id": 7, "tasks": ["3.4", "6.1", "7.5"] },
+    { "id": 8, "tasks": ["6.2"] },
+    { "id": 9, "tasks": ["6.3"] },
+    { "id": 10, "tasks": ["6.4"] },
+    { "id": 11, "tasks": ["6.5"] },
+    { "id": 12, "tasks": ["6.6"] },
+    { "id": 13, "tasks": ["8.1"] },
+    { "id": 14, "tasks": ["8.2"] },
+    { "id": 15, "tasks": ["9.1", "9.2", "9.3"] },
+    { "id": 16, "tasks": ["10"] },
+    { "id": 17, "tasks": ["13", "15.1"] },
+    { "id": 18, "tasks": ["14", "15.2"] },
+    { "id": 19, "tasks": ["16"] }
   ]
 }
 ```
 
-Dependencies:
-- 2.1 and 3.1 depend on 1. Inside tasks 2, 3, 8, and 9, each sub-task depends on the previous one.
-- 4 depends on 1 and 2.2.
-- 5.1 depends on 3.2 and 4. 5.2 depends on 4.
-- 6 depends on 5.1 and 5.2. 7 depends on 2.3, 3.3, and 6.
-- 10 depends on 7, 8.4, and 9.4. 11 depends on 7, 8.3, and 9.3.
-- 12 depends on 10 and 11.
-
 ## Notes
 
-- Requirement references use the numbering in `requirements.md` (for example 3.5 is Requirement 3, criterion 5).
-- `docs/security/review.md` and `docs/qa/test-plan.md` use the older `R3.5` form for the same references.
+### Sequential work
+
+- The API path is sequential: 2 → 3, 4, 5 → 6.1 to 6.6 → 8.1 → 8.2 → 9 → 10.
+- Validation 6.1 to 6.6 is strictly in order, because every sub-task edits the same orchestrator class and test builder.
+- The database path 7.1 → 7.5 is in order, and 7.2 waits for the owner to run the script.
+- The closing path 13 → 14 and 15.2 → 16 is in order.
+
+### Parallel work
+
+- The Angular track (11.x) and the React track (12.x) run in parallel with each other and with the whole API track. They only need the frozen contract (task 0) and the root files (task 1). Their component tests use a stubbed client.
+- Inside the API track, these groups touch different files and can run side by side: 3.x (Security), 4.x (Errors), 5.x (Customers records), and 7.x (Data, db scripts).
+- 9.1, 9.2, and 9.3 add separate test files.
+- 13 (UI checkpoint) and 15.1 (e2e tool proposal) are independent.
+
+### Conflict risks (same files)
+
+| File or folder | Edited by | How to avoid conflicts |
+|---|---|---|
+| `api/src/.../Program.cs` | 2.2, 2.3, 3.1, 7.3, 8.1 | Only api-dev edits it, one task at a time. Each task adds one clearly separated registration block. |
+| `Validation/CustomerRequestValidator.cs`, `Support/RequestBuilder.cs` | 6.1 to 6.6 | Strict order. Section rules live in separate files. |
+| `api/tests/.../Support/` | 7.5, 8.x, 9.x | Created in 7.5. Later tasks add files instead of rewriting shared ones. |
+| `Customers/CustomerEndpoints.cs` | 8.1, 8.2 | Sequential. |
+| Root `.gitignore`, `.gitattributes` | 1 only | Each app keeps its own `.gitignore` inside its folder. |
+| `docs/api/openapi.yaml` | Frozen after 0 | Any change goes back to the owner, then 4.2, 9.3, 11.1, and 12.1 run again. |
+| `docs/open-questions.md`, `tasks.md` checkboxes | product-domain and orchestrator | Developer agents report instead of editing them. |
+| Git index and commits | every task | One commit per finished task, staged by file name. Parallel agents commit only their own folder. |
+
+### Owner review and approval points
+
+| When | What you review or approve |
+|---|---|
+| Task 0 | Requirements, design, and contract. Freezes the contract. |
+| Before 2.1 | API dependencies: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x, `Microsoft.EntityFrameworkCore.Design`, `dotnet-ef` local tool, `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, `YamlDotNet` (tests only). |
+| 7.1 result | Only if Npgsql 10.x does not work with PostgreSQL 14. |
+| Task 7.2 | You run `setup-local.sql` with your passwords and set the user-secrets. Recommended first: `listen_addresses = 'localhost'`. |
+| Task 10 | Working API. |
+| Before 11.1 and 12.1 | Front-end dev dependencies: `openapi-typescript`, `axe-core`, and for React also Vitest and React Testing Library. |
+| Task 13 | Both UIs against the API. |
+| Task 14 | Which security findings get fixed. |
+| Task 15.1 | E2E tool and its dependencies. |
+| Task 16 | Acceptance of the spec. |
+
+### References
+
+- Requirement numbers follow `requirements.md` (for example 3.5 is Requirement 3, criterion 5). `docs/qa/test-plan.md` and `docs/security/review.md` use the older `R3.5` form.
