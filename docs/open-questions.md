@@ -17,13 +17,13 @@ Rules:
 - This is a learning project. All data is fictitious. These decisions are not suitable for production use with real data.
 - Limits below are working values chosen for the MVP. Legal and reference facts come from AI analysis and are unverified.
 
-## Needs owner confirmation (high impact)
+## Confirmed by the owner (high impact)
 
-| ID | Status | Topic | AI default (used until you answer) |
+| ID | Status | Topic | Decision |
 |---|---|---|---|
-| C1 | question | Who submits the form (Q2) | The applicant fills in their own data. No employee-assisted mode in the MVP. |
-| C2 | question | Authentication (Q3) | None in the MVP. Local development only, fictitious data only, no deployment. Authentication becomes a separate spec before any deployment. |
-| C3 | question | Storing the full SSN and ID number (Q19) | Store them encrypted at rest, because the mock credit call and duplicate detection need them. The alternative is to store only last4, which removes key management from the MVP. |
+| C1 | decision | Who submits the form (Q2) | The applicant fills in their own data. No employee-assisted mode in the MVP. |
+| C2 | decision | Authentication (Q3) | None for now. Local development only, fictitious data only, no deployment. Authentication becomes a separate spec before any deployment. |
+| C3 | decision | Storing the full SSN and ID number (Q19) | Store them encrypted at rest, because the mock credit call and duplicate detection need them. Last4 is stored separately for display. |
 
 ## Decided by AI (delegated), revisable
 
@@ -80,7 +80,30 @@ Rules:
 | P6 | decided-ai | Accepted with the conditional rules in Q9. |
 | P7 | decided-ai | Accepted with the rules in Q14. |
 
+### Refinements from the QA gap list (`docs/qa/test-plan.md`, G1 to G25)
+
+| ID | Status | Gap | Decision |
+|---|---|---|---|
+| D1 | decided-ai | G2, G3 | Age in whole years on the server UTC date, accepted from 18 to 120 inclusive. A person born on 02/29 has the birthday on 02/28 in non-leap years. |
+| D2 | decided-ai | G4 | An impossible date returns `date.invalid`. A real date failing the age rule returns `dob.too_young` or `dob.too_old`. |
+| D3 | decided-ai | G5, G6 | UIs convert years and months using the browser's local date: subtract years, then months, then clamp the day. The API validates against its UTC date. |
+| D4 | decided-ai | G9 | The ID number is never returned, not even last4. It is stored uppercased and without spaces. |
+| D5 | decided-ai | G7 | Request body limit is 32 KB. |
+| D6 | decided-ai | G8 | Omitted and null mean "not provided". An empty or whitespace string in an optional field is rejected. Any value in a forbidden conditional field is rejected. |
+| D7 | decided-ai | G10 | Validation runs before the duplicate check. A 409 is only returned for an otherwise valid request. |
+| D8 | decided-ai | G11 | `Cache-Control: no-store` on every API response. |
+| D9 | decided-ai | G12 | Keys are checked at startup: present, at least 32 bytes, and different from each other. Otherwise the API does not start. |
+| D10 | decided-ai | G13 | Email: one `@`, local part 1 to 64 characters, dotted domain, total at most 254. Phone: digits extracted, 10 digits or 11 starting with 1. |
+| D11 | decided-ai | G14 | Typographic apostrophe normalized to `'`. Length counted after NFC normalization. Each name part needs at least one letter. |
+| D12 | decided-ai | G15 | Foreign issuing authority uses ISO 3166-1 alpha-2. ID expiration at most 20 years after the server date. |
+| D13 | decided-ai | G16 | Consent version is `consent-v0-placeholder`. A missing user agent is stored as null. |
+| D14 | decided-ai | G17, G25 | Errors carry `field`, `code`, and a fixed English `message`. UIs show `message`. UIs may use masks, conditional display, and required markers, but never block submit on business rules. |
+| D15 | decided-ai | G19, G20, G21 | Same error handler in Development (no developer exception page). Money is a JSON number. The all-zero GUID returns 404. |
+| D16 | decided-ai | G23 | Duplicates are enforced by a unique index on the SSN HMAC. |
+
+Remaining QA gaps not listed here are covered by `design.md` or are low impact and stay open in the test plan.
+
 ## Unverified references
 
-- SSA advertising SSN range 987-65-4320 to 987-65-4329, proposed for test fixtures. Confirm before use.
+- SSN range 987-65-4320 to 987-65-4329 is described as reserved for advertising by several secondary sources (for example [collectionadvisor.com](https://collectionadvisor.com/skip-tracing-advisor-articles/35-ron-brown-columns/1042-differentiate-between-fake-and-real-social-security-numbers) and [prioritylaw.com](https://prioritylaw.com/law/whats-in-your-social-security-number/)). An SSA page was not checked. Status: partly verified, used for test fixtures (resolves QA gap G1 for this learning project).
 - State ages of majority (for example 19 in AL and NE, 21 in MS) were mentioned in the analysis. They are not used, since Q7 sets a single age of 18.

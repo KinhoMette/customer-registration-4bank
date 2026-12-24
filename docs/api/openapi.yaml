@@ -1,0 +1,378 @@
+openapi: 3.1.0
+info:
+  title: customer-registration-4bank API
+  version: 0.1.0-draft
+  description: |
+    DRAFT contract for individual customer registration (US format). Not approved.
+    Source: .kiro/specs/individual-customer-registration/requirements.md and design.md.
+    Learning project with fictitious data only. No authentication (local development only, must not be deployed).
+    Consent fields do not establish legal or regulatory compliance.
+servers:
+  - url: https://localhost:7001
+    description: Local development only
+paths:
+  /api/v1/customers:
+    post:
+      operationId: createCustomer
+      summary: Register an individual customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+            example:
+              name:
+                givenName: Michael
+                middleName: Robert
+                familyName: Davis
+              dateOfBirth: '1988-05-22'
+              ssn: 987-65-4321
+              email: michael.davis@example.com
+              phone: +1 (512) 555-0198
+              address:
+                street: 412 W 4th St
+                unit: Apt 12
+                city: Austin
+                state: TX
+                zip: '78701'
+                livingSince: '2022-06-01'
+              housing:
+                status: RENT
+                monthlyPayment: 1850.00
+              employment:
+                status: EMPLOYED_FULL_TIME
+                employerName: Example Technologies
+                jobTitle: Senior Systems Analyst
+                startDate: '2021-12-01'
+              grossAnnualIncome: 115000.00
+              governmentId:
+                type: DRIVERS_LICENSE
+                number: '00000000'
+                issuingAuthority: TX
+                expirationDate: '2029-05-31'
+              creditInquiryConsent: true
+      responses:
+        '201':
+          description: Customer created
+          headers:
+            Location:
+              schema:
+                type: string
+              description: /api/v1/customers/{id}
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+        '409':
+          $ref: '#/components/responses/DuplicateProblem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+  /api/v1/customers/{id}:
+    get:
+      operationId: getCustomer
+      summary: Read one customer with masked sensitive values
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Customer found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+components:
+  headers:
+    NoStore:
+      description: Always no-store
+      schema:
+        type: string
+        const: no-store
+  responses:
+    Problem:
+      description: Problem details (RFC 9457). Never contains submitted values.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ValidationProblem:
+      description: One entry per failing field. All errors are returned together.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+    DuplicateProblem:
+      description: The SSN is already registered. Contains no data about the existing customer.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    HousingStatus:
+      type: string
+      enum: [OWN_MORTGAGE, OWN_FREE_AND_CLEAR, RENT, LIVING_WITH_FAMILY, OTHER]
+    EmploymentStatus:
+      type: string
+      enum: [EMPLOYED_FULL_TIME, EMPLOYED_PART_TIME, SELF_EMPLOYED, RETIRED, STUDENT, MILITARY, HOMEMAKER, UNEMPLOYED]
+    GovernmentIdType:
+      type: string
+      enum: [DRIVERS_LICENSE, STATE_ID, US_PASSPORT, FOREIGN_PASSPORT, PERMANENT_RESIDENT_CARD, MILITARY_ID]
+    UsStateOrDc:
+      type: string
+      description: Uppercase code of one of the 50 states or DC.
+      pattern: '^[A-Z]{2}$'
+    Money:
+      type: number
+      description: USD, at most two decimals.
+    PersonName:
+      type: object
+      required: [givenName, familyName]
+      properties:
+        givenName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        middleName:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 50
+        familyName:
+          type: string
+          minLength: 1
+          maxLength: 50
+        suffix:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 10
+    AddressRequest:
+      type: object
+      required: [street, city, state, zip, livingSince]
+      properties:
+        street:
+          type: string
+          minLength: 1
+          maxLength: 100
+        unit:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 30
+        city:
+          type: string
+          minLength: 1
+          maxLength: 60
+        state:
+          $ref: '#/components/schemas/UsStateOrDc'
+        zip:
+          type: string
+          pattern: '^[0-9]{5}(-[0-9]{4})?$'
+        livingSince:
+          type: string
+          format: date
+          description: Not in the future, not before date of birth.
+    HousingRequest:
+      type: object
+      required: [status]
+      description: |
+        monthlyPayment (0.01 to 100000.00) is required for RENT and OWN_MORTGAGE,
+        must be omitted for OWN_FREE_AND_CLEAR and LIVING_WITH_FAMILY, optional for OTHER.
+      properties:
+        status:
+          $ref: '#/components/schemas/HousingStatus'
+        monthlyPayment:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+    EmploymentRequest:
+      type: object
+      required: [status]
+      description: |
+        employerName, jobTitle (1 to 100 characters) and startDate are required for
+        EMPLOYED_FULL_TIME, EMPLOYED_PART_TIME, SELF_EMPLOYED and MILITARY, and not allowed otherwise.
+      properties:
+        status:
+          $ref: '#/components/schemas/EmploymentStatus'
+        employerName:
+          type: [string, 'null']
+          maxLength: 100
+        jobTitle:
+          type: [string, 'null']
+          maxLength: 100
+        startDate:
+          type: [string, 'null']
+          format: date
+    GovernmentIdRequest:
+      type: object
+      required: [type, number, issuingAuthority, expirationDate]
+      description: |
+        issuingAuthority is a state code or DC for DRIVERS_LICENSE and STATE_ID, US for US_PASSPORT,
+        PERMANENT_RESIDENT_CARD and MILITARY_ID, and an ISO 3166-1 alpha-2 code other than US for FOREIGN_PASSPORT.
+        expirationDate is on or after the server date and at most 20 years after it.
+      properties:
+        type:
+          $ref: '#/components/schemas/GovernmentIdType'
+        number:
+          type: string
+          pattern: '^[A-Za-z0-9]{4,30}$'
+          writeOnly: true
+        issuingAuthority:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        expirationDate:
+          type: string
+          format: date
+    CreateCustomerRequest:
+      type: object
+      required: [name, dateOfBirth, ssn, email, phone, address, housing, employment, grossAnnualIncome, governmentId, creditInquiryConsent]
+      description: Unknown properties are ignored. Server-owned values (id, timestamps, IP, consent version) cannot be set.
+      properties:
+        name:
+          $ref: '#/components/schemas/PersonName'
+        dateOfBirth:
+          type: string
+          format: date
+          description: Age 18 to 120 in whole years on the server UTC date.
+        ssn:
+          type: string
+          pattern: '^[0-9]{3}-[0-9]{2}-[0-9]{4}$'
+          description: Area 000 and 666, group 00 and serial 0000 are rejected.
+          writeOnly: true
+        email:
+          type: string
+          maxLength: 254
+        phone:
+          type: string
+          description: US number. 10 digits, or 11 digits starting with 1. Area code and exchange start with 2 to 9.
+        address:
+          $ref: '#/components/schemas/AddressRequest'
+        housing:
+          $ref: '#/components/schemas/HousingRequest'
+        employment:
+          $ref: '#/components/schemas/EmploymentRequest'
+        grossAnnualIncome:
+          allOf:
+            - $ref: '#/components/schemas/Money'
+          description: 0 to 10000000.00
+        governmentId:
+          $ref: '#/components/schemas/GovernmentIdRequest'
+        creditInquiryConsent:
+          type: boolean
+          description: Must be true. Placeholder consent text, version consent-v0-placeholder.
+    CustomerResponse:
+      type: object
+      description: Never contains the full SSN, the ID number, the consent record, hashes, or ciphertext.
+      required: [id, createdAtUtc, name, dateOfBirth, ssnLast4, email, phone, address, housing, employment, grossAnnualIncome, governmentId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAtUtc:
+          type: string
+          format: date-time
+        name:
+          $ref: '#/components/schemas/PersonName'
+        dateOfBirth:
+          type: string
+          format: date
+        ssnLast4:
+          type: string
+          pattern: '^[0-9]{4}$'
+        email:
+          type: string
+        phone:
+          type: string
+          description: E.164, for example +15125550198
+        address:
+          $ref: '#/components/schemas/AddressRequest'
+        housing:
+          $ref: '#/components/schemas/HousingRequest'
+        employment:
+          $ref: '#/components/schemas/EmploymentRequest'
+        grossAnnualIncome:
+          $ref: '#/components/schemas/Money'
+        governmentId:
+          type: object
+          required: [type, issuingAuthority, expirationDate]
+          properties:
+            type:
+              $ref: '#/components/schemas/GovernmentIdType'
+            issuingAuthority:
+              type: string
+            expirationDate:
+              type: string
+              format: date
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+    FieldError:
+      type: object
+      required: [field, code, message]
+      properties:
+        field:
+          type: string
+          description: JSON path in the request, for example address.zip
+        code:
+          type: string
+          description: Stable code for tests. See x-error-codes.
+        message:
+          type: string
+          description: Fixed English text, shown as is by the UIs. Never contains the submitted value.
+x-error-codes:
+  - field.required
+  - field.not_allowed
+  - string.empty
+  - string.too_long
+  - string.invalid_characters
+  - date.invalid
+  - date.in_future
+  - date.before_birth
+  - dob.too_young
+  - dob.too_old
+  - ssn.invalid_format
+  - ssn.invalid_number
+  - email.invalid
+  - phone.invalid
+  - state.invalid
+  - zip.invalid_format
+  - enum.invalid
+  - money.invalid
+  - money.out_of_range
+  - id.number_invalid
+  - id.issuing_authority_invalid
+  - id.expired
+  - id.expiration_too_far
+  - consent.required
