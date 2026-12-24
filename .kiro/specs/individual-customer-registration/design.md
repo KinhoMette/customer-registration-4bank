@@ -24,8 +24,8 @@ React UI (web-react/) ──────┘
 
 | Area | Choice | Why |
 |---|---|---|
-| API runtime | ASP.NET Core on .NET 11 (`net11.0`), minimal APIs. SDK pinned with `global.json` | Latest .NET release (Nov 2026). As an STS release it is supported until Nov 14, 2028, the same end date as .NET 10 LTS. Two endpoints, so no controllers. |
-| Node.js | Node.js 26 (Active LTS), pinned with `.nvmrc` and `engines` in each `package.json` | Latest LTS line, required range for Angular 22 includes `^26.0.0`. |
+| API runtime | ASP.NET Core on .NET 10 LTS (`net10.0`), minimal APIs. SDK pinned with `global.json` (10.0.x, `rollForward: latestFeature`) | Owner decision. LTS release, supported until Nov 14, 2028, and already installed on the development machine (SDK 10.0.103). Two endpoints, so no controllers. |
+| Node.js | Node.js 26 (Active LTS), pinned with `.nvmrc` and `engines` in each `package.json` | Latest LTS line, required range for Angular 22 includes `^26.0.0`. On the development machine it is a portable copy in `C:\Users\84961\tools\node-26`, added to `PATH` per terminal, so other projects keep Node 20. |
 | Validation | Hand-written validator classes, no library | Rules are conditional and need exact error codes. Avoids a dependency. |
 | Persistence | EF Core with SQLite | Single file, no server, enough for a local learning project. Supports a unique index for duplicates. |
 | Encryption | AES-GCM from `System.Security.Cryptography` | Authenticated encryption, built into .NET, no dependency. |

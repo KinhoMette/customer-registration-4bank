@@ -50,6 +50,12 @@ Fictitious example, to be refined with the product owner:
 - Never claim tests passed unless they were run. If not run, say so.
 - When finishing, report: changed files, checks executed, and pending items.
 
+## Toolchain
+- API: .NET 10 LTS (`net10.0`), SDK pinned with `global.json`.
+- Front-ends: Node.js 26. The machine's global Node is 20 and must stay unchanged for other projects.
+  Before any npm or ng command, prepend the portable Node 26 to `PATH` in that terminal only:
+  `$env:Path = "C:\Users\84961\tools\node-26;" + $env:Path`. Never change the system PATH or install Node globally.
+
 ## Git
 - After each set of changes, commit them with an English commit message. Do not wait for review; fixes go in a follow-up commit.
 - Stage files by name. Do not push, amend, or rewrite history unless the owner asks.
