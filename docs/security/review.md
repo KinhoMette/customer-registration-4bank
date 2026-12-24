@@ -57,7 +57,7 @@ Severity reflects what would happen with real data. With fictitious data the imp
 | S18 | Dependency and supply chain (NuGet, two npm trees) | All | Medium | Covered by the steering rule that each dependency needs plan approval. Recommendation, pending approval: lockfiles committed, `dotnet list package --vulnerable` and `npm audit` as checks. |
 | S19 | Future MCP server puts many records into an LLM context, and stored free text can carry prompt injection | MCP | High when built | Out of scope (Q23). Guardrails for the future spec: read-only tools, masked or minimal fields, no bulk list, per-call limits, customer fields treated as untrusted data. |
 | S20 | Future credit mock receives more data than needed | API | Medium when built | Out of scope (Q22). The mock spec must define the minimum fields first. |
-| S21 | Local database file copied, shared, or committed | Database, repo | Medium | Recommendation, pending approval: database file path in `.gitignore`, outside the repository folder or in an ignored folder. |
+| S21 | Database credentials committed, or the API connecting as the PostgreSQL superuser | Database, repo | Medium | Adopted in design: connection strings only in user-secrets, setup script with passwords passed as `psql` variables, a separate least-privilege app role, and PostgreSQL listening on localhost only. |
 
 ## 4. Proposals not yet in the requirements
 
@@ -72,7 +72,7 @@ All are recommendations, pending approval. The ones adopted in the design are ma
 | X5 | Security headers: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` | Adopted in design |
 | X6 | Rate limiting on POST | Not adopted (local only). Required before any deployment. |
 | X7 | Secret scanning in the repository | Not adopted. Suggested as a small follow-up. |
-| X8 | Database user with least privilege | Not applicable to a local SQLite file. Required with a server database. |
+| X8 | Database user with least privilege | Adopted in design: the app role has `SELECT` and `INSERT` only, and no `UPDATE` or `DELETE` on `consent_records`. |
 
 ## 5. Open questions for the owner
 

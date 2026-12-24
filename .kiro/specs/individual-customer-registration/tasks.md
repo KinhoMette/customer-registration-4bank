@@ -9,7 +9,7 @@ Before task 1, the owner approves `requirements.md`, `design.md`, and the contra
 Each task ends with a report: changed files, checks executed and not executed, pending items. Tests are counted as passed only when they were run.
 
 Dependencies that need owner approval when their task starts:
-- API: `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` (migrations), `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, and `YamlDotNet` (test project only, for the contract drift test).
+- API: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x, `Microsoft.EntityFrameworkCore.Design` (migrations), the `dotnet-ef` local tool, `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, and `YamlDotNet` (test project only, for the contract drift test).
 - Angular: Angular CLI defaults, plus `openapi-typescript` and `axe-core` as dev dependencies.
 - React: Vite React TypeScript template defaults, plus Vitest, React Testing Library, `openapi-typescript`, and `axe-core` as dev dependencies.
 
@@ -19,7 +19,7 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
 
 - [ ] 1. Create the API solution skeleton
   - Prerequisite: .NET 10 SDK (installed: 10.0.103).
-  - Create `api/` with a minimal-API project and a test project targeting `net10.0`, a `global.json` pinning the .NET 10 SDK, and a `.gitignore` for `bin/`, `obj/`, and `api/data/`.
+  - Create `api/` with a minimal-API project and a test project targeting `net10.0`, a `global.json` pinning the .NET 10 SDK, a `.gitignore` for `bin/` and `obj/`, and a `.gitattributes` with line-ending rules.
   - Configure localhost-only binding, the HTTPS dev certificate, a 32 KB body limit, `Cache-Control: no-store` and security headers, and a CORS allowlist from configuration.
   - Add the problem-details error handler for every environment.
   - _Requirements: 1.5, 11.6, 11.7, 11.8, 12.1, 12.3_
@@ -48,8 +48,11 @@ Agents and folders: tasks 1 to 7 use `api-dev` in `api/`. Task 8 uses `angular-d
     - _Requirements: 3.1, 3.5, 3.7, 4.3, 5.3, 6.2, 7.2, 7.5, 8.7, 14.3_
 
 - [ ] 4. Implement persistence
-  - EF Core SQLite context with `customers` and `consent_records`, a unique index on `ssn_hmac`, decimals stored as text, and the first migration.
-  - Keep EF Core sensitive data logging off. Add no update or delete path for consent records.
+  - Prerequisite: PostgreSQL 19 installed and running on localhost, installed by the owner.
+  - Write `api/db/setup-local.sql` (database and the owner and app roles, passwords passed as `psql` variables). The owner runs it once.
+  - EF Core context on Npgsql with `customers` and `consent_records`, `numeric(12,2)` money, `bytea` ciphertext, a unique index on `ssn_hmac`, and the first migration. Apply grants so the app role has no `UPDATE` or `DELETE` on `consent_records`.
+  - Connection strings from user-secrets only. Keep EF Core sensitive data logging off. Add no update or delete path for consent records.
+  - Test support: create and drop a database per integration test class from `CUSTOMER_REGISTRATION_TEST_DB`.
   - _Requirements: 9.3, 9.5, 10.3, 11.1, 11.4_
 
 - [ ] 5. Implement the endpoints
