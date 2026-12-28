@@ -1,32 +1,61 @@
 form {
-  max-width: 40rem;
-  margin: 0 auto;
-  color: #1a1a1a;
-  font-family: system-ui, sans-serif;
+  color: var(--text);
 }
 
+/* Each section is a card with a two-column grid from 700px wide. */
 fieldset {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 1.25rem;
   margin: 0 0 1.5rem;
-  padding: 1rem;
-  border: 1px solid #595959;
-  border-radius: 4px;
+  padding: 1.25rem;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (min-width: 700px) {
+  fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Groups inside a card (radios, durations) span the full card width. */
+fieldset > fieldset,
+fieldset > .error-message,
+fieldset > .checkbox,
+fieldset > button {
+  grid-column: 1 / -1;
 }
 
 fieldset fieldset {
   border: 0;
   padding: 0;
   margin: 0 0 1rem;
+  background: transparent;
+  border-radius: 0;
 }
 
 legend {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--primary);
+  padding: 0 0.5rem;
+}
+
+fieldset fieldset legend {
+  font-size: 1rem;
   font-weight: 600;
-  padding: 0 0.25rem;
+  color: var(--text);
+  padding: 0;
 }
 
 .field {
   display: flex;
   flex-direction: column;
   margin-bottom: 1rem;
+  min-width: 0;
 }
 
 .field label {
@@ -37,7 +66,7 @@ legend {
 .optional,
 .hint {
   font-weight: 400;
-  color: #4d4d4d;
+  color: var(--muted);
 }
 
 .hint {
@@ -56,12 +85,19 @@ input[type='email'],
 input[type='tel'],
 select {
   flex: 1;
-  padding: 0.5rem;
-  border: 1px solid #595959;
-  border-radius: 4px;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
   font: inherit;
-  color: inherit;
-  background: #fff;
+  color: var(--text);
+  background: var(--surface);
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--primary);
+  margin-right: 0.5rem;
 }
 
 .radio,
@@ -75,14 +111,23 @@ select {
   gap: 1rem;
 }
 
+.duration .field {
+  flex: 1;
+}
+
 button[type='submit'] {
-  padding: 0.6rem 1.5rem;
+  padding: 0.7rem 1.75rem;
   font: inherit;
-  color: #fff;
-  background: #1a4f8b;
-  border: 2px solid #1a4f8b;
-  border-radius: 4px;
+  font-weight: 600;
+  color: var(--primary-contrast);
+  background: var(--primary);
+  border: 2px solid var(--primary);
+  border-radius: 6px;
   cursor: pointer;
+}
+
+button[type='submit']:hover:not(:disabled) {
+  filter: brightness(1.12);
 }
 
 .visually-hidden {
@@ -98,7 +143,7 @@ button[type='submit'] {
 }
 
 .error-message {
-  color: #a40000;
+  color: var(--error);
   font-weight: 600;
 }
 
@@ -108,30 +153,32 @@ button[type='submit'] {
 
 .error-summary {
   margin: 0 0 1.5rem;
-  padding: 1rem;
-  border: 3px solid #a40000;
-  border-radius: 4px;
-  color: #1a1a1a;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 3px solid var(--error);
+  border-radius: 8px;
+  color: var(--text);
 }
 
 .error-summary h2 {
   margin: 0 0 0.5rem;
   font-size: 1.125rem;
-  color: #a40000;
+  color: var(--error);
 }
 
 input[aria-invalid='true'],
 select[aria-invalid='true'] {
-  border: 2px solid #a40000;
+  border: 2px solid var(--error);
 }
 
 button[type='submit']:disabled {
-  background: #595959;
-  border-color: #595959;
+  background: var(--muted);
+  border-color: var(--muted);
+  color: var(--surface);
   cursor: not-allowed;
 }
 
 :focus-visible {
-  outline: 3px solid #b35900;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

@@ -1,0 +1,152 @@
+/* Design tokens shared with the Angular front-end. Do not change one without the other. */
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --text: #1b2430;
+  --muted: #4a5668;
+  --primary: #12305b;
+  --primary-contrast: #ffffff;
+  --border: #c7cfdb;
+  --error: #b3261e;
+  --focus: #1a5fd0;
+  --success: #1e6b3a;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1722;
+  --surface: #172234;
+  --text: #e8edf5;
+  --muted: #aab6c8;
+  --primary: #7fb0ff;
+  --primary-contrast: #0b1a33;
+  --border: #34455f;
+  --error: #ff8f87;
+  --focus: #9cc2ff;
+  --success: #6fd08c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #0f1722;
+    --surface: #172234;
+    --text: #e8edf5;
+    --muted: #aab6c8;
+    --primary: #7fb0ff;
+    --primary-contrast: #0b1a33;
+    --border: #34455f;
+    --error: #ff8f87;
+    --focus: #9cc2ff;
+    --success: #6fd08c;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--primary);
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--primary);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.theme-toggle legend {
+  float: left;
+  padding: 0;
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.theme-toggle .options {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.theme-toggle button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.theme-toggle button + button {
+  border-left: 1px solid var(--border);
+}
+
+.theme-toggle button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  font-weight: 600;
+}
+
+.success {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--success);
+  border-radius: 8px;
+}
+
+.success h2 {
+  margin: 0 0 1rem;
+  color: var(--success);
+  font-size: 1.375rem;
+}
+
+.success dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.success dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.success dd {
+  margin: 0;
+}
