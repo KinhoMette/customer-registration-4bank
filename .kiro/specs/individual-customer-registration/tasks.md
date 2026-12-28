@@ -24,7 +24,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
   - Verification: `git log` shows the freeze commit. Any later contract change goes back to the owner.
   - _Requirements: 12.1, 13.1_
 
-- [ ] 1. Add repository baseline files
+- [x] 1. Add repository baseline files
   - Objective: shared repository settings, so components do not edit the same root files later.
   - Depends on: 0.
   - Files: `.gitattributes` (line-ending rules), `.gitignore` (root, with entries for `api/`, `web-angular/`, `web-react/`, and `tests/e2e/`), `.editorconfig`.
@@ -33,8 +33,8 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
   - Verification: `git check-attr -a -- README.md` shows the rule. Stage a changed doc and confirm no line-ending warning.
   - _Requirements: 11.2, 14.1_
 
-- [ ] 2. Create the API skeleton
-  - [ ] 2.1 Create the solution and projects
+- [x] 2. Create the API skeleton
+  - [x] 2.1 Create the solution and projects
     - Objective: an empty API and test project that build.
     - Depends on: 1. [OWNER] approves the API dependencies listed in Notes.
     - Files: `api/global.json`, `api/CustomerRegistration.slnx`, `api/src/CustomerRegistration.Api/`, `api/tests/CustomerRegistration.Api.Tests/`.
@@ -42,7 +42,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: both projects target `net10.0` and the SDK is pinned to 10.0.x.
     - Verification: `dotnet --version` inside `api/` shows 10.0.x. API build succeeds. `dotnet test` runs with zero tests.
     - _Requirements: 11.2_
-  - [ ] 2.2 Configure the host
+  - [x] 2.2 Configure the host
     - Objective: secure defaults before any endpoint exists.
     - Depends on: 2.1.
     - Files: `api/src/CustomerRegistration.Api/Program.cs`, `appsettings.json`, `appsettings.Development.json`, `Properties/launchSettings.json`.
@@ -50,7 +50,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: the API listens on `https://localhost:7001` only, has a 32 KB body limit, sends `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`, and allows CORS only from the configured origins.
     - Verification: integration test that calls an unknown route and checks the headers. Integration test that a preflight from a non-listed origin gets no CORS headers.
     - _Requirements: 1.5, 11.7, 11.8_
-  - [ ] 2.3 Add the problem-details error handler
+  - [x] 2.3 Add the problem-details error handler
     - Objective: one error format in every environment.
     - Depends on: 2.2.
     - Files: `api/src/CustomerRegistration.Api/Errors/`, `Program.cs`.
@@ -174,7 +174,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - _Requirements: 1.2, 9.1, 9.2_
 
 - [ ] 7. Set up the database and persistence
-  - [ ] 7.1 Check provider compatibility with PostgreSQL 14
+  - [-] 7.1 Check provider compatibility with PostgreSQL 14
     - Objective: confirm Npgsql 10.x works with the installed PostgreSQL 14.24 before writing the schema.
     - Depends on: 2.1.
     - Files: none committed, or a short note in `docs/decisions/` with the result.
@@ -263,21 +263,21 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
   - _Requirements: 1.1, 2.1_
 
 - [ ] 11. Build the Angular front-end
-  - [ ] 11.1 Create the app skeleton and the API client
+  - [x] 11.1 Create the app skeleton and the API client
     - Depends on: 0, 1. [OWNER] approves the Angular dev dependencies.
     - Files: `web-angular/` (CLI output), `web-angular/.nvmrc`, `src/api/schema.ts` (generated), `src/api/customer-api.ts`, `src/environments/`.
     - Agent: angular-dev.
     - Done when: Angular 22 app with `engines` for Node 26, `npm run generate:api` produces the types from the contract, and a typed client for `createCustomer` and `getCustomer` exists. No analytics.
     - Verification: `npm run generate:api`, `npm run build`, `npm test`.
     - _Requirements: 13.8_
-  - [ ] 11.2 Build the registration form
+  - [x] 11.2 Build the registration form
     - Depends on: 11.1.
     - Files: `web-angular/src/app/registration/`.
     - Agent: angular-dev.
     - Done when: sections, labels, and display names match the design, masks and conditional fields work, MM/DD/YYYY and years-and-months convert to ISO dates, and hidden fields are not sent.
     - Verification: component tests for labels, conditional fields, and conversions.
     - _Requirements: 5.6, 13.1, 13.2, 13.3, 13.4, 13.7_
-  - [ ] 11.3 Implement submit and error handling
+  - [x] 11.3 Implement submit and error handling
     - Depends on: 11.2.
     - Files: `web-angular/src/app/registration/`, `src/app/success/`.
     - Agent: angular-dev.
@@ -293,21 +293,21 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - _Requirements: 13.3, 13.4, 13.5_
 
 - [ ] 12. Build the React front-end
-  - [ ] 12.1 Create the app skeleton and the API client
+  - [x] 12.1 Create the app skeleton and the API client
     - Depends on: 0, 1. [OWNER] approves the React dev dependencies.
     - Files: `web-react/` (Vite `react-ts` output), `web-react/.nvmrc`, `src/api/schema.ts` (generated), `src/api/customerApi.ts`, `.env.example`.
     - Agent: react-dev.
     - Done when: React and TypeScript app with `engines` for Node 26, `npm run generate:api` produces the types, and a typed `fetch` client exists. No analytics.
     - Verification: `npm run generate:api`, `npm run build`, `npx vitest run`.
     - _Requirements: 13.8_
-  - [ ] 12.2 Build the registration form (same behavior as 11.2)
+  - [x] 12.2 Build the registration form (same behavior as 11.2)
     - Depends on: 12.1.
     - Files: `web-react/src/registration/`.
     - Agent: react-dev.
     - Done when: same as 11.2.
     - Verification: component tests for labels, conditional fields, and conversions.
     - _Requirements: 5.6, 13.1, 13.2, 13.3, 13.4, 13.7_
-  - [ ] 12.3 Implement submit and error handling (same behavior as 11.3)
+  - [x] 12.3 Implement submit and error handling (same behavior as 11.3)
     - Depends on: 12.2.
     - Files: `web-react/src/registration/`, `src/success/`.
     - Agent: react-dev.

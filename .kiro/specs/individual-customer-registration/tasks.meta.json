@@ -12,6 +12,140 @@
         "chatSessionId": "sess_2bb4ba82-06e7-4085-9e21-4cdd9e9b9de5",
         "timestamp": 1798466536090
       }
+    ],
+    "1. Add repository baseline files": [
+      {
+        "executionId": "ceb9cef4-6c43-4b8d-875d-d9fb9056e095",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798466857668
+      },
+      {
+        "executionId": "ceb9cef4-6c43-4b8d-875d-d9fb9056e095",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798466918982
+      }
+    ],
+    "2.1 Create the solution and projects": [
+      {
+        "executionId": "8203380e-5524-4af4-88fd-450a884008bc",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798467155284
+      },
+      {
+        "executionId": "8203380e-5524-4af4-88fd-450a884008bc",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469406366
+      }
+    ],
+    "11.1 Create the app skeleton and the API client": [
+      {
+        "executionId": "8203380e-5524-4af4-88fd-450a884008bc",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798467155901
+      },
+      {
+        "executionId": "8203380e-5524-4af4-88fd-450a884008bc",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469406545
+      }
+    ],
+    "12.1 Create the app skeleton and the API client": [
+      {
+        "executionId": "8203380e-5524-4af4-88fd-450a884008bc",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798467156597
+      },
+      {
+        "executionId": "8203380e-5524-4af4-88fd-450a884008bc",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469406739
+      }
+    ],
+    "2.2 Configure the host": [
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469835718
+      },
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798470333564
+      }
+    ],
+    "7.1 Check provider compatibility with PostgreSQL 14": [
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469836115
+      }
+    ],
+    "12.2 Build the registration form (same behavior as 11.2)": [
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469836390
+      },
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798470334651
+      }
+    ],
+    "11.2 Build the registration form": [
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798469836628
+      },
+      {
+        "executionId": "8a9ab09c-3f56-4f0d-b74f-f528f14b78cb",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798470334238
+      }
+    ],
+    "2.3 Add the problem-details error handler": [
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798470616316
+      },
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798473262099
+      }
+    ],
+    "11.3 Implement submit and error handling": [
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798470616725
+      },
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798473260844
+      }
+    ],
+    "12.3 Implement submit and error handling (same behavior as 11.3)": [
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798470617083
+      },
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798473261451
+      }
+    ],
+    "2. Create the API skeleton": [
+      {
+        "executionId": "476367e4-56ed-4d7e-886f-9b140c4af47f",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798473262635
+      }
     ]
   }
 }
