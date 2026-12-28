@@ -1,5 +1,11 @@
-import { useId, useState, type FormEvent } from 'react'
-import type { CreateCustomerRequest } from '../api/customerApi'
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import {
+  createCustomer,
+  type ApiResult,
+  type CreateCustomerRequest,
+  type CustomerResponse,
+  type FieldError,
+} from '../api/customerApi'
 import { buildRequest, EMPTY_VALUES, type FormValues } from './buildRequest'
 import {
   maskAuthority,
@@ -23,13 +29,37 @@ import {
 import './registration.css'
 
 export interface RegistrationFormProps {
-  /** Receives the request payload. Sending it to the API belongs to the submit task. */
-  onSubmit?: (request: CreateCustomerRequest) => void
+  /** Sends the request. Defaults to the typed API client; tests stub it. */
+  submit?: (request: CreateCustomerRequest) => Promise<ApiResult<CustomerResponse>>
+  /** Called with the created customer after a 201. */
+  onSuccess?: (customer: CustomerResponse) => void
   /** Clock for the years-and-months conversion. Defaults to the browser's local date. */
   now?: () => Date
 }
 
+const FieldErrorsContext = createContext<Record<string, string[]>>({})
+
+function useFieldErrors(field: string | undefined): string[] {
+  const all = useContext(FieldErrorsContext)
+  return field ? (all[field] ?? []) : []
+}
+
+function FieldErrors({ id, messages }: { id: string; messages: string[] }) {
+  if (messages.length === 0) return null
+  return (
+    <div id={id} className="error-message">
+      {messages.map((m, i) => (
+        <p key={i}>
+          <span className="visually-hidden">Error: </span>
+          {m}
+        </p>
+      ))}
+    </div>
+  )
+}
+
 interface TextFieldProps {
+  field?: string
   label: string
   value: string
   onChange: (value: string) => void
@@ -43,6 +73,7 @@ interface TextFieldProps {
 }
 
 function TextField({
+  field,
   label,
   value,
   onChange,
@@ -56,6 +87,9 @@ function TextField({
 }: TextFieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
+  const errorId = `${id}-error`
+  const errors = useFieldErrors(field)
+  const describedBy = [hint ? hintId : '', errors.length ? errorId : ''].filter(Boolean).join(' ')
   return (
     <div className="field">
       <label htmlFor={id}>
@@ -77,14 +111,18 @@ function TextField({
           autoComplete={autoComplete ?? 'off'}
           inputMode={inputMode}
           maxLength={maxLength}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={describedBy || undefined}
+          aria-invalid={errors.length ? true : undefined}
+          data-field={field}
         />
       </div>
+      <FieldErrors id={errorId} messages={errors} />
     </div>
   )
 }
 
 interface SelectFieldProps {
+  field?: string
   label: string
   value: string
   options: Option<string>[]
@@ -92,8 +130,10 @@ interface SelectFieldProps {
   autoComplete?: string
 }
 
-function SelectField({ label, value, options, onChange, autoComplete }: SelectFieldProps) {
+function SelectField({ field, label, value, options, onChange, autoComplete }: SelectFieldProps) {
   const id = useId()
+  const errorId = `${id}-error`
+  const errors = useFieldErrors(field)
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -102,6 +142,9 @@ function SelectField({ label, value, options, onChange, autoComplete }: SelectFi
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete ?? 'off'}
+        aria-describedby={errors.length ? errorId : undefined}
+        aria-invalid={errors.length ? true : undefined}
+        data-field={field}
       >
         <option value="">Select</option>
         {options.map((o) => (
@@ -110,11 +153,13 @@ function SelectField({ label, value, options, onChange, autoComplete }: SelectFi
           </option>
         ))}
       </select>
+      <FieldErrors id={errorId} messages={errors} />
     </div>
   )
 }
 
 interface RadioGroupProps {
+  field?: string
   legend: string
   name: string
   value: string
@@ -122,11 +167,14 @@ interface RadioGroupProps {
   onChange: (value: string) => void
 }
 
-function RadioGroup({ legend, name, value, options, onChange }: RadioGroupProps) {
+function RadioGroup({ field, legend, name, value, options, onChange }: RadioGroupProps) {
+  const id = useId()
+  const errors = useFieldErrors(field)
   return (
-    <fieldset className="radio-group">
+    <fieldset className="radio-group" aria-describedby={errors.length ? id : undefined}>
       <legend>{legend}</legend>
-      {options.map((o) => (
+      <FieldErrors id={id} messages={errors} />
+      {options.map((o, index) => (
         <label key={o.value} className="radio">
           <input
             type="radio"
@@ -134,6 +182,8 @@ function RadioGroup({ legend, name, value, options, onChange }: RadioGroupProps)
             value={o.value}
             checked={value === o.value}
             onChange={() => onChange(o.value)}
+            data-field={index === 0 ? field : undefined}
+            aria-invalid={errors.length ? true : undefined}
           />
           {o.label}
         </label>
@@ -143,6 +193,7 @@ function RadioGroup({ legend, name, value, options, onChange }: RadioGroupProps)
 }
 
 interface DurationFieldProps {
+  field?: string
   legend: string
   years: string
   months: string
@@ -150,18 +201,59 @@ interface DurationFieldProps {
   onMonths: (value: string) => void
 }
 
-function DurationField({ legend, years, months, onYears, onMonths }: DurationFieldProps) {
+function DurationField({ field, legend, years, months, onYears, onMonths }: DurationFieldProps) {
   return (
     <fieldset className="duration">
       <legend>{legend}</legend>
-      <TextField label="Years" value={years} onChange={(v) => onYears(maskCount(v))} inputMode="numeric" />
+      <TextField field={field} label="Years" value={years} onChange={(v) => onYears(maskCount(v))} inputMode="numeric" />
       <TextField label="Months" value={months} onChange={(v) => onMonths(maskCount(v))} inputMode="numeric" />
     </fieldset>
   )
 }
 
-export default function RegistrationForm({ onSubmit, now = () => new Date() }: RegistrationFormProps) {
+const ALWAYS_SHOWN_FIELDS = [
+  'name.givenName',
+  'name.middleName',
+  'name.familyName',
+  'name.suffix',
+  'dateOfBirth',
+  'ssn',
+  'email',
+  'phone',
+  'address.street',
+  'address.unit',
+  'address.city',
+  'address.state',
+  'address.zip',
+  'address.livingSince',
+  'housing.status',
+  'employment.status',
+  'grossAnnualIncome',
+  'governmentId.type',
+  'governmentId.number',
+  'governmentId.issuingAuthority',
+  'governmentId.expirationDate',
+  'creditInquiryConsent',
+]
+
+const MESSAGE_DUPLICATE = 'A customer with this Social Security number is already registered.'
+const MESSAGE_NETWORK = 'We could not reach the server. Your entries were kept. Please try again.'
+const MESSAGE_GENERIC = 'Something went wrong and the registration was not saved. Please try again.'
+
+export default function RegistrationForm({
+  submit = createCustomer,
+  onSuccess,
+  now = () => new Date(),
+}: RegistrationFormProps) {
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
+  const [summary, setSummary] = useState<string[]>([])
+  const [announcement, setAnnouncement] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [focusTick, setFocusTick] = useState(0)
+  const inFlight = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const summaryRef = useRef<HTMLDivElement>(null)
   const set =
     <K extends keyof FormValues>(key: K) =>
     (value: FormValues[K]) =>
@@ -171,21 +263,91 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
   const showEmployment =
     values.employmentStatus !== '' && EMPLOYMENT_WITH_DETAILS.includes(values.employmentStatus)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    onSubmit?.(buildRequest(values, now()))
+  // Moves focus to the first field with an error in visual order, or to the summary.
+  useEffect(() => {
+    if (focusTick === 0) return
+    const firstInvalid = formRef.current?.querySelector<HTMLElement>('[data-field][aria-invalid="true"]')
+    if (firstInvalid) firstInvalid.focus()
+    else summaryRef.current?.focus()
+  }, [focusTick])
+
+  function applyErrors(errors: FieldError[], extra: string[]) {
+    const shown = new Set(ALWAYS_SHOWN_FIELDS)
+    if (showPayment) shown.add('housing.monthlyPayment')
+    if (showEmployment) {
+      shown.add('employment.employerName')
+      shown.add('employment.jobTitle')
+      shown.add('employment.startDate')
+    }
+    const matched: Record<string, string[]> = {}
+    const unmatched = [...extra]
+    for (const error of errors) {
+      if (shown.has(error.field)) (matched[error.field] ??= []).push(error.message)
+      else unmatched.push(error.message)
+    }
+    setFieldErrors(matched)
+    setSummary(unmatched)
+    const count = Object.values(matched).reduce((n, list) => n + list.length, 0) + unmatched.length
+    setAnnouncement(
+      count === 1 ? '1 error. Please review the form.' : `${count} errors. Please review the form.`,
+    )
+    setFocusTick((n) => n + 1)
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (inFlight.current) return
+    inFlight.current = true
+    setSubmitting(true)
+    setFieldErrors({})
+    setSummary([])
+    setAnnouncement('Submitting.')
+    try {
+      const result = await submit(buildRequest(values, now()))
+      if (result.kind === 'success') {
+        setAnnouncement('Registration complete.')
+        onSuccess?.(result.data)
+      } else if (result.kind === 'validation') {
+        applyErrors(result.problem.errors, [])
+      } else if (result.kind === 'network') {
+        applyErrors([], [MESSAGE_NETWORK])
+      } else if (result.status === 409) {
+        applyErrors([], [MESSAGE_DUPLICATE])
+      } else {
+        const trace = result.problem?.traceId
+        applyErrors([], [trace ? `${MESSAGE_GENERIC} Reference: ${trace}` : MESSAGE_GENERIC])
+      }
+    } catch {
+      applyErrors([], [MESSAGE_NETWORK])
+    } finally {
+      inFlight.current = false
+      setSubmitting(false)
+    }
+  }
   return (
-    <form onSubmit={handleSubmit} noValidate aria-label="Customer registration">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-label="Customer registration">
+      <div role="status" aria-live="polite" className="visually-hidden">
+        {announcement}
+      </div>
+      {summary.length > 0 ? (
+        <div ref={summaryRef} tabIndex={-1} role="group" aria-labelledby="error-summary-title" className="error-summary">
+          <h2 id="error-summary-title">There is a problem</h2>
+          <ul>
+            {summary.map((m, i) => (
+              <li key={i}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <FieldErrorsContext.Provider value={fieldErrors}>
       <fieldset>
         <legend>Personal</legend>
-        <TextField label="Given name" value={values.givenName} onChange={set('givenName')} autoComplete="given-name" />
-        <TextField label="Middle name" optional value={values.middleName} onChange={set('middleName')} autoComplete="additional-name" />
-        <TextField label="Family name" value={values.familyName} onChange={set('familyName')} autoComplete="family-name" />
-        <TextField label="Suffix" optional value={values.suffix} onChange={set('suffix')} autoComplete="honorific-suffix" />
+        <TextField field="name.givenName" label="Given name" value={values.givenName} onChange={set('givenName')} autoComplete="given-name" />
+        <TextField field="name.middleName" label="Middle name" optional value={values.middleName} onChange={set('middleName')} autoComplete="additional-name" />
+        <TextField field="name.familyName" label="Family name" value={values.familyName} onChange={set('familyName')} autoComplete="family-name" />
+        <TextField field="name.suffix" label="Suffix" optional value={values.suffix} onChange={set('suffix')} autoComplete="honorific-suffix" />
         <TextField
-          label="Date of birth"
+          field="dateOfBirth" label="Date of birth"
           hint="MM/DD/YYYY"
           value={values.dateOfBirth}
           onChange={(v) => set('dateOfBirth')(maskDate(v))}
@@ -193,7 +355,7 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
           autoComplete="bday"
         />
         <TextField
-          label="Social Security number"
+          field="ssn" label="Social Security number"
           hint="###-##-####"
           value={values.ssn}
           onChange={(v) => set('ssn')(maskSsn(v))}
@@ -204,9 +366,9 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
 
       <fieldset>
         <legend>Contact</legend>
-        <TextField label="Email" type="email" inputMode="email" value={values.email} onChange={set('email')} autoComplete="email" />
+        <TextField field="email" label="Email" type="email" inputMode="email" value={values.email} onChange={set('email')} autoComplete="email" />
         <TextField
-          label="Phone"
+          field="phone" label="Phone"
           type="tel"
           hint="US number, for example (512) 555-0198"
           inputMode="tel"
@@ -218,12 +380,12 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
 
       <fieldset>
         <legend>Residential address</legend>
-        <TextField label="Street address" value={values.street} onChange={set('street')} autoComplete="address-line1" />
-        <TextField label="Apartment or unit" optional value={values.unit} onChange={set('unit')} autoComplete="address-line2" />
-        <TextField label="City" value={values.city} onChange={set('city')} autoComplete="address-level2" />
-        <SelectField label="State" value={values.state} options={US_STATES} onChange={set('state')} autoComplete="address-level1" />
+        <TextField field="address.street" label="Street address" value={values.street} onChange={set('street')} autoComplete="address-line1" />
+        <TextField field="address.unit" label="Apartment or unit" optional value={values.unit} onChange={set('unit')} autoComplete="address-line2" />
+        <TextField field="address.city" label="City" value={values.city} onChange={set('city')} autoComplete="address-level2" />
+        <SelectField field="address.state" label="State" value={values.state} options={US_STATES} onChange={set('state')} autoComplete="address-level1" />
         <TextField
-          label="ZIP code"
+          field="address.zip" label="ZIP code"
           hint="5 digits or ZIP+4"
           value={values.zip}
           onChange={(v) => set('zip')(maskZip(v))}
@@ -231,7 +393,7 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
           autoComplete="postal-code"
         />
         <DurationField
-          legend="Living here since"
+          field="address.livingSince" legend="Living here since"
           years={values.livingYears}
           months={values.livingMonths}
           onYears={set('livingYears')}
@@ -242,7 +404,7 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
       <fieldset>
         <legend>Housing</legend>
         <RadioGroup
-          legend="Housing status"
+          field="housing.status" legend="Housing status"
           name="housingStatus"
           value={values.housingStatus}
           options={HOUSING_OPTIONS}
@@ -250,7 +412,7 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
         />
         {showPayment ? (
           <TextField
-            label="Monthly housing payment"
+            field="housing.monthlyPayment" label="Monthly housing payment"
             prefix="$"
             hint="US dollars"
             inputMode="decimal"
@@ -263,7 +425,7 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
       <fieldset>
         <legend>Employment</legend>
         <RadioGroup
-          legend="Employment status"
+          field="employment.status" legend="Employment status"
           name="employmentStatus"
           value={values.employmentStatus}
           options={EMPLOYMENT_OPTIONS}
@@ -271,8 +433,8 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
         />
         {showEmployment ? (
           <>
-            <TextField label="Employer" value={values.employerName} onChange={set('employerName')} autoComplete="organization" />
-            <TextField label="Job title" value={values.jobTitle} onChange={set('jobTitle')} autoComplete="organization-title" />
+            <TextField field="employment.employerName" label="Employer" value={values.employerName} onChange={set('employerName')} autoComplete="organization" />
+            <TextField field="employment.jobTitle" label="Job title" value={values.jobTitle} onChange={set('jobTitle')} autoComplete="organization-title" />
             <DurationField
               legend="Working there since"
               years={values.workingYears}
@@ -283,7 +445,7 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
           </>
         ) : null}
         <TextField
-          label="Gross annual income"
+          field="grossAnnualIncome" label="Gross annual income"
           prefix="$"
           hint="US dollars"
           inputMode="decimal"
@@ -295,20 +457,20 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
       <fieldset>
         <legend>Government ID</legend>
         <SelectField
-          label="ID type"
+          field="governmentId.type" label="ID type"
           value={values.idType}
           options={ID_TYPE_OPTIONS}
           onChange={(v) => set('idType')(v as FormValues['idType'])}
         />
-        <TextField label="ID number" value={values.idNumber} onChange={set('idNumber')} autoComplete="off" />
+        <TextField field="governmentId.number" label="ID number" value={values.idNumber} onChange={set('idNumber')} autoComplete="off" />
         <TextField
-          label="Issuing state or country"
+          field="governmentId.issuingAuthority" label="Issuing state or country"
           hint="Two-letter code, for example TX or US"
           value={values.idIssuingAuthority}
           onChange={(v) => set('idIssuingAuthority')(maskAuthority(v))}
         />
         <TextField
-          label="Expiration date"
+          field="governmentId.expirationDate" label="Expiration date"
           hint="MM/DD/YYYY"
           value={values.idExpirationDate}
           onChange={(v) => set('idExpirationDate')(maskDate(v))}
@@ -323,12 +485,19 @@ export default function RegistrationForm({ onSubmit, now = () => new Date() }: R
             type="checkbox"
             checked={values.consent}
             onChange={(e) => set('consent')(e.target.checked)}
+            data-field="creditInquiryConsent"
+            aria-describedby={fieldErrors.creditInquiryConsent ? 'consent-error' : undefined}
+            aria-invalid={fieldErrors.creditInquiryConsent ? true : undefined}
           />
           {CONSENT_TEXT}
         </label>
+        <FieldErrors id="consent-error" messages={fieldErrors.creditInquiryConsent ?? []} />
       </fieldset>
 
-      <button type="submit">Submit</button>
+      <button type="submit" disabled={submitting}>
+        {submitting ? 'Submitting...' : 'Submit'}
+      </button>
+      </FieldErrorsContext.Provider>
     </form>
   )
 }

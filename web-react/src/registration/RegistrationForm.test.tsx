@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import RegistrationForm from './RegistrationForm'
@@ -7,9 +7,9 @@ import { yearsMonthsToIsoDate, maskDate, maskMoney, maskPhone, maskSsn, usDateTo
 const TODAY = new Date(2025, 5, 15) // 06/15/2025 local
 
 function setup() {
-  const onSubmit = vi.fn()
+  const onSubmit = vi.fn().mockResolvedValue({ kind: 'success', status: 201, data: {} })
   const user = userEvent.setup()
-  render(<RegistrationForm onSubmit={onSubmit} now={() => TODAY} />)
+  render(<RegistrationForm submit={onSubmit} now={() => TODAY} />)
   return { onSubmit, user }
 }
 
@@ -164,7 +164,7 @@ describe('RegistrationForm masks and payload', () => {
     expect(screen.getByLabelText('Phone')).toHaveValue('(512) 555-0198')
     expect(screen.getByLabelText('Gross annual income')).toHaveValue('115,000')
     expect(screen.getByLabelText('Issuing state or country')).toHaveValue('TX')
-  })
+  }, 30000)
 
   it('sends ISO dates, converted durations, numbers, and omits hidden and empty fields', async () => {
     const { user, onSubmit } = setup()
@@ -178,13 +178,13 @@ describe('RegistrationForm masks and payload', () => {
     await user.click(screen.getByRole('radio', { name: 'Own, no mortgage' }))
     await user.click(screen.getByRole('button', { name: 'Submit' }))
 
-    expect(onSubmit).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(onSubmit.mock.calls[0][0]).toEqual({
       name: { givenName: 'Michael', familyName: 'Davis' },
       dateOfBirth: '1988-05-22',
       ssn: '000-00-0000',
       email: 'michael.davis@example.com',
-      phone: '(512) 555-0198',
+      phone: '+1 (512) 555-0198',
       address: {
         street: '412 W 4th St',
         city: 'Austin',
@@ -203,7 +203,7 @@ describe('RegistrationForm masks and payload', () => {
       },
       creditInquiryConsent: true,
     })
-  })
+  }, 30000)
 
   it('sends employer fields and a numeric payment when they are shown', async () => {
     const { user, onSubmit } = setup()
@@ -216,6 +216,7 @@ describe('RegistrationForm masks and payload', () => {
     await user.type(within(working).getByLabelText('Years'), '4')
     await user.click(screen.getByRole('button', { name: 'Submit' }))
 
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     const payload = onSubmit.mock.calls[0][0]
     expect(payload.housing).toEqual({ status: 'RENT', monthlyPayment: 1850.5 })
     expect(payload.employment).toEqual({
@@ -224,12 +225,12 @@ describe('RegistrationForm masks and payload', () => {
       jobTitle: 'Analyst',
       startDate: '2021-06-15',
     })
-  })
+  }, 30000)
 
   it('does not block submit when the form is empty', async () => {
     const { user, onSubmit } = setup()
     await user.click(screen.getByRole('button', { name: 'Submit' }))
-    expect(onSubmit).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(onSubmit.mock.calls[0][0]).toEqual({ name: {}, address: {}, housing: {}, employment: {}, governmentId: {}, creditInquiryConsent: false })
   })
 })

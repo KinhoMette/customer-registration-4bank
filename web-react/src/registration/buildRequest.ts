@@ -95,7 +95,8 @@ export function buildRequest(values: FormValues, today: Date): CreateCustomerReq
     dateOfBirth: usDateToIso(values.dateOfBirth),
     ssn: values.ssn,
     email: values.email,
-    phone: values.phone,
+    // Same shape as the contract example and the Angular form: "+1 (512) 555-0198".
+    phone: values.phone === '' ? undefined : `+1 ${values.phone}`,
     address: omitEmpty({
       street: values.street,
       unit: values.unit,
