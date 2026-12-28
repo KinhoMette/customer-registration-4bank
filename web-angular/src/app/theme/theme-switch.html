@@ -1,0 +1,5 @@
+<div class="theme-switch" role="group" aria-label="Color theme">
+  @for (c of choices; track c.value) {
+    <button type="button" [attr.aria-pressed]="current() === c.value" (click)="choose(c.value)">{{ c.label }}</button>
+  }
+</div>

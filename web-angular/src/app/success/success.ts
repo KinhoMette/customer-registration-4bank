@@ -5,6 +5,7 @@ import type { CustomerResponse } from '../../api/customer-api';
 /** Shows only masked data: the customer ID, the name, and the SSN as ***-**-1234. */
 @Component({
   selector: 'app-success',
+  styleUrl: './success.css',
   templateUrl: './success.html',
 })
 export class Success {

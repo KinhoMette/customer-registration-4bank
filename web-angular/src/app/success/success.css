@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+section {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--success);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  color: var(--success);
+}
+
+h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -3,9 +3,10 @@ import { Component, ElementRef, inject, signal } from '@angular/core';
 import type { CustomerResponse } from '../api/customer-api';
 import { RegistrationForm } from './registration/registration-form';
 import { Success } from './success/success';
+import { ThemeSwitch } from './theme/theme-switch';
 
 @Component({
-  imports: [RegistrationForm, Success],
+  imports: [RegistrationForm, Success, ThemeSwitch],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
