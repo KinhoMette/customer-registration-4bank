@@ -60,7 +60,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - _Requirements: 11.6, 12.1_
 
 - [ ] 3. Implement keys and crypto
-  - [ ] 3.1 Load and check the keys at startup
+  - [x] 3.1 Load and check the keys at startup
     - Objective: the API cannot run with missing or weak keys.
     - Depends on: 2.3.
     - Files: `api/src/CustomerRegistration.Api/Security/CryptoOptions.cs`, `Program.cs`.
@@ -68,7 +68,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: startup fails when a key is missing, shorter than 32 bytes, or equal to the other key. Keys come from user-secrets or environment variables only.
     - Verification: unit tests for each failure case. `git grep` finds no key values in the repository.
     - _Requirements: 11.2, 11.3_
-  - [ ] 3.2 Implement the AES-GCM protector
+  - [x] 3.2 Implement the AES-GCM protector
     - Objective: encrypt and decrypt the SSN and ID number.
     - Depends on: 3.1.
     - Files: `api/src/CustomerRegistration.Api/Security/SensitiveDataProtector.cs`.
@@ -76,7 +76,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: the output contains a key version byte, nonce, ciphertext, and tag.
     - Verification: unit tests: round trip, different ciphertext for the same input, tampered ciphertext is rejected.
     - _Requirements: 11.1_
-  - [ ] 3.3 Implement the SSN HMAC
+  - [x] 3.3 Implement the SSN HMAC
     - Objective: duplicate detection without searching encrypted values.
     - Depends on: 3.1.
     - Files: `api/src/CustomerRegistration.Api/Security/SsnHasher.cs`.
@@ -91,8 +91,8 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Verification: `dotnet test --filter Security`.
     - _Requirements: 10.2, 11.1, 11.3_
 
-- [ ] 4. Create the error catalog
-  - [ ] 4.1 Add error codes and messages
+- [x] 4. Create the error catalog
+  - [x] 4.1 Add error codes and messages
     - Objective: every validation code with its fixed English message, in one place.
     - Depends on: 2.3.
     - Files: `api/src/CustomerRegistration.Api/Errors/ErrorCodes.cs`.
@@ -100,7 +100,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: every code in `x-error-codes` exists with a message that contains no placeholders for submitted values.
     - Verification: unit test that no message contains `{`.
     - _Requirements: 12.1, 12.3_
-  - [ ] 4.2 Test the catalog against the contract
+  - [x] 4.2 Test the catalog against the contract
     - Objective: catch drift between code and contract.
     - Depends on: 4.1.
     - Files: `api/tests/CustomerRegistration.Api.Tests/Unit/ErrorCatalogContractTests.cs`.
@@ -109,8 +109,8 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Verification: run the test. Temporarily remove one code locally to see it fail, then restore it.
     - _Requirements: 12.1_
 
-- [ ] 5. Create the request model and normalizer
-  - [ ] 5.1 Add request and response records
+- [x] 5. Create the request model and normalizer
+  - [x] 5.1 Add request and response records
     - Objective: C# records that match the contract schemas.
     - Depends on: 2.3.
     - Files: `api/src/CustomerRegistration.Api/Customers/CreateCustomerRequest.cs`, `CustomerResponse.cs`.
@@ -118,7 +118,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: the request has no server-owned fields and the response has no full SSN, ID number, consent, hash, or ciphertext field.
     - Verification: API build. Unit test with reflection that `CustomerResponse` has no property named like `Ssn`, `IdNumber`, `Hmac`, or `Encrypted` other than `SsnLast4`.
     - _Requirements: 1.3, 1.4, 2.4_
-  - [ ] 5.2 Implement the normalizer
+  - [x] 5.2 Implement the normalizer
     - Objective: one normalized form before validation.
     - Depends on: 5.1.
     - Files: `api/src/CustomerRegistration.Api/Customers/CustomerRequestNormalizer.cs`, tests in `Unit/Customers/`.
@@ -262,7 +262,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
   - Verification: full `dotnet build` and `dotnet test` with real results. Manual `POST` and `GET` with the contract example.
   - _Requirements: 1.1, 2.1_
 
-- [ ] 11. Build the Angular front-end
+- [x] 11. Build the Angular front-end
   - [x] 11.1 Create the app skeleton and the API client
     - Depends on: 0, 1. [OWNER] approves the Angular dev dependencies.
     - Files: `web-angular/` (CLI output), `web-angular/.nvmrc`, `src/api/schema.ts` (generated), `src/api/customer-api.ts`, `src/environments/`.
@@ -284,15 +284,23 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: one request in flight, API errors mapped by `field`, summary for unmatched errors, focus to the first error, live region, values kept on network failure, and a masked success screen.
     - Verification: component tests with a stubbed client for 201, 400, 409, and network failure.
     - _Requirements: 13.5, 13.6, 13.9, 13.10, 13.11_
-  - [ ] 11.4 Add accessibility checks
+  - [x] 11.4 Add accessibility checks
     - Depends on: 11.3.
     - Files: `web-angular/src/app/**/*.spec.ts`.
     - Agent: angular-dev.
     - Done when: `axe-core` reports no critical or serious violations on the empty form and the error state.
     - Verification: `npm test` in a real run.
     - _Requirements: 13.3, 13.4, 13.5_
+  - [ ] 11.5 Style the form and add a dark theme
+    - Objective: a sober banking look for the Angular form, with a light and a dark theme, using plain CSS only.
+    - Depends on: 11.4.
+    - Files: `web-angular/src/styles.css`, `web-angular/src/app/**/*.css`, small theme-switch component or logic under `web-angular/src/app/theme/` if needed.
+    - Agent: angular-dev.
+    - Done when: plain CSS only, no new UI library or dependency. Sober light look, banking style, navy blue as the primary color, English text. Centered form with a maximum width; each section in a card; fields in a responsive grid (one column on narrow screens, two on wide); clear heading hierarchy; styled inputs, buttons, field errors, error summary and success screen; visible focus kept. Colors defined as CSS custom properties. A dark theme: follows `prefers-color-scheme` by default, with a visible, keyboard-accessible toggle (light/dark/system or light/dark) whose choice is kept in `localStorage` (store only the theme value, nothing else). Both front-ends look the same. Text contrast meets WCAG AA in both themes. No business rules.
+    - Verification: build and tests pass in a real run (existing tests and axe tests unchanged and still green). Owner checks the look and contrast in a real browser (jsdom cannot check contrast).
+    - _Requirements: 13.3, 13.4, 13.5_
 
-- [ ] 12. Build the React front-end
+- [x] 12. Build the React front-end
   - [x] 12.1 Create the app skeleton and the API client
     - Depends on: 0, 1. [OWNER] approves the React dev dependencies.
     - Files: `web-react/` (Vite `react-ts` output), `web-react/.nvmrc`, `src/api/schema.ts` (generated), `src/api/customerApi.ts`, `.env.example`.
@@ -314,17 +322,25 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: same as 11.3.
     - Verification: component tests with a stubbed client for 201, 400, 409, and network failure.
     - _Requirements: 13.5, 13.6, 13.9, 13.10, 13.11_
-  - [ ] 12.4 Add accessibility checks
+  - [x] 12.4 Add accessibility checks
     - Depends on: 12.3.
     - Files: `web-react/src/**/*.test.tsx`.
     - Agent: react-dev.
     - Done when: `axe-core` reports no critical or serious violations on the empty form and the error state.
     - Verification: `npx vitest run` in a real run.
     - _Requirements: 13.3, 13.4, 13.5_
+  - [ ] 12.5 Style the form and add a dark theme (same look as 11.5)
+    - Objective: a sober banking look for the React form, with a light and a dark theme, using plain CSS only.
+    - Depends on: 12.4.
+    - Files: `web-react/src/**/*.css`, small theme-switch component under `web-react/src/theme/` if needed.
+    - Agent: react-dev.
+    - Done when: plain CSS only, no new UI library or dependency. Sober light look, banking style, navy blue as the primary color, English text. Centered form with a maximum width; each section in a card; fields in a responsive grid (one column on narrow screens, two on wide); clear heading hierarchy; styled inputs, buttons, field errors, error summary and success screen; visible focus kept. Colors defined as CSS custom properties. A dark theme: follows `prefers-color-scheme` by default, with a visible, keyboard-accessible toggle (light/dark/system or light/dark) whose choice is kept in `localStorage` (store only the theme value, nothing else). Both front-ends look the same. Text contrast meets WCAG AA in both themes. No business rules.
+    - Verification: build and tests pass in a real run (existing tests and axe tests unchanged and still green). Owner checks the look and contrast in a real browser (jsdom cannot check contrast).
+    - _Requirements: 13.3, 13.4, 13.5_
 
 - [ ] 13. [OWNER] Front-end checkpoint
   - Objective: owner tries both UIs against the running API.
-  - Depends on: 10, 11.4, 12.4.
+  - Depends on: 10, 11.4, 11.5, 12.4, 12.5.
   - Files: none.
   - Agent: angular-dev and react-dev report, orchestrator consolidates.
   - Done when: the owner accepts both UIs or opens fixes.
@@ -378,20 +394,21 @@ Tasks in the same wave do not depend on each other. Waves run in order.
     { "id": 3, "tasks": ["2.2", "7.1", "11.2", "12.2"] },
     { "id": 4, "tasks": ["2.3", "7.2", "11.3", "12.3"] },
     { "id": 5, "tasks": ["3.1", "4.1", "5.1", "7.3", "11.4", "12.4"] },
-    { "id": 6, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
-    { "id": 7, "tasks": ["3.4", "6.1", "7.5"] },
-    { "id": 8, "tasks": ["6.2"] },
-    { "id": 9, "tasks": ["6.3"] },
-    { "id": 10, "tasks": ["6.4"] },
-    { "id": 11, "tasks": ["6.5"] },
-    { "id": 12, "tasks": ["6.6"] },
-    { "id": 13, "tasks": ["8.1"] },
-    { "id": 14, "tasks": ["8.2"] },
-    { "id": 15, "tasks": ["9.1", "9.2", "9.3"] },
-    { "id": 16, "tasks": ["10"] },
-    { "id": 17, "tasks": ["13", "15.1"] },
-    { "id": 18, "tasks": ["14", "15.2"] },
-    { "id": 19, "tasks": ["16"] }
+    { "id": 6, "tasks": ["11.5", "12.5"] },
+    { "id": 7, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
+    { "id": 8, "tasks": ["3.4", "6.1", "7.5"] },
+    { "id": 9, "tasks": ["6.2"] },
+    { "id": 10, "tasks": ["6.3"] },
+    { "id": 11, "tasks": ["6.4"] },
+    { "id": 12, "tasks": ["6.5"] },
+    { "id": 13, "tasks": ["6.6"] },
+    { "id": 14, "tasks": ["8.1"] },
+    { "id": 15, "tasks": ["8.2"] },
+    { "id": 16, "tasks": ["9.1", "9.2", "9.3"] },
+    { "id": 17, "tasks": ["10"] },
+    { "id": 18, "tasks": ["13", "15.1"] },
+    { "id": 19, "tasks": ["14", "15.2"] },
+    { "id": 20, "tasks": ["16"] }
   ]
 }
 ```
@@ -408,6 +425,7 @@ Tasks in the same wave do not depend on each other. Waves run in order.
 ### Parallel work
 
 - The Angular track (11.x) and the React track (12.x) run in parallel with each other and with the whole API track. They only need the frozen contract (task 0) and the root files (task 1). Their component tests use a stubbed client.
+- 11.5 and 12.5 (styling and dark theme) run in parallel with each other and with the API track. They touch only CSS and the theme folders of each app.
 - Inside the API track, these groups touch different files and can run side by side: 3.x (Security), 4.x (Errors), 5.x (Customers records), and 7.x (Data, db scripts).
 - 9.1, 9.2, and 9.3 add separate test files.
 - 13 (UI checkpoint) and 15.1 (e2e tool proposal) are independent.
@@ -435,7 +453,7 @@ Tasks in the same wave do not depend on each other. Waves run in order.
 | Task 7.2 | You run `setup-local.sql` with your passwords and set the user-secrets. Recommended first: `listen_addresses = 'localhost'`. |
 | Task 10 | Working API. |
 | Before 11.1 and 12.1 | Front-end dev dependencies: `openapi-typescript`, `axe-core`, and for React also Vitest and React Testing Library. |
-| Task 13 | Both UIs against the API. |
+| Task 13 | Both UIs against the API. You also check the look and contrast of both themes (light and dark) in a real browser. |
 | Task 14 | Which security findings get fixed. |
 | Task 15.1 | E2E tool and its dependencies. |
 | Task 16 | Acceptance of the spec. |

@@ -146,6 +146,117 @@
         "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
         "timestamp": 1798473262635
       }
+    ],
+    "3.1 Load and check the keys at startup": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491996706
+      }
+    ],
+    "4.1 Add error codes and messages": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491997103
+      }
+    ],
+    "5.1 Add request and response records": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491998022
+      }
+    ],
+    "11.4 Add accessibility checks": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491998408
+      }
+    ],
+    "12.4 Add accessibility checks": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491998834
+      }
+    ],
+    "11. Build the Angular front-end": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491999246
+      }
+    ],
+    "12. Build the React front-end": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798491999673
+      }
+    ],
+    "3.2 Implement the AES-GCM protector": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492008599
+      },
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492155735
+      }
+    ],
+    "3.3 Implement the SSN HMAC": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492009095
+      },
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492156304
+      }
+    ],
+    "4.2 Test the catalog against the contract": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492009650
+      },
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492155937
+      }
+    ],
+    "5.2 Implement the normalizer": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492010126
+      },
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492155609
+      }
+    ],
+    "5. Create the request model and normalizer": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492156519
+      }
+    ],
+    "4. Create the error catalog": [
+      {
+        "executionId": "eb74b856-bade-4202-98d4-d215d7348513",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798492156769
+      }
     ]
   }
 }
