@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  color: #1a1a1a;
+}
+
+form {
+  max-width: 40rem;
+}
+
+fieldset {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid #595959;
+  border-radius: 4px;
+}
+
+fieldset fieldset {
+  margin-top: 0.75rem;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.75rem;
+}
+
+.inline {
+  display: flex;
+  gap: 1rem;
+}
+
+.inline > .field {
+  width: 8rem;
+}
+
+label {
+  margin-bottom: 0.25rem;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='tel'],
+select {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #595959;
+  border-radius: 4px;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.phone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phone input {
+  flex: 1;
+}
+
+.hint,
+.note {
+  color: #4d4d4d;
+  font-size: 0.875rem;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.option label {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid #0b3d91;
+  border-radius: 4px;
+  background: #0b3d91;
+  color: #fff;
+  cursor: pointer;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid #b35900;
+  outline-offset: 2px;
+}

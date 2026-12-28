@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 
+import { RegistrationForm } from './registration/registration-form';
+
 @Component({
-  imports: [],
+  imports: [RegistrationForm],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

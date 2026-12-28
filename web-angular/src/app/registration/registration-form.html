@@ -1,0 +1,234 @@
+<form (submit)="onSubmit($event)" novalidate aria-labelledby="form-title">
+  <h2 id="form-title">Registration form</h2>
+  <p class="note">All fields are required unless marked optional. Use fictitious data only.</p>
+
+  <fieldset>
+    <legend>Personal</legend>
+    <div class="field">
+      <label for="name.givenName">Given name</label>
+      <input id="name.givenName" name="givenName" type="text" autocomplete="given-name"
+        [value]="model().givenName" (input)="onInput('givenName', $event)" />
+    </div>
+    <div class="field">
+      <label for="name.middleName">Middle name (optional)</label>
+      <input id="name.middleName" name="middleName" type="text" autocomplete="additional-name"
+        [value]="model().middleName" (input)="onInput('middleName', $event)" />
+    </div>
+    <div class="field">
+      <label for="name.familyName">Family name</label>
+      <input id="name.familyName" name="familyName" type="text" autocomplete="family-name"
+        [value]="model().familyName" (input)="onInput('familyName', $event)" />
+    </div>
+    <div class="field">
+      <label for="name.suffix">Suffix (optional)</label>
+      <input id="name.suffix" name="suffix" type="text" autocomplete="honorific-suffix"
+        [value]="model().suffix" (input)="onInput('suffix', $event)" />
+    </div>
+    <div class="field">
+      <label for="dateOfBirth">Date of birth</label>
+      <input id="dateOfBirth" name="dateOfBirth" type="text" inputmode="numeric" autocomplete="bday"
+        maxlength="10" aria-describedby="dateOfBirth-hint"
+        [value]="model().dateOfBirth" (input)="onMasked('dateOfBirth', $event, maskDate)" />
+      <span class="hint" id="dateOfBirth-hint">MM/DD/YYYY</span>
+    </div>
+    <div class="field">
+      <label for="ssn">Social Security number</label>
+      <input id="ssn" name="ssn" type="text" inputmode="numeric" autocomplete="off"
+        maxlength="11" aria-describedby="ssn-hint"
+        [value]="model().ssn" (input)="onMasked('ssn', $event, maskSsn)" />
+      <span class="hint" id="ssn-hint">###-##-####</span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Contact</legend>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+        [value]="model().email" (input)="onInput('email', $event)" />
+    </div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <div class="phone">
+        <span class="prefix" aria-hidden="true">+1</span>
+        <input id="phone" name="phone" type="tel" autocomplete="tel-national" maxlength="14"
+          aria-describedby="phone-hint"
+          [value]="model().phone" (input)="onMasked('phone', $event, maskPhone)" />
+      </div>
+      <span class="hint" id="phone-hint">US number with country code +1, for example (512) 555-0198</span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Residential address</legend>
+    <div class="field">
+      <label for="address.street">Street address</label>
+      <input id="address.street" name="street" type="text" autocomplete="address-line1"
+        [value]="model().street" (input)="onInput('street', $event)" />
+    </div>
+    <div class="field">
+      <label for="address.unit">Apartment or unit (optional)</label>
+      <input id="address.unit" name="unit" type="text" autocomplete="address-line2"
+        [value]="model().unit" (input)="onInput('unit', $event)" />
+    </div>
+    <div class="field">
+      <label for="address.city">City</label>
+      <input id="address.city" name="city" type="text" autocomplete="address-level2"
+        [value]="model().city" (input)="onInput('city', $event)" />
+    </div>
+    <div class="field">
+      <label for="address.state">State</label>
+      <select id="address.state" name="state" autocomplete="address-level1"
+        (change)="onInput('state', $event)">
+        <option value="" [selected]="model().state === ''">Select a state</option>
+        @for (o of stateOptions; track o.value) {
+          <option [value]="o.value" [selected]="model().state === o.value">{{ o.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="address.zip">ZIP code</label>
+      <input id="address.zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code"
+        maxlength="10" aria-describedby="zip-hint"
+        [value]="model().zip" (input)="onInput('zip', $event)" />
+      <span class="hint" id="zip-hint">#####  or  #####-####</span>
+    </div>
+    <fieldset class="inline">
+      <legend>Living here since</legend>
+      <div class="field">
+        <label for="address.livingSince">Years</label>
+        <input id="address.livingSince" name="livingYears" type="text" inputmode="numeric"
+          autocomplete="off" maxlength="3"
+          [value]="model().livingYears" (input)="onInput('livingYears', $event)" />
+      </div>
+      <div class="field">
+        <label for="address.livingSince.months">Months</label>
+        <input id="address.livingSince.months" name="livingMonths" type="text" inputmode="numeric"
+          autocomplete="off" maxlength="3"
+          [value]="model().livingMonths" (input)="onInput('livingMonths', $event)" />
+      </div>
+    </fieldset>
+  </fieldset>
+
+  <fieldset>
+    <legend>Housing</legend>
+    <fieldset class="options">
+      <legend>Housing status</legend>
+      @for (o of housingOptions; track o.value; let i = $index) {
+        <div class="option">
+          <input type="radio" name="housingStatus" [id]="i === 0 ? 'housing.status' : 'housing.status.' + o.value"
+            [value]="o.value" [checked]="model().housingStatus === o.value"
+            (change)="set('housingStatus', o.value)" />
+          <label [for]="i === 0 ? 'housing.status' : 'housing.status.' + o.value">{{ o.label }}</label>
+        </div>
+      }
+    </fieldset>
+    @if (showPayment()) {
+      <div class="field">
+        <label for="housing.monthlyPayment">Monthly housing payment (USD)</label>
+        <input id="housing.monthlyPayment" name="monthlyPayment" type="text" inputmode="decimal"
+          autocomplete="off"
+          [value]="model().monthlyPayment"
+          (input)="onMasked('monthlyPayment', $event, maskMoney)"
+          (blur)="onMoneyBlur('monthlyPayment', $event)" />
+      </div>
+    }
+  </fieldset>
+
+  <fieldset>
+    <legend>Employment</legend>
+    <fieldset class="options">
+      <legend>Employment status</legend>
+      @for (o of employmentOptions; track o.value; let i = $index) {
+        <div class="option">
+          <input type="radio" name="employmentStatus" [id]="i === 0 ? 'employment.status' : 'employment.status.' + o.value"
+            [value]="o.value" [checked]="model().employmentStatus === o.value"
+            (change)="set('employmentStatus', o.value)" />
+          <label [for]="i === 0 ? 'employment.status' : 'employment.status.' + o.value">{{ o.label }}</label>
+        </div>
+      }
+    </fieldset>
+    @if (showEmployer()) {
+      <div class="field">
+        <label for="employment.employerName">Employer</label>
+        <input id="employment.employerName" name="employerName" type="text" autocomplete="organization"
+          [value]="model().employerName" (input)="onInput('employerName', $event)" />
+      </div>
+      <div class="field">
+        <label for="employment.jobTitle">Job title</label>
+        <input id="employment.jobTitle" name="jobTitle" type="text" autocomplete="organization-title"
+          [value]="model().jobTitle" (input)="onInput('jobTitle', $event)" />
+      </div>
+      <fieldset class="inline">
+        <legend>Working there since</legend>
+        <div class="field">
+          <label for="employment.startDate">Years</label>
+          <input id="employment.startDate" name="employedYears" type="text" inputmode="numeric"
+            autocomplete="off" maxlength="3"
+            [value]="model().employedYears" (input)="onInput('employedYears', $event)" />
+        </div>
+        <div class="field">
+          <label for="employment.startDate.months">Months</label>
+          <input id="employment.startDate.months" name="employedMonths" type="text" inputmode="numeric"
+            autocomplete="off" maxlength="3"
+            [value]="model().employedMonths" (input)="onInput('employedMonths', $event)" />
+        </div>
+      </fieldset>
+    }
+    <div class="field">
+      <label for="grossAnnualIncome">Gross annual income (USD)</label>
+      <input id="grossAnnualIncome" name="grossAnnualIncome" type="text" inputmode="decimal"
+        autocomplete="off"
+        [value]="model().grossAnnualIncome"
+        (input)="onMasked('grossAnnualIncome', $event, maskMoney)"
+        (blur)="onMoneyBlur('grossAnnualIncome', $event)" />
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Government ID</legend>
+    <div class="field">
+      <label for="governmentId.type">ID type</label>
+      <select id="governmentId.type" name="idType" (change)="onInput('idType', $event)">
+        <option value="" [selected]="model().idType === ''">Select an ID type</option>
+        @for (o of idTypeOptions; track o.value) {
+          <option [value]="o.value" [selected]="model().idType === o.value">{{ o.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="governmentId.number">ID number</label>
+      <input id="governmentId.number" name="idNumber" type="text" autocomplete="off"
+        [value]="model().idNumber" (input)="onInput('idNumber', $event)" />
+    </div>
+    <div class="field">
+      <label for="governmentId.issuingAuthority">Issuing state or country</label>
+      <input id="governmentId.issuingAuthority" name="idIssuingAuthority" type="text"
+        autocomplete="off" maxlength="2" aria-describedby="issuing-hint"
+        [value]="model().idIssuingAuthority" (input)="onUpper('idIssuingAuthority', $event)" />
+      <span class="hint" id="issuing-hint">Two-letter code, for example TX</span>
+    </div>
+    <div class="field">
+      <label for="governmentId.expirationDate">Expiration date</label>
+      <input id="governmentId.expirationDate" name="idExpirationDate" type="text" inputmode="numeric"
+        autocomplete="off" maxlength="10" aria-describedby="idExpiration-hint"
+        [value]="model().idExpirationDate"
+        (input)="onMasked('idExpirationDate', $event, maskDate)" />
+      <span class="hint" id="idExpiration-hint">MM/DD/YYYY</span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Credit inquiry consent</legend>
+    <div class="option">
+      <input id="creditInquiryConsent" name="creditInquiryConsent" type="checkbox"
+        [checked]="model().consent" (change)="onConsent($event)" />
+      <label for="creditInquiryConsent">
+        I authorize a credit inquiry about me. (Placeholder text for this learning project. It is
+        not legal consent wording.)
+      </label>
+    </div>
+  </fieldset>
+
+  <button type="submit">Submit</button>
+</form>
