@@ -24,6 +24,7 @@ Rules:
 | C1 | decision | Who submits the form (Q2) | The applicant fills in their own data. No employee-assisted mode in the MVP. |
 | C2 | decision | Authentication (Q3) | None for now. Local development only, fictitious data only, no deployment. Authentication becomes a separate spec before any deployment. |
 | C3 | decision | Storing the full SSN and ID number (Q19) | Store them encrypted at rest, because the mock credit call and duplicate detection need them. Last4 is stored separately for display. |
+| C4 | decision | Spec and contract approval (2026-12-28) | The owner approved requirements.md, design.md, and docs/api/openapi.yaml. The contract is frozen at version 0.1.0. Any later contract change goes back to the owner for approval. |
 
 ## Decided by AI (delegated), revisable
 

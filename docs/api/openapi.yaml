@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: customer-registration-4bank API
-  version: 0.1.0-draft
+  version: 0.1.0
   description: |
-    DRAFT contract for individual customer registration (US format). Not approved.
+    Contract for individual customer registration (US format). Approved by the owner and frozen at 0.1.0. Changes go back to the owner.
     Source: .kiro/specs/individual-customer-registration/requirements.md and design.md.
     Learning project with fictitious data only. No authentication (local development only, must not be deployed).
     Consent fields do not establish legal or regulatory compliance.
