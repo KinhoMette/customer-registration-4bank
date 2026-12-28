@@ -15,7 +15,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
 
 ## Tasks
 
-- [ ] 0. [OWNER] Approve the spec and freeze the contract
+- [x] 0. [OWNER] Approve the spec and freeze the contract
   - Objective: owner approves `requirements.md`, `design.md`, and `docs/api/openapi.yaml`. The contract becomes the fixed input for API and front-end work.
   - Depends on: nothing.
   - Files: `docs/api/openapi.yaml` (version `0.1.0-draft` becomes `0.1.0`), `docs/open-questions.md` (approval recorded).
