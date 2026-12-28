@@ -21,7 +21,14 @@ builder.Services.AddCors(options =>
     });
 });
 
+// --- Error handling (task 2.3) ---
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<CustomerRegistration.Api.Errors.ProblemDetailsExceptionHandler>();
+
 var app = builder.Build();
+
+// First in the pipeline so it also covers later middleware, in every environment.
+app.UseExceptionHandler();
 
 app.Use(async (context, next) =>
 {
