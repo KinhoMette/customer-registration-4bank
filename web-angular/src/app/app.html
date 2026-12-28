@@ -1,4 +1,8 @@
 <main>
   <h1>Customer registration</h1>
-  <app-registration-form />
+  @if (created(); as customer) {
+    <app-success [customer]="customer" />
+  } @else {
+    <app-registration-form (registered)="onRegistered($event)" />
+  }
 </main>

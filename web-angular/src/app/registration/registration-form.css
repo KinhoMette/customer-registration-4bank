@@ -97,3 +97,35 @@ button:focus-visible {
   outline: 3px solid #b35900;
   outline-offset: 2px;
 }
+
+.error {
+  color: #a30000;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+[aria-invalid='true'] {
+  border-color: #a30000;
+  border-width: 2px;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status {
+  max-width: 40rem;
+  margin-bottom: 1rem;
+  color: #1a1a1a;
+}
+
+.status:focus-visible {
+  outline: 3px solid #b35900;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  background: #595959;
+  border-color: #595959;
+  cursor: not-allowed;
+}
