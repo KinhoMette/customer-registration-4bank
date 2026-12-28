@@ -1,6 +1,45 @@
+﻿const long MaxRequestBodyBytes = 32 * 1024;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// --- Host hardening (task 2.2) ---
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    options.Limits.MaxRequestBodySize = MaxRequestBodyBytes;
+});
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        // An empty list allows no origin at all.
+        policy.WithOrigins(allowedOrigins)
+            .WithMethods("GET", "POST")
+            .WithHeaders("Content-Type");
+    });
+});
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+        headers.CacheControl = "no-store";
+        headers.XContentTypeOptions = "nosniff";
+        headers["Referrer-Policy"] = "no-referrer";
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
+app.UseCors();
+// --- End host hardening ---
 
 app.Run();
+
+// Makes the entry point visible to WebApplicationFactory in integration tests.
+public partial class Program;
