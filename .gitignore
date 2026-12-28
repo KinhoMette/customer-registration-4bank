@@ -1,0 +1,51 @@
+# Secrets and local configuration (never commit)
+.env
+.env.*
+!.env.example
+*.user
+secrets.json
+appsettings.Development.local.json
+*.pfx
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.swp
+
+# api/ (.NET)
+api/**/bin/
+api/**/obj/
+api/**/TestResults/
+api/**/*.log
+api/**/.vs/
+api/**/*.suo
+
+# web-angular/ and web-react/ (Node)
+web-angular/node_modules/
+web-angular/dist/
+web-angular/.angular/
+web-angular/coverage/
+web-angular/out-tsc/
+web-react/node_modules/
+web-react/dist/
+web-react/coverage/
+web-react/.vite/
+web-react/*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# tests/e2e/
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/blob-report/
+tests/e2e/playwright/.cache/
+tests/e2e/coverage/
+
+# Generic test and coverage output
+TestResults/
+coverage/
+*.trx
