@@ -25,6 +25,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<CustomerRegistration.Api.Errors.ProblemDetailsExceptionHandler>();
 
+// --- Crypto keys (task 3.1): startup fails on missing, weak, or equal keys ---
+CustomerRegistration.Api.Security.CryptoOptionsExtensions.AddCryptoOptions(builder.Services);
+
 var app = builder.Build();
 
 // First in the pipeline so it also covers later middleware, in every environment.
