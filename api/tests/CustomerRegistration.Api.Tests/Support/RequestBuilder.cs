@@ -126,6 +126,9 @@ public static class RequestBuilder
     public static CreateCustomerRequest WithIdExpiration(this CreateCustomerRequest request, DateOnly? value) =>
         request.WithGovernmentId(request.GovernmentId! with { ExpirationDate = value });
 
+    public static CreateCustomerRequest WithConsent(this CreateCustomerRequest request, bool? value) =>
+        request with { CreditInquiryConsent = value };
+
     public static CreateCustomerRequest WithGrossAnnualIncome(this CreateCustomerRequest request, decimal? value) =>
         request with { GrossAnnualIncome = value };
 }
