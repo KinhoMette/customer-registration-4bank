@@ -308,6 +308,14 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Shared design tokens (both apps use the same). Light: `--bg #f6f3fb`, `--surface #ffffff`, `--text #1d1530`, `--muted #5b5170`, `--primary #7a1fd6`, `--primary-strong #5a12a8`, `--primary-contrast #ffffff`, `--accent #b44cff`, `--border #d9d0e8`, `--error #b3261e`, `--focus #5a12a8`, `--success #1e6b3a`. Dark: `--bg #140b22`, `--surface #1e1330`, `--text #f1eafc`, `--muted #bfb2d6`, `--primary #b98cff`, `--primary-strong #d4b5ff`, `--primary-contrast #1a0b2e`, `--accent #d58bff`, `--border #3b2a57`, `--error #ff8f87`, `--focus #d4b5ff`, `--success #6fd08c`. Card radius 20px, button radius 999px.
     - Verification: build and tests pass in a real run (tests updated for the stepped flow; axe tests kept green for a step view, the review step, and an error state). Owner checks look and contrast in a real browser.
     - _Requirements: 13.1, 13.3, 13.4, 13.5, 13.6_
+  - [ ] 11.7 Add field validation on blur
+    - Objective: give the user fast feedback by validating each Angular field when it loses focus, as a copy of the API field rules (feedback only; the API stays the single authority, see C5 in `docs/open-questions.md`).
+    - Depends on: 11.6.
+    - Files: `web-angular/src/app/registration/`.
+    - Agent: angular-dev.
+    - Done when: every field is validated when it loses focus (blur) with the same rules as the API validators (identity, contact, address, housing/employment/income, government ID, consent), using the same codes and English messages as `ErrorCodes`. An invalid field shows a red border and the message below it, linked with `aria-describedby` and `aria-invalid`. The error clears or updates when the value becomes valid. Conditional fields are validated only when shown. Validation uses the same injectable clock/today value as the existing date conversions. No UI validation blocks Back, Next, or Submit. The API response still overrides (API errors shown as today). A step with invalid fields may show a small indicator in the stepper without blocking. Error messages never repeat the submitted value. Accessible: errors are announced on blur through the field's description, and focus stays where the user is. No new dependency.
+    - Verification: unit tests per rule using a shared test-vector table (same cases in both UIs, taken from the API unit tests: valid and invalid values with the expected code), component tests for blur showing and clearing errors, existing tests and axe still green, build passes.
+    - _Requirements: 13.5, 13.6, 3.1 to 3.8, 4.1, 4.3, 5.1 to 5.5, 6.x, 7.x, 8.x, 9.1_
 
 - [x] 12. Build the React front-end
   - [x] 12.1 Create the app skeleton and the API client
@@ -355,10 +363,18 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Shared design tokens (both apps use the same). Light: `--bg #f6f3fb`, `--surface #ffffff`, `--text #1d1530`, `--muted #5b5170`, `--primary #7a1fd6`, `--primary-strong #5a12a8`, `--primary-contrast #ffffff`, `--accent #b44cff`, `--border #d9d0e8`, `--error #b3261e`, `--focus #5a12a8`, `--success #1e6b3a`. Dark: `--bg #140b22`, `--surface #1e1330`, `--text #f1eafc`, `--muted #bfb2d6`, `--primary #b98cff`, `--primary-strong #d4b5ff`, `--primary-contrast #1a0b2e`, `--accent #d58bff`, `--border #3b2a57`, `--error #ff8f87`, `--focus #d4b5ff`, `--success #6fd08c`. Card radius 20px, button radius 999px.
     - Verification: build and tests pass in a real run (tests updated for the stepped flow; axe tests kept green for a step view, the review step, and an error state). Owner checks look and contrast in a real browser.
     - _Requirements: 13.1, 13.3, 13.4, 13.5, 13.6_
+  - [ ] 12.7 Add field validation on blur (same behavior as 11.7)
+    - Objective: give the user fast feedback by validating each React field when it loses focus, as a copy of the API field rules (feedback only; the API stays the single authority, see C5 in `docs/open-questions.md`).
+    - Depends on: 12.6.
+    - Files: `web-react/src/registration/`.
+    - Agent: react-dev.
+    - Done when: every field is validated when it loses focus (blur) with the same rules as the API validators (identity, contact, address, housing/employment/income, government ID, consent), using the same codes and English messages as `ErrorCodes`. An invalid field shows a red border and the message below it, linked with `aria-describedby` and `aria-invalid`. The error clears or updates when the value becomes valid. Conditional fields are validated only when shown. Validation uses the same injectable clock/today value as the existing date conversions. No UI validation blocks Back, Next, or Submit. The API response still overrides (API errors shown as today). A step with invalid fields may show a small indicator in the stepper without blocking. Error messages never repeat the submitted value. Accessible: errors are announced on blur through the field's description, and focus stays where the user is. No new dependency.
+    - Verification: unit tests per rule using a shared test-vector table (same cases in both UIs, taken from the API unit tests: valid and invalid values with the expected code), component tests for blur showing and clearing errors, existing tests and axe still green, build passes.
+    - _Requirements: 13.5, 13.6, 3.1 to 3.8, 4.1, 4.3, 5.1 to 5.5, 6.x, 7.x, 8.x, 9.1_
 
 - [ ] 13. [OWNER] Front-end checkpoint
   - Objective: owner tries both UIs against the running API.
-  - Depends on: 10, 11.4, 11.5, 11.6, 12.4, 12.5, 12.6.
+  - Depends on: 10, 11.4, 11.5, 11.6, 11.7, 12.4, 12.5, 12.6, 12.7.
   - Files: none.
   - Agent: angular-dev and react-dev report, orchestrator consolidates.
   - Done when: the owner accepts both UIs or opens fixes.
@@ -414,20 +430,21 @@ Tasks in the same wave do not depend on each other. Waves run in order.
     { "id": 5, "tasks": ["3.1", "4.1", "5.1", "7.3", "11.4", "12.4"] },
     { "id": 6, "tasks": ["11.5", "12.5"] },
     { "id": 7, "tasks": ["11.6", "12.6"] },
-    { "id": 8, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
-    { "id": 9, "tasks": ["3.4", "6.1", "7.5"] },
-    { "id": 10, "tasks": ["6.2"] },
-    { "id": 11, "tasks": ["6.3"] },
-    { "id": 12, "tasks": ["6.4"] },
-    { "id": 13, "tasks": ["6.5"] },
-    { "id": 14, "tasks": ["6.6"] },
-    { "id": 15, "tasks": ["8.1"] },
-    { "id": 16, "tasks": ["8.2"] },
-    { "id": 17, "tasks": ["9.1", "9.2", "9.3"] },
-    { "id": 18, "tasks": ["10"] },
-    { "id": 19, "tasks": ["13", "15.1"] },
-    { "id": 20, "tasks": ["14", "15.2"] },
-    { "id": 21, "tasks": ["16"] }
+    { "id": 8, "tasks": ["11.7", "12.7"] },
+    { "id": 9, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
+    { "id": 10, "tasks": ["3.4", "6.1", "7.5"] },
+    { "id": 11, "tasks": ["6.2"] },
+    { "id": 12, "tasks": ["6.3"] },
+    { "id": 13, "tasks": ["6.4"] },
+    { "id": 14, "tasks": ["6.5"] },
+    { "id": 15, "tasks": ["6.6"] },
+    { "id": 16, "tasks": ["8.1"] },
+    { "id": 17, "tasks": ["8.2"] },
+    { "id": 18, "tasks": ["9.1", "9.2", "9.3"] },
+    { "id": 19, "tasks": ["10"] },
+    { "id": 20, "tasks": ["13", "15.1"] },
+    { "id": 21, "tasks": ["14", "15.2"] },
+    { "id": 22, "tasks": ["16"] }
   ]
 }
 ```
@@ -446,6 +463,7 @@ Tasks in the same wave do not depend on each other. Waves run in order.
 - The Angular track (11.x) and the React track (12.x) run in parallel with each other and with the whole API track. They only need the frozen contract (task 0) and the root files (task 1). Their component tests use a stubbed client.
 - 11.5 and 12.5 (styling and dark theme) run in parallel with each other and with the API track. They touch only CSS and the theme folders of each app.
 - 11.6 and 12.6 (stepped redesign) run in parallel with each other and with the API track.
+- 11.7 and 12.7 (field validation on blur) run in parallel with each other and with the API track.
 - Inside the API track, these groups touch different files and can run side by side: 3.x (Security), 4.x (Errors), 5.x (Customers records), and 7.x (Data, db scripts).
 - 9.1, 9.2, and 9.3 add separate test files.
 - 13 (UI checkpoint) and 15.1 (e2e tool proposal) are independent.
