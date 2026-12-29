@@ -101,6 +101,10 @@ Rules:
 | D14 | decided-ai | G17, G25 | Errors carry `field`, `code`, and a fixed English `message`. UIs show `message`. UIs may use masks, conditional display, and required markers, but never block submit on business rules. |
 | D15 | decided-ai | G19, G20, G21 | Same error handler in Development (no developer exception page). Money is a JSON number. The all-zero GUID returns 404. |
 | D16 | decided-ai | G23 | Duplicates are enforced by a unique index on the SSN HMAC. |
+| D17 | decided-ai | R4.4, refines D10 | Phone accepted shapes: the text may contain only digits, spaces, hyphens, dots, parentheses, and an optional leading `+`, with parentheses balanced and never closed before opened. Such text is converted to E.164 when it has 10 digits, or 11 starting with 1. Any other text (letters, stray symbols, unbalanced parentheses) is kept trimmed and rejected as `phone.invalid`. Rationale: extracting digits from any text let garbage like `512-555-0198abc` pass. The owner can change this. |
+| D18 | decided-ai | Task 6.2, refines D10 | Email syntax: ASCII only, unquoted dot-atom local part (no leading, trailing, or doubled dots), local part up to 64 characters, total up to 254. Domain has at least 2 labels, each label has letters, digits, and inner hyphens, up to 63 characters. Rationale: covers real-world addresses and stays testable without a full RFC 5322 parser. Internationalized and quoted addresses are rejected. The owner can change this. |
+| D19 | decided-ai | Task 6.2 | Phone extensions (for example `x123`) are rejected as `phone.invalid`. Rationale: one plain 10-digit number is the MVP rule (Q13), and an extension would need its own field. The owner can change this. |
+| D20 | decided-ai | Task 6.1, refines Q6 and D11 | The name suffix also needs at least one letter. Repeated internal spaces in names are stored as given, not collapsed. Rationale: keeps the rule consistent with other name parts. Collapsing spaces is cosmetic and adds a rule to test. The owner can change this. |
 
 Remaining QA gaps not listed here are covered by `design.md` or are low impact and stay open in the test plan.
 

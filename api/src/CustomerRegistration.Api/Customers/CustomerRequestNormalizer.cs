@@ -57,6 +57,8 @@ public static class CustomerRequestNormalizer
         var trimmed = Trim(value);
         if (trimmed is null) return null;
 
+        if (!HasCommonPhoneShape(trimmed)) return trimmed;
+
         var digits = new StringBuilder();
         foreach (var c in trimmed)
         {
@@ -69,6 +71,36 @@ public static class CustomerRequestNormalizer
             11 when digits[0] == '1' => "+" + digits,
             _ => trimmed,
         };
+    }
+
+    // Common shape: only digits, spaces, hyphens, dots, parentheses (balanced, never closed
+    // before opened) and an optional leading "+".
+    private static bool HasCommonPhoneShape(string value)
+    {
+        var depth = 0;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            switch (c)
+            {
+                case >= '0' and <= '9':
+                case ' ':
+                case '-':
+                case '.':
+                    break;
+                case '+' when i == 0:
+                    break;
+                case '(':
+                    depth++;
+                    break;
+                case ')':
+                    if (--depth < 0) return false;
+                    break;
+                default:
+                    return false;
+            }
+        }
+        return depth == 0;
     }
 
     private static string? NormalizeIdNumber(string? value)

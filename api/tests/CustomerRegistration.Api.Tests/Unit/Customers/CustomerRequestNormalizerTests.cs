@@ -42,9 +42,23 @@ public class CustomerRequestNormalizerTests
     [InlineData("512.555.0198", "+15125550198")]
     [InlineData("+1 (512) 555-0198", "+15125550198")]
     [InlineData("1-512-555-0198", "+15125550198")]
+    [InlineData("512-555-0198", "+15125550198")]
+    [InlineData("+1 512 555 0198", "+15125550198")]
+    [InlineData("15125550198", "+15125550198")]
     public void Converts_valid_phone_to_e164(string input, string expected)
     {
         Assert.Equal(expected, CustomerRequestNormalizer.Normalize(WithPhone(input)).Phone);
+    }
+
+    [Theory]
+    [InlineData("+1 (512 555-0198")]
+    [InlineData("512-555-0198abc")]
+    [InlineData("abc5125550198")]
+    [InlineData("512) 555-0198(")]
+    [InlineData("512+555-0198")]
+    public void Keeps_garbage_phone_trimmed_even_with_ten_digits(string input)
+    {
+        Assert.Equal(input, CustomerRequestNormalizer.Normalize(WithPhone(" " + input + " ")).Phone);
     }
 
     [Theory]
