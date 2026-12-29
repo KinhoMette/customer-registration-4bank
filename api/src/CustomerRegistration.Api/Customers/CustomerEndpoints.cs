@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Errors;
+using CustomerRegistration.Api.Domain;
 using Microsoft.Net.Http.Headers;
 
 namespace CustomerRegistration.Api.Customers;

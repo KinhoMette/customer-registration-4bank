@@ -1,6 +1,7 @@
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Errors;
+using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
+using FieldError = CustomerRegistration.Api.Domain.FieldError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -12,7 +13,7 @@ public class ContactRulesTests
     private static List<FieldError> Run(CreateCustomerRequest request)
     {
         var errors = new List<FieldError>();
-        ContactRules.Validate(CustomerRequestNormalizer.Normalize(request), errors);
+        errors.AddRange(DomainSections.Contact(CustomerRequestNormalizer.Normalize(request)));
         return errors;
     }
 
@@ -186,7 +187,7 @@ public class ContactRulesTests
     public void Phone_that_skipped_normalization_is_rejected(string phone)
     {
         var errors = new List<FieldError>();
-        ContactRules.Validate(RequestBuilder.Valid().WithPhone(phone), errors);
+        errors.AddRange(DomainSections.Contact(RequestBuilder.Valid().WithPhone(phone)));
         AssertOnly(errors, "phone", ErrorCodes.PhoneInvalid);
     }
 

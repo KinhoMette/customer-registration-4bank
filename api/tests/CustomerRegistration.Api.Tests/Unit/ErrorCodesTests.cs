@@ -1,4 +1,5 @@
-using CustomerRegistration.Api.Errors;
+using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
+using FieldError = CustomerRegistration.Api.Domain.FieldError;
 
 namespace CustomerRegistration.Api.Tests.Unit;
 

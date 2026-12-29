@@ -1,6 +1,7 @@
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Errors;
+using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
+using FieldError = CustomerRegistration.Api.Domain.FieldError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -14,8 +15,8 @@ public class HousingEmploymentRulesTests
     private static List<FieldError> Run(CreateCustomerRequest request, DateOnly? today = null)
     {
         var errors = new List<FieldError>();
-        HousingEmploymentRules.Validate(
-            CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT, errors);
+        errors.AddRange(DomainSections.HousingEmploymentIncome(
+            CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT));
         return errors;
     }
 

@@ -1,6 +1,7 @@
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Errors;
+using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
+using FieldError = CustomerRegistration.Api.Domain.FieldError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -12,7 +13,7 @@ public class AddressRulesTests
     private static List<FieldError> Run(CreateCustomerRequest request, DateOnly? today = null)
     {
         var errors = new List<FieldError>();
-        AddressRules.Validate(CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT, errors);
+        errors.AddRange(DomainSections.Address(CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT));
         return errors;
     }
 
@@ -97,8 +98,8 @@ public class AddressRulesTests
     [Fact]
     public void All_fifty_states_and_dc_are_accepted()
     {
-        Assert.Equal(51, AddressRules.StateCodes.Count);
-        foreach (var state in AddressRules.StateCodes)
+        Assert.Equal(51, CustomerRegistration.Api.Domain.Address.StateCodes.Count);
+        foreach (var state in CustomerRegistration.Api.Domain.Address.StateCodes)
             Assert.Empty(Run(RequestBuilder.Valid().WithState(state)));
     }
 

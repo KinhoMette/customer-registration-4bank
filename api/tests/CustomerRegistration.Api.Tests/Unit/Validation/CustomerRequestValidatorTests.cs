@@ -1,6 +1,7 @@
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Errors;
+using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
+using FieldError = CustomerRegistration.Api.Domain.FieldError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;

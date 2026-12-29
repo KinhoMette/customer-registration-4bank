@@ -1,15 +1,16 @@
-using CustomerRegistration.Api.Errors;
-
-namespace CustomerRegistration.Api.Customers.Validation;
+namespace CustomerRegistration.Api.Domain;
 
 /// <summary>
-/// Government ID rules (R8, Q14, D4, D12). Expects a normalized request (strings trimmed, ID number
-/// uppercased without whitespace). Null and empty both count as missing. The expiration is compared with
+/// Government ID (R8, Q14, D4, D12). Create expects normalized input (strings trimmed, ID number
+/// uppercased without whitespace). The plain ID number stays in memory only: the application layer encrypts it
+/// (task 17.3). ToString never prints it. Null and empty both count as missing. The expiration is compared with
 /// the server UTC date: before it is expired, the date itself is accepted, and more than 20 years after it
 /// is too far. Errors never hold the submitted value.
 /// </summary>
-public static class GovernmentIdRules
+public sealed record GovernmentId
 {
+    public const string TypeField = "governmentId.type";
+
     public const int NumberMinLength = 4;
     public const int NumberMaxLength = 30;
     public const int MaxExpirationYears = 20;
@@ -35,19 +36,40 @@ public static class GovernmentIdRules
         "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW",
     };
 
-    public static void Validate(CreateCustomerRequest request, DateOnly today, List<FieldError> errors)
+    private GovernmentId(GovernmentIdType type, string number, string issuingAuthority, DateOnly expirationDate)
     {
-        var id = request.GovernmentId;
-
-        var typeUsable = ValidateType(id?.Type, errors);
-        ValidateNumber(id?.Number, errors);
-        ValidateAuthority(typeUsable ? id!.Type : null, id?.IssuingAuthority, errors);
-        ValidateExpiration(id?.ExpirationDate, today, errors);
+        Type = type;
+        Number = number;
+        IssuingAuthority = issuingAuthority;
+        ExpirationDate = expirationDate;
     }
+
+    public GovernmentIdType Type { get; }
+    public string Number { get; }
+    public string IssuingAuthority { get; }
+    public DateOnly ExpirationDate { get; }
+
+    public string NumberLast4 => Number.Length <= 4 ? Number : Number[^4..];
+
+    public static DomainResult<GovernmentId> Create(
+        GovernmentIdType? type, string? number, string? issuingAuthority, DateOnly? expirationDate, DateOnly today)
+    {
+        var errors = new List<FieldError>();
+
+        var typeUsable = ValidateType(type, errors);
+        ValidateNumber(number, errors);
+        ValidateAuthority(typeUsable ? type : null, issuingAuthority, errors);
+        ValidateExpiration(expirationDate, today, errors);
+
+        return DomainResult<GovernmentId>.From(
+            errors, () => new GovernmentId(type!.Value, number!, issuingAuthority!, expirationDate!.Value));
+    }
+
+    public override string ToString() => "GovernmentId(redacted)";
 
     private static bool ValidateType(GovernmentIdType? type, List<FieldError> errors)
     {
-        const string field = "governmentId.type";
+        const string field = TypeField;
 
         if (type is null)
         {
@@ -95,7 +117,7 @@ public static class GovernmentIdRules
         var valid = type.Value switch
         {
             GovernmentIdType.DRIVERS_LICENSE or GovernmentIdType.STATE_ID =>
-                AddressRules.StateCodes.Contains(authority),
+                Address.StateCodes.Contains(authority),
             GovernmentIdType.FOREIGN_PASSPORT =>
                 authority != "US" && CountryCodes.Contains(authority),
             _ => authority == "US",

@@ -1,13 +1,11 @@
-using CustomerRegistration.Api.Errors;
-
-namespace CustomerRegistration.Api.Customers.Validation;
+namespace CustomerRegistration.Api.Domain;
 
 /// <summary>
-/// Residential address and start date rules (R5, Q12, Q15, D3, D6). Expects a normalized request
-/// (strings trimmed). Null and empty both count as missing for required fields. An empty unit is
-/// rejected (D6). Errors never hold the submitted value.
+/// Residential address and start date (R5, Q12, Q15, D3, D6). Create expects trimmed strings. Null and
+/// empty both count as missing for required fields. An empty unit is rejected (D6). Errors never hold the
+/// submitted value.
 /// </summary>
-public static class AddressRules
+public sealed record Address
 {
     public const int StreetMaxLength = 100;
     public const int CityMaxLength = 60;
@@ -21,16 +19,42 @@ public static class AddressRules
         "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
     };
 
-    public static void Validate(CreateCustomerRequest request, DateOnly today, List<FieldError> errors)
+    private Address(string street, string? unit, string city, string state, string zip, DateOnly livingSince)
     {
-        var address = request.Address;
+        Street = street;
+        Unit = unit;
+        City = city;
+        State = state;
+        Zip = zip;
+        LivingSince = livingSince;
+    }
 
-        ValidateText("address.street", address?.Street, required: true, StreetMaxLength, errors);
-        ValidateText("address.unit", address?.Unit, required: false, UnitMaxLength, errors);
-        ValidateText("address.city", address?.City, required: true, CityMaxLength, errors);
-        ValidateState(address?.State, errors);
-        ValidateZip(address?.Zip, errors);
-        ValidateLivingSince(address?.LivingSince, request.DateOfBirth, today, errors);
+    public string Street { get; }
+    public string? Unit { get; }
+    public string City { get; }
+    public string State { get; }
+    public string Zip { get; }
+    public DateOnly LivingSince { get; }
+
+    /// <param name="dateOfBirth">
+    /// The submitted date of birth, used only for the "not before birth" rule. It may be null or invalid,
+    /// because the date of birth reports its own errors.
+    /// </param>
+    public static DomainResult<Address> Create(
+        string? street, string? unit, string? city, string? state, string? zip,
+        DateOnly? livingSince, DateOnly? dateOfBirth, DateOnly today)
+    {
+        var errors = new List<FieldError>();
+
+        ValidateText("address.street", street, required: true, StreetMaxLength, errors);
+        ValidateText("address.unit", unit, required: false, UnitMaxLength, errors);
+        ValidateText("address.city", city, required: true, CityMaxLength, errors);
+        ValidateState(state, errors);
+        ValidateZip(zip, errors);
+        ValidateLivingSince(livingSince, dateOfBirth, today, errors);
+
+        return DomainResult<Address>.From(
+            errors, () => new Address(street!, unit, city!, state!, zip!, livingSince!.Value));
     }
 
     private static void ValidateText(

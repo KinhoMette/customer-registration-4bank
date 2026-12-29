@@ -1,4 +1,4 @@
-namespace CustomerRegistration.Api.Errors;
+namespace CustomerRegistration.Api.Domain;
 
 /// <summary>
 /// Every validation error code with its fixed English message. The codes match

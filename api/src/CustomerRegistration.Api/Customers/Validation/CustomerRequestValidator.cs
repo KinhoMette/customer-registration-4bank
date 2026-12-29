@@ -1,28 +1,56 @@
+using CustomerRegistration.Api.Domain;
+
 namespace CustomerRegistration.Api.Customers.Validation;
 
 /// <summary>
-/// Validates a normalized request and returns every failing field. One section per rules class.
-/// All sections always run, so every error is returned together. Error order is stable: sections in
-/// the form order (identity, contact, address, housing/employment/income, government ID, consent),
-/// and within a section the order of its rules class. Errors never hold submitted values.
+/// Thin adapter between the request model and the domain. It maps a normalized request to domain input,
+/// runs <see cref="Domain.Customer.Register"/>, and returns every failing field. All sections always run,
+/// so every error is returned together. Error order is stable: identity, contact, address,
+/// housing/employment/income, government ID, consent. Errors never hold submitted values.
 /// "Today" is the UTC date of the injected clock, computed once per call.
+/// The rules live in the Domain value objects. This class goes away when the Application layer takes over (17.3).
 /// </summary>
 public sealed class CustomerRequestValidator(TimeProvider timeProvider)
 {
+    // The validator never stores the customer, so the consent values here are placeholders.
+    private const string PlaceholderIp = "0.0.0.0";
+
     public IReadOnlyList<FieldError> Validate(CreateCustomerRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var errors = new List<FieldError>();
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var today = DateOnly.FromDateTime(now);
 
-        IdentityRules.Validate(request, today, errors);
-        ContactRules.Validate(request, errors);
-        AddressRules.Validate(request, today, errors);
-        HousingEmploymentRules.Validate(request, today, errors);
-        GovernmentIdRules.Validate(request, today, errors);
-        ConsentRules.Validate(request, errors);
+        var result = Domain.Customer.Register(ToDomain(request), today, now, PlaceholderIp, userAgent: null);
+        return result.Errors;
+    }
 
-        return errors;
+    /// <summary>Maps a request to domain input. Missing sections become sections with null values.</summary>
+    public static CustomerRegistrationData ToDomain(CreateCustomerRequest request)
+    {
+        var name = request.Name;
+        var address = request.Address;
+        var housing = request.Housing;
+        var employment = request.Employment;
+        var id = request.GovernmentId;
+
+        // The enums have the same members in the same order, so an undefined number stays undefined
+        // and the domain reports enum.invalid for it.
+        return new CustomerRegistrationData(
+            new NameData(name?.GivenName, name?.MiddleName, name?.FamilyName, name?.Suffix),
+            request.DateOfBirth,
+            request.Ssn,
+            request.Email,
+            request.Phone,
+            new AddressData(address?.Street, address?.Unit, address?.City, address?.State, address?.Zip, address?.LivingSince),
+            new HousingData((Domain.HousingStatus?)(int?)housing?.Status, housing?.MonthlyPayment),
+            new EmploymentData(
+                (Domain.EmploymentStatus?)(int?)employment?.Status,
+                employment?.EmployerName, employment?.JobTitle, employment?.StartDate),
+            request.GrossAnnualIncome,
+            new GovernmentIdData(
+                (Domain.GovernmentIdType?)(int?)id?.Type, id?.Number, id?.IssuingAuthority, id?.ExpirationDate),
+            request.CreditInquiryConsent);
     }
 }

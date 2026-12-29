@@ -1,6 +1,7 @@
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Errors;
+using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
+using FieldError = CustomerRegistration.Api.Domain.FieldError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -11,7 +12,7 @@ public class IdentityRulesTests
     private static List<FieldError> Run(CreateCustomerRequest request, DateOnly? today = null)
     {
         var errors = new List<FieldError>();
-        IdentityRules.Validate(request, today ?? RequestBuilder.TodayT, errors);
+        errors.AddRange(DomainSections.Identity(request, today ?? RequestBuilder.TodayT));
         return errors;
     }
 
