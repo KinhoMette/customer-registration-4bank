@@ -359,6 +359,76 @@
         "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
         "timestamp": 1798548314577
       }
+    ],
+    "11.6 Redesign as a modern digital-bank stepped form": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566234734
+      }
+    ],
+    "11.7 Add field validation on blur": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566250338
+      }
+    ],
+    "12.6 Redesign as a modern digital-bank stepped form (same look and behavior as 11.6)": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566250705
+      }
+    ],
+    "12.7 Add field validation on blur (same behavior as 11.7)": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566251498
+      }
+    ],
+    "8.1 `POST /api/v1/customers`": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566252309
+      }
+    ],
+    "8.2 `GET /api/v1/customers/{id}`": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566253219
+      }
+    ],
+    "9.1 Contract behavior": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566253566
+      }
+    ],
+    "9.3 Contract drift test": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566253865
+      }
+    ],
+    "9.2 Sensitive data leak checks": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566254280
+      }
+    ],
+    "8. Implement the endpoints": [
+      {
+        "executionId": "51b35521-8400-4e4e-9ca9-d8adc69e5df4",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798566254658
+      }
     ]
   }
 }

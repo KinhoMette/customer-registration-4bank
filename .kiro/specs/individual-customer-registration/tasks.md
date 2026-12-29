@@ -213,15 +213,15 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Verification: run an empty integration test class twice and confirm no leftover databases in `psql \l`.
     - _Requirements: 14.3_
 
-- [ ] 8. Implement the endpoints
-  - [ ] 8.1 `POST /api/v1/customers`
+- [x] 8. Implement the endpoints
+  - [x] 8.1 `POST /api/v1/customers`
     - Depends on: 3.4, 6.6, 7.5.
     - Files: `api/src/CustomerRegistration.Api/Customers/CustomerEndpoints.cs`, `Program.cs`.
     - Agent: api-dev.
     - Done when: normalize, validate, hash, encrypt, and insert the customer and the consent in one transaction. Return 201 with Location, 400 with all errors, 409 on a unique index violation. IP from the connection only.
     - Verification: integration tests for 201, 400, 409, and the stored consent row.
     - _Requirements: 1.1, 1.2, 9.3, 9.4, 10.1, 10.3_
-  - [ ] 8.2 `GET /api/v1/customers/{id}`
+  - [x] 8.2 `GET /api/v1/customers/{id}`
     - Depends on: 8.1.
     - Files: `Customers/CustomerEndpoints.cs`.
     - Agent: api-dev.
@@ -231,21 +231,21 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
 
 - [ ] 9. Complete the API integration tests
   - Shared file: `api/tests/.../Support/` (builder, factory, log capture). Sub-tasks add separate test files.
-  - [ ] 9.1 Contract behavior
+  - [x] 9.1 Contract behavior
     - Depends on: 8.2.
     - Files: `Integration/CustomerApiTests.cs`.
     - Agent: api-dev.
     - Done when: over-posting, unknown properties, size limit, content type, malformed JSON, and concurrent duplicate submits are covered.
     - Verification: tests pass in a real run.
     - _Requirements: 1.3, 1.4, 1.5, 10.3, 12.2_
-  - [ ] 9.2 Sensitive data leak checks
+  - [x] 9.2 Sensitive data leak checks
     - Depends on: 8.2.
     - Files: `Integration/SensitiveDataLeakTests.cs`, `Support/LogCapture.cs`.
     - Agent: api-dev.
     - Done when: a sentinel SSN and ID number never appear in responses, error bodies, or captured logs, and the database has no plaintext SSN or ID number.
     - Verification: tests pass in a real run.
     - _Requirements: 2.4, 11.1, 11.4, 11.5_
-  - [ ] 9.3 Contract drift test
+  - [x] 9.3 Contract drift test
     - Depends on: 8.2, 4.2.
     - Files: `Integration/ContractDriftTests.cs`.
     - Agent: api-dev.
@@ -299,7 +299,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: plain CSS only, no new UI library or dependency. Sober light look, banking style, navy blue as the primary color, English text. Centered form with a maximum width; each section in a card; fields in a responsive grid (one column on narrow screens, two on wide); clear heading hierarchy; styled inputs, buttons, field errors, error summary and success screen; visible focus kept. Colors defined as CSS custom properties. A dark theme: follows `prefers-color-scheme` by default, with a visible, keyboard-accessible toggle (light/dark/system or light/dark) whose choice is kept in `localStorage` (store only the theme value, nothing else). Both front-ends look the same. Text contrast meets WCAG AA in both themes. No business rules.
     - Verification: build and tests pass in a real run (existing tests and axe tests unchanged and still green). Owner checks the look and contrast in a real browser (jsdom cannot check contrast).
     - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 11.6 Redesign as a modern digital-bank stepped form
+  - [x] 11.6 Redesign as a modern digital-bank stepped form
     - Objective: a modern digital-bank look and a stepped flow for the Angular form, using plain CSS only.
     - Depends on: 11.5.
     - Files: `web-angular/src/app/**`, `web-angular/src/styles.css`.
@@ -308,7 +308,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Shared design tokens (both apps use the same). Light: `--bg #f6f3fb`, `--surface #ffffff`, `--text #1d1530`, `--muted #5b5170`, `--primary #7a1fd6`, `--primary-strong #5a12a8`, `--primary-contrast #ffffff`, `--accent #b44cff`, `--border #d9d0e8`, `--error #b3261e`, `--focus #5a12a8`, `--success #1e6b3a`. Dark: `--bg #140b22`, `--surface #1e1330`, `--text #f1eafc`, `--muted #bfb2d6`, `--primary #b98cff`, `--primary-strong #d4b5ff`, `--primary-contrast #1a0b2e`, `--accent #d58bff`, `--border #3b2a57`, `--error #ff8f87`, `--focus #d4b5ff`, `--success #6fd08c`. Card radius 20px, button radius 999px.
     - Verification: build and tests pass in a real run (tests updated for the stepped flow; axe tests kept green for a step view, the review step, and an error state). Owner checks look and contrast in a real browser.
     - _Requirements: 13.1, 13.3, 13.4, 13.5, 13.6_
-  - [ ] 11.7 Add field validation on blur
+  - [x] 11.7 Add field validation on blur
     - Objective: give the user fast feedback by validating each Angular field when it loses focus, as a copy of the API field rules (feedback only; the API stays the single authority, see C5 in `docs/open-questions.md`).
     - Depends on: 11.6.
     - Files: `web-angular/src/app/registration/`.
@@ -354,7 +354,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: plain CSS only, no new UI library or dependency. Sober light look, banking style, navy blue as the primary color, English text. Centered form with a maximum width; each section in a card; fields in a responsive grid (one column on narrow screens, two on wide); clear heading hierarchy; styled inputs, buttons, field errors, error summary and success screen; visible focus kept. Colors defined as CSS custom properties. A dark theme: follows `prefers-color-scheme` by default, with a visible, keyboard-accessible toggle (light/dark/system or light/dark) whose choice is kept in `localStorage` (store only the theme value, nothing else). Both front-ends look the same. Text contrast meets WCAG AA in both themes. No business rules.
     - Verification: build and tests pass in a real run (existing tests and axe tests unchanged and still green). Owner checks the look and contrast in a real browser (jsdom cannot check contrast).
     - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 12.6 Redesign as a modern digital-bank stepped form (same look and behavior as 11.6)
+  - [x] 12.6 Redesign as a modern digital-bank stepped form (same look and behavior as 11.6)
     - Objective: a modern digital-bank look and a stepped flow for the React form, using plain CSS only.
     - Depends on: 12.5.
     - Files: `web-react/src/**`.
@@ -363,7 +363,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Shared design tokens (both apps use the same). Light: `--bg #f6f3fb`, `--surface #ffffff`, `--text #1d1530`, `--muted #5b5170`, `--primary #7a1fd6`, `--primary-strong #5a12a8`, `--primary-contrast #ffffff`, `--accent #b44cff`, `--border #d9d0e8`, `--error #b3261e`, `--focus #5a12a8`, `--success #1e6b3a`. Dark: `--bg #140b22`, `--surface #1e1330`, `--text #f1eafc`, `--muted #bfb2d6`, `--primary #b98cff`, `--primary-strong #d4b5ff`, `--primary-contrast #1a0b2e`, `--accent #d58bff`, `--border #3b2a57`, `--error #ff8f87`, `--focus #d4b5ff`, `--success #6fd08c`. Card radius 20px, button radius 999px.
     - Verification: build and tests pass in a real run (tests updated for the stepped flow; axe tests kept green for a step view, the review step, and an error state). Owner checks look and contrast in a real browser.
     - _Requirements: 13.1, 13.3, 13.4, 13.5, 13.6_
-  - [ ] 12.7 Add field validation on blur (same behavior as 11.7)
+  - [x] 12.7 Add field validation on blur (same behavior as 11.7)
     - Objective: give the user fast feedback by validating each React field when it loses focus, as a copy of the API field rules (feedback only; the API stays the single authority, see C5 in `docs/open-questions.md`).
     - Depends on: 12.6.
     - Files: `web-react/src/registration/`.
