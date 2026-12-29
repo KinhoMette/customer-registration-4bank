@@ -28,6 +28,9 @@ builder.Services.AddExceptionHandler<CustomerRegistration.Api.Errors.ProblemDeta
 // --- Crypto keys (task 3.1): startup fails on missing, weak, or equal keys ---
 CustomerRegistration.Api.Security.CryptoOptionsExtensions.AddCryptoOptions(builder.Services);
 
+// --- Data (task 7.3): lazy connection string, no connection at startup ---
+CustomerRegistration.Api.Data.CustomerDataExtensions.AddCustomerData(builder.Services, builder.Configuration);
+
 var app = builder.Build();
 
 // First in the pipeline so it also covers later middleware, in every environment.
