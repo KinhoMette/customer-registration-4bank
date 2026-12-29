@@ -10,7 +10,7 @@ export const MESSAGES = {
   "date.before_birth": "This date must not be before the date of birth.",
   "dob.too_young": "The customer must be at least 18 years old.",
   "dob.too_old": "The date of birth is out of the accepted range.",
-  "ssn.invalid_format": "SSN must be 9 digits, with or without dashes.",
+  "ssn.invalid_format": "SSN must be in the format 123-45-6789.",
   "ssn.invalid_number": "This SSN is not a valid number.",
   "email.invalid": "Enter a valid email address.",
   "phone.invalid": "Enter a valid US phone number.",

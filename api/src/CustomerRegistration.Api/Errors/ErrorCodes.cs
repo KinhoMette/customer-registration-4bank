@@ -45,7 +45,7 @@ public static class ErrorCodes
         [DateBeforeBirth] = "This date must not be before the date of birth.",
         [DobTooYoung] = "The customer must be at least 18 years old.",
         [DobTooOld] = "The date of birth is out of the accepted range.",
-        [SsnInvalidFormat] = "SSN must be 9 digits, with or without dashes.",
+        [SsnInvalidFormat] = "SSN must be in the format 123-45-6789.",
         [SsnInvalidNumber] = "This SSN is not a valid number.",
         [EmailInvalid] = "Enter a valid email address.",
         [PhoneInvalid] = "Enter a valid US phone number.",
