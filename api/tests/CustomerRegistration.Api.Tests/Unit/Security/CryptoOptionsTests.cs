@@ -89,29 +89,54 @@ public class CryptoOptionsTests
     [Fact]
     public void Host_WithMissingKey_FailsToStart()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.ConfigureAppConfiguration((_, config) =>
-                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Crypto:HmacKey"] = "" })));
+        var text = StartupFailureText(new Dictionary<string, string?> { ["Crypto:HmacKey"] = "" });
 
-        var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
-
-        Assert.Contains("Crypto:HmacKey is missing", ex.ToString());
+        Assert.Contains("Crypto:HmacKey is missing", text);
     }
 
     [Fact]
     public void Host_WithEqualKeys_FailsToStart()
     {
         var key = TestKeys.NewKey();
+
+        var text = StartupFailureText(new Dictionary<string, string?>
+        {
+            ["Crypto:EncryptionKey"] = key,
+            ["Crypto:HmacKey"] = key,
+        });
+
+        Assert.Contains("must be different keys", text);
+        Assert.DoesNotContain(key, text);
+    }
+
+    // Starts a host with the given in-memory settings and asserts that startup throws.
+    // When a failed start is torn down, WebApplicationFactory can surface an ObjectDisposedException instead of
+    // the OptionsValidationException (a race inside the factory). The validation failure is always logged
+    // by the host, so the text searched is the whole exception tree plus the captured host logs.
+    private static string StartupFailureText(Dictionary<string, string?> settings)
+    {
+        var logs = new LogCapture();
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.ConfigureAppConfiguration((_, config) =>
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["Crypto:EncryptionKey"] = key,
-                    ["Crypto:HmacKey"] = key,
-                })));
+        {
+            builder.UseLogCapture(logs);
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
+        });
 
         var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
 
-        Assert.Contains("must be different keys", ex.ToString());
+        return string.Join('\n', Flatten(ex).Select(e => e.ToString())) + "\n" + logs.AllText();
+    }
+
+    private static IEnumerable<Exception> Flatten(Exception ex)
+    {
+        yield return ex;
+        IEnumerable<Exception> children = ex is AggregateException agg
+            ? agg.InnerExceptions
+            : ex.InnerException is null ? [] : [ex.InnerException];
+        foreach (var child in children)
+        {
+            foreach (var e in Flatten(child)) yield return e;
+        }
     }
 }
+
