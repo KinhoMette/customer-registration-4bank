@@ -2,17 +2,101 @@ form {
   color: var(--text);
 }
 
-/* Each section is a card with a two-column grid from 700px wide. */
+/* Stepper: numbered circles on wide screens, "Step N of 8" text on narrow screens. */
+.stepper {
+  margin: 0 0 1.25rem;
+}
+
+.step-count {
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+
+.step-list {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-list li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.step-list li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: calc(50% + 22px);
+  width: calc(100% - 44px);
+  height: 2px;
+  background: var(--border);
+}
+
+.step-list li.done:not(:last-child)::after {
+  background: var(--primary-strong);
+}
+
+.step-circle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.step-list li.done .step-circle {
+  border-color: var(--primary-strong);
+  color: var(--primary-strong);
+}
+
+.step-list li.current {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.step-list li.current .step-circle {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+@media (min-width: 700px) {
+  .step-count {
+    display: none;
+  }
+
+  .step-list {
+    display: flex;
+  }
+}
+
+/* Each step is one card with a two-column grid from 700px wide. */
 fieldset {
   display: grid;
   grid-template-columns: 1fr;
   column-gap: 1.25rem;
   margin: 0 0 1.5rem;
-  padding: 1.25rem;
+  padding: 1.5rem;
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
 }
 
 @media (min-width: 700px) {
@@ -22,10 +106,10 @@ fieldset {
 }
 
 /* Groups inside a card (radios, durations) span the full card width. */
+fieldset > legend,
 fieldset > fieldset,
 fieldset > .error-message,
-fieldset > .checkbox,
-fieldset > button {
+fieldset > .checkbox {
   grid-column: 1 / -1;
 }
 
@@ -35,13 +119,15 @@ fieldset fieldset {
   margin: 0 0 1rem;
   background: transparent;
   border-radius: 0;
+  box-shadow: none;
 }
 
 legend {
   font-weight: 700;
   font-size: 1.125rem;
-  color: var(--primary);
-  padding: 0 0.5rem;
+  color: var(--primary-strong);
+  padding: 0;
+  margin-bottom: 1rem;
 }
 
 fieldset fieldset legend {
@@ -49,6 +135,26 @@ fieldset fieldset legend {
   font-weight: 600;
   color: var(--text);
   padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.step-heading {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--primary-strong);
+}
+
+.step-heading:focus {
+  outline: none;
+}
+
+.step-heading:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 8px;
 }
 
 .field {
@@ -86,9 +192,9 @@ input[type='tel'],
 select {
   flex: 1;
   min-width: 0;
-  padding: 0.55rem 0.65rem;
+  padding: 0.7rem 0.9rem;
   border: 1px solid var(--muted);
-  border-radius: 6px;
+  border-radius: 14px;
   font: inherit;
   color: var(--text);
   background: var(--surface);
@@ -103,7 +209,7 @@ input[type='checkbox'] {
 .radio,
 .checkbox {
   display: block;
-  margin: 0.25rem 0;
+  margin: 0.35rem 0;
 }
 
 .duration {
@@ -115,19 +221,122 @@ input[type='checkbox'] {
   flex: 1;
 }
 
-button[type='submit'] {
-  padding: 0.7rem 1.75rem;
+/* Back / Next / Submit */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.actions button {
+  padding: 0.8rem 2rem;
   font: inherit;
-  font-weight: 600;
-  color: var(--primary-contrast);
-  background: var(--primary);
-  border: 2px solid var(--primary);
-  border-radius: 6px;
+  font-weight: 700;
+  border-radius: var(--radius-button);
   cursor: pointer;
 }
 
-button[type='submit']:hover:not(:disabled) {
-  filter: brightness(1.12);
+.actions .primary {
+  color: var(--primary-contrast);
+  background: var(--primary);
+  border: 2px solid var(--primary);
+  box-shadow: var(--shadow);
+}
+
+.actions .secondary {
+  color: var(--primary-strong);
+  background: transparent;
+  border: 2px solid var(--primary-strong);
+}
+
+.actions .primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.actions .secondary:hover {
+  background: var(--surface);
+}
+
+.actions .primary:disabled {
+  background: var(--muted);
+  border-color: var(--muted);
+  color: var(--surface);
+  cursor: not-allowed;
+}
+
+/* Review step */
+.review-intro {
+  margin: 0.25rem 0 1rem;
+  color: var(--muted);
+}
+
+.review-card {
+  margin: 0 0 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+
+.review-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.review-card h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--primary-strong);
+}
+
+.link-button {
+  padding: 0.25rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary-strong);
+  background: transparent;
+  border: 2px solid var(--primary-strong);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.review-card dl {
+  margin: 0;
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.1rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 700px) {
+  .review-row {
+    grid-template-columns: 14rem 1fr;
+    gap: 1rem;
+  }
+}
+
+.review-row dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.review-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.not-provided {
+  color: var(--muted);
+  font-style: italic;
 }
 
 .visually-hidden {
@@ -156,7 +365,7 @@ button[type='submit']:hover:not(:disabled) {
   padding: 1rem 1.25rem;
   background: var(--surface);
   border: 3px solid var(--error);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   color: var(--text);
 }
 
@@ -171,14 +380,32 @@ select[aria-invalid='true'] {
   border: 2px solid var(--error);
 }
 
-button[type='submit']:disabled {
-  background: var(--muted);
-  border-color: var(--muted);
-  color: var(--surface);
-  cursor: not-allowed;
-}
-
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .actions button,
+  .link-button,
+  input,
+  select {
+    transition: filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .actions .primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .step,
+  .review {
+    animation: step-in 0.25s ease both;
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
 }

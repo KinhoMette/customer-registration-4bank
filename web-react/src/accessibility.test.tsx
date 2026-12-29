@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { vi } from 'vitest'
 import type { ApiResult, CustomerResponse } from './api/customerApi'
 import App from './App'
+import { goToStep, toReview } from './test-helpers'
 import RegistrationForm from './registration/RegistrationForm'
 
 // jsdom has no layout engine, so the color-contrast rule cannot run here.
@@ -15,8 +16,23 @@ async function criticalOrSerious(container: HTMLElement) {
 }
 
 describe('accessibility (axe-core)', () => {
-  it('has no critical or serious violations on the empty form', async () => {
+  it('has no critical or serious violations on the first step', async () => {
     const { container } = render(<App />)
+    expect(await criticalOrSerious(container)).toEqual([])
+  })
+
+  it('has no critical or serious violations on a conditional step', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await goToStep(user, 4)
+    await user.click(screen.getByRole('radio', { name: 'Employed full-time' }))
+    expect(await criticalOrSerious(container)).toEqual([])
+  })
+
+  it('has no critical or serious violations on the review step', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await toReview(user)
     expect(await criticalOrSerious(container)).toEqual([])
   })
 
@@ -37,6 +53,7 @@ describe('accessibility (axe-core)', () => {
     }
     const user = userEvent.setup()
     const { container } = render(<RegistrationForm submit={vi.fn().mockReturnValue(result)} onSuccess={vi.fn()} />)
+    await toReview(user)
     await user.click(screen.getByRole('button', { name: /^Submit/ }))
     await screen.findByRole('group', { name: 'There is a problem' })
     await waitFor(() => expect(screen.getByLabelText('Given name')).toHaveAttribute('aria-invalid', 'true'))

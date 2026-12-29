@@ -26,6 +26,9 @@ import {
   US_STATES,
   type Option,
 } from './options'
+import ReviewStep from './ReviewStep'
+import Stepper from './Stepper'
+import { REVIEW_STEP, STEP_TITLES, stepForField } from './steps'
 import './registration.css'
 
 export interface RegistrationFormProps {
@@ -245,15 +248,19 @@ export default function RegistrationForm({
   onSuccess,
   now = () => new Date(),
 }: RegistrationFormProps) {
+  // All values live here, so they survive step changes. Only the current step is rendered.
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES)
+  const [step, setStep] = useState(0)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const [summary, setSummary] = useState<string[]>([])
   const [announcement, setAnnouncement] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [focusTick, setFocusTick] = useState(0)
+  const pendingFocus = useRef<'heading' | 'error'>('heading')
   const inFlight = useRef(false)
   const formRef = useRef<HTMLFormElement>(null)
   const summaryRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const set =
     <K extends keyof FormValues>(key: K) =>
     (value: FormValues[K]) =>
@@ -263,13 +270,26 @@ export default function RegistrationForm({
   const showEmployment =
     values.employmentStatus !== '' && EMPLOYMENT_WITH_DETAILS.includes(values.employmentStatus)
 
-  // Moves focus to the first field with an error in visual order, or to the summary.
+  // After a step change focus goes to the step heading. After API errors it goes to the
+  // first errored field of the step, or to the summary when no field is shown.
   useEffect(() => {
     if (focusTick === 0) return
+    if (pendingFocus.current === 'heading') {
+      headingRef.current?.focus()
+      return
+    }
     const firstInvalid = formRef.current?.querySelector<HTMLElement>('[data-field][aria-invalid="true"]')
     if (firstInvalid) firstInvalid.focus()
     else summaryRef.current?.focus()
   }, [focusTick])
+
+  // Back, Next, and Edit never validate or block: the API decides.
+  function goTo(next: number) {
+    pendingFocus.current = 'heading'
+    setStep(next)
+    setAnnouncement(`Step ${next + 1} of ${STEP_TITLES.length}: ${STEP_TITLES[next]}`)
+    setFocusTick((n) => n + 1)
+  }
 
   function applyErrors(errors: FieldError[], extra: string[]) {
     const shown = new Set(ALWAYS_SHOWN_FIELDS)
@@ -287,15 +307,23 @@ export default function RegistrationForm({
     }
     setFieldErrors(matched)
     setSummary(unmatched)
+    const steps = Object.keys(matched).map((f) => stepForField(f) ?? REVIEW_STEP)
+    setStep(steps.length > 0 ? Math.min(...steps) : REVIEW_STEP)
     const count = Object.values(matched).reduce((n, list) => n + list.length, 0) + unmatched.length
     setAnnouncement(
       count === 1 ? '1 error. Please review the form.' : `${count} errors. Please review the form.`,
     )
+    pendingFocus.current = 'error'
     setFocusTick((n) => n + 1)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Enter inside a field on an earlier step moves on instead of submitting.
+    if (step !== REVIEW_STEP) {
+      goTo(step + 1)
+      return
+    }
     if (inFlight.current) return
     inFlight.current = true
     setSubmitting(true)
@@ -324,8 +352,18 @@ export default function RegistrationForm({
       setSubmitting(false)
     }
   }
+
+  const heading = (title: string) => (
+    <legend>
+      <h2 ref={headingRef} tabIndex={-1} className="step-heading">
+        {title}
+      </h2>
+    </legend>
+  )
+
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-label="Customer registration">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-label="Customer registration" className="wizard">
+      <Stepper step={step} />
       <div role="status" aria-live="polite" className="visually-hidden">
         {announcement}
       </div>
@@ -340,164 +378,195 @@ export default function RegistrationForm({
         </div>
       ) : null}
       <FieldErrorsContext.Provider value={fieldErrors}>
-      <fieldset>
-        <legend>Personal</legend>
-        <TextField field="name.givenName" label="Given name" value={values.givenName} onChange={set('givenName')} autoComplete="given-name" />
-        <TextField field="name.middleName" label="Middle name" optional value={values.middleName} onChange={set('middleName')} autoComplete="additional-name" />
-        <TextField field="name.familyName" label="Family name" value={values.familyName} onChange={set('familyName')} autoComplete="family-name" />
-        <TextField field="name.suffix" label="Suffix" optional value={values.suffix} onChange={set('suffix')} autoComplete="honorific-suffix" />
-        <TextField
-          field="dateOfBirth" label="Date of birth"
-          hint="MM/DD/YYYY"
-          value={values.dateOfBirth}
-          onChange={(v) => set('dateOfBirth')(maskDate(v))}
-          inputMode="numeric"
-          autoComplete="bday"
-        />
-        <TextField
-          field="ssn" label="Social Security number"
-          hint="###-##-####"
-          value={values.ssn}
-          onChange={(v) => set('ssn')(maskSsn(v))}
-          inputMode="numeric"
-          autoComplete="off"
-        />
-      </fieldset>
-
-      <fieldset>
-        <legend>Contact</legend>
-        <TextField field="email" label="Email" type="email" inputMode="email" value={values.email} onChange={set('email')} autoComplete="email" />
-        <TextField
-          field="phone" label="Phone"
-          type="tel"
-          hint="US number, for example (512) 555-0198"
-          inputMode="tel"
-          value={values.phone}
-          onChange={(v) => set('phone')(maskPhone(v))}
-          autoComplete="tel-national"
-        />
-      </fieldset>
-
-      <fieldset>
-        <legend>Residential address</legend>
-        <TextField field="address.street" label="Street address" value={values.street} onChange={set('street')} autoComplete="address-line1" />
-        <TextField field="address.unit" label="Apartment or unit" optional value={values.unit} onChange={set('unit')} autoComplete="address-line2" />
-        <TextField field="address.city" label="City" value={values.city} onChange={set('city')} autoComplete="address-level2" />
-        <SelectField field="address.state" label="State" value={values.state} options={US_STATES} onChange={set('state')} autoComplete="address-level1" />
-        <TextField
-          field="address.zip" label="ZIP code"
-          hint="5 digits or ZIP+4"
-          value={values.zip}
-          onChange={(v) => set('zip')(maskZip(v))}
-          inputMode="numeric"
-          autoComplete="postal-code"
-        />
-        <DurationField
-          field="address.livingSince" legend="Living here since"
-          years={values.livingYears}
-          months={values.livingMonths}
-          onYears={set('livingYears')}
-          onMonths={set('livingMonths')}
-        />
-      </fieldset>
-
-      <fieldset>
-        <legend>Housing</legend>
-        <RadioGroup
-          field="housing.status" legend="Housing status"
-          name="housingStatus"
-          value={values.housingStatus}
-          options={HOUSING_OPTIONS}
-          onChange={(v) => set('housingStatus')(v as FormValues['housingStatus'])}
-        />
-        {showPayment ? (
-          <TextField
-            field="housing.monthlyPayment" label="Monthly housing payment"
-            prefix="$"
-            hint="US dollars"
-            inputMode="decimal"
-            value={values.monthlyPayment}
-            onChange={(v) => set('monthlyPayment')(maskMoney(v))}
-          />
-        ) : null}
-      </fieldset>
-
-      <fieldset>
-        <legend>Employment</legend>
-        <RadioGroup
-          field="employment.status" legend="Employment status"
-          name="employmentStatus"
-          value={values.employmentStatus}
-          options={EMPLOYMENT_OPTIONS}
-          onChange={(v) => set('employmentStatus')(v as FormValues['employmentStatus'])}
-        />
-        {showEmployment ? (
-          <>
-            <TextField field="employment.employerName" label="Employer" value={values.employerName} onChange={set('employerName')} autoComplete="organization" />
-            <TextField field="employment.jobTitle" label="Job title" value={values.jobTitle} onChange={set('jobTitle')} autoComplete="organization-title" />
-            <DurationField
-              legend="Working there since"
-              years={values.workingYears}
-              months={values.workingMonths}
-              onYears={set('workingYears')}
-              onMonths={set('workingMonths')}
+        {step === 0 ? (
+          <fieldset key="personal" className="step">
+            {heading('Personal')}
+            <TextField field="name.givenName" label="Given name" value={values.givenName} onChange={set('givenName')} autoComplete="given-name" />
+            <TextField field="name.middleName" label="Middle name" optional value={values.middleName} onChange={set('middleName')} autoComplete="additional-name" />
+            <TextField field="name.familyName" label="Family name" value={values.familyName} onChange={set('familyName')} autoComplete="family-name" />
+            <TextField field="name.suffix" label="Suffix" optional value={values.suffix} onChange={set('suffix')} autoComplete="honorific-suffix" />
+            <TextField
+              field="dateOfBirth" label="Date of birth"
+              hint="MM/DD/YYYY"
+              value={values.dateOfBirth}
+              onChange={(v) => set('dateOfBirth')(maskDate(v))}
+              inputMode="numeric"
+              autoComplete="bday"
             />
-          </>
+            <TextField
+              field="ssn" label="Social Security number"
+              hint="###-##-####"
+              value={values.ssn}
+              onChange={(v) => set('ssn')(maskSsn(v))}
+              inputMode="numeric"
+              autoComplete="off"
+            />
+          </fieldset>
         ) : null}
-        <TextField
-          field="grossAnnualIncome" label="Gross annual income"
-          prefix="$"
-          hint="US dollars"
-          inputMode="decimal"
-          value={values.grossAnnualIncome}
-          onChange={(v) => set('grossAnnualIncome')(maskMoney(v))}
-        />
-      </fieldset>
 
-      <fieldset>
-        <legend>Government ID</legend>
-        <SelectField
-          field="governmentId.type" label="ID type"
-          value={values.idType}
-          options={ID_TYPE_OPTIONS}
-          onChange={(v) => set('idType')(v as FormValues['idType'])}
-        />
-        <TextField field="governmentId.number" label="ID number" value={values.idNumber} onChange={set('idNumber')} autoComplete="off" />
-        <TextField
-          field="governmentId.issuingAuthority" label="Issuing state or country"
-          hint="Two-letter code, for example TX or US"
-          value={values.idIssuingAuthority}
-          onChange={(v) => set('idIssuingAuthority')(maskAuthority(v))}
-        />
-        <TextField
-          field="governmentId.expirationDate" label="Expiration date"
-          hint="MM/DD/YYYY"
-          value={values.idExpirationDate}
-          onChange={(v) => set('idExpirationDate')(maskDate(v))}
-          inputMode="numeric"
-        />
-      </fieldset>
+        {step === 1 ? (
+          <fieldset key="contact" className="step">
+            {heading('Contact')}
+            <TextField field="email" label="Email" type="email" inputMode="email" value={values.email} onChange={set('email')} autoComplete="email" />
+            <TextField
+              field="phone" label="Phone"
+              type="tel"
+              hint="US number, for example (512) 555-0198"
+              inputMode="tel"
+              value={values.phone}
+              onChange={(v) => set('phone')(maskPhone(v))}
+              autoComplete="tel-national"
+            />
+          </fieldset>
+        ) : null}
 
-      <fieldset>
-        <legend>Consent</legend>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={values.consent}
-            onChange={(e) => set('consent')(e.target.checked)}
-            data-field="creditInquiryConsent"
-            aria-describedby={fieldErrors.creditInquiryConsent ? 'consent-error' : undefined}
-            aria-invalid={fieldErrors.creditInquiryConsent ? true : undefined}
-          />
-          {CONSENT_TEXT}
-        </label>
-        <FieldErrors id="consent-error" messages={fieldErrors.creditInquiryConsent ?? []} />
-      </fieldset>
+        {step === 2 ? (
+          <fieldset key="address" className="step">
+            {heading('Residential address')}
+            <TextField field="address.street" label="Street address" value={values.street} onChange={set('street')} autoComplete="address-line1" />
+            <TextField field="address.unit" label="Apartment or unit" optional value={values.unit} onChange={set('unit')} autoComplete="address-line2" />
+            <TextField field="address.city" label="City" value={values.city} onChange={set('city')} autoComplete="address-level2" />
+            <SelectField field="address.state" label="State" value={values.state} options={US_STATES} onChange={set('state')} autoComplete="address-level1" />
+            <TextField
+              field="address.zip" label="ZIP code"
+              hint="5 digits or ZIP+4"
+              value={values.zip}
+              onChange={(v) => set('zip')(maskZip(v))}
+              inputMode="numeric"
+              autoComplete="postal-code"
+            />
+            <DurationField
+              field="address.livingSince" legend="Living here since"
+              years={values.livingYears}
+              months={values.livingMonths}
+              onYears={set('livingYears')}
+              onMonths={set('livingMonths')}
+            />
+          </fieldset>
+        ) : null}
 
-      <button type="submit" disabled={submitting}>
-        {submitting ? 'Submitting...' : 'Submit'}
-      </button>
+        {step === 3 ? (
+          <fieldset key="housing" className="step">
+            {heading('Housing')}
+            <RadioGroup
+              field="housing.status" legend="Housing status"
+              name="housingStatus"
+              value={values.housingStatus}
+              options={HOUSING_OPTIONS}
+              onChange={(v) => set('housingStatus')(v as FormValues['housingStatus'])}
+            />
+            {showPayment ? (
+              <TextField
+                field="housing.monthlyPayment" label="Monthly housing payment"
+                prefix="$"
+                hint="US dollars"
+                inputMode="decimal"
+                value={values.monthlyPayment}
+                onChange={(v) => set('monthlyPayment')(maskMoney(v))}
+              />
+            ) : null}
+          </fieldset>
+        ) : null}
+
+        {step === 4 ? (
+          <fieldset key="employment" className="step">
+            {heading('Employment')}
+            <RadioGroup
+              field="employment.status" legend="Employment status"
+              name="employmentStatus"
+              value={values.employmentStatus}
+              options={EMPLOYMENT_OPTIONS}
+              onChange={(v) => set('employmentStatus')(v as FormValues['employmentStatus'])}
+            />
+            {showEmployment ? (
+              <>
+                <TextField field="employment.employerName" label="Employer" value={values.employerName} onChange={set('employerName')} autoComplete="organization" />
+                <TextField field="employment.jobTitle" label="Job title" value={values.jobTitle} onChange={set('jobTitle')} autoComplete="organization-title" />
+                <DurationField
+                  legend="Working there since"
+                  years={values.workingYears}
+                  months={values.workingMonths}
+                  onYears={set('workingYears')}
+                  onMonths={set('workingMonths')}
+                />
+              </>
+            ) : null}
+            <TextField
+              field="grossAnnualIncome" label="Gross annual income"
+              prefix="$"
+              hint="US dollars"
+              inputMode="decimal"
+              value={values.grossAnnualIncome}
+              onChange={(v) => set('grossAnnualIncome')(maskMoney(v))}
+            />
+          </fieldset>
+        ) : null}
+
+        {step === 5 ? (
+          <fieldset key="government-id" className="step">
+            {heading('Government ID')}
+            <SelectField
+              field="governmentId.type" label="ID type"
+              value={values.idType}
+              options={ID_TYPE_OPTIONS}
+              onChange={(v) => set('idType')(v as FormValues['idType'])}
+            />
+            <TextField field="governmentId.number" label="ID number" value={values.idNumber} onChange={set('idNumber')} autoComplete="off" />
+            <TextField
+              field="governmentId.issuingAuthority" label="Issuing state or country"
+              hint="Two-letter code, for example TX or US"
+              value={values.idIssuingAuthority}
+              onChange={(v) => set('idIssuingAuthority')(maskAuthority(v))}
+            />
+            <TextField
+              field="governmentId.expirationDate" label="Expiration date"
+              hint="MM/DD/YYYY"
+              value={values.idExpirationDate}
+              onChange={(v) => set('idExpirationDate')(maskDate(v))}
+              inputMode="numeric"
+            />
+          </fieldset>
+        ) : null}
+
+        {step === 6 ? (
+          <fieldset key="consent" className="step">
+            {heading('Consent')}
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={values.consent}
+                onChange={(e) => set('consent')(e.target.checked)}
+                data-field="creditInquiryConsent"
+                aria-describedby={fieldErrors.creditInquiryConsent ? 'consent-error' : undefined}
+                aria-invalid={fieldErrors.creditInquiryConsent ? true : undefined}
+              />
+              {CONSENT_TEXT}
+            </label>
+            <FieldErrors id="consent-error" messages={fieldErrors.creditInquiryConsent ?? []} />
+          </fieldset>
+        ) : null}
+
+        {step === REVIEW_STEP ? <ReviewStep ref={headingRef} values={values} onEdit={goTo} /> : null}
       </FieldErrorsContext.Provider>
+
+      <div className="actions">
+        {step > 0 ? (
+          <button key="back" type="button" className="secondary" onClick={() => goTo(step - 1)}>
+            Back
+          </button>
+        ) : (
+          <span />
+        )}
+        {step < REVIEW_STEP ? (
+          <button key="next" type="button" className="primary" onClick={() => goTo(step + 1)}>
+            {step === REVIEW_STEP - 1 ? 'Review' : 'Next'}
+          </button>
+        ) : (
+          <button key="submit" type="submit" className="primary" disabled={submitting}>
+            {submitting ? 'Submitting...' : 'Submit application'}
+          </button>
+        )}
+      </div>
     </form>
   )
 }

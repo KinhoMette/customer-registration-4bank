@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import type { ApiResult, CustomerResponse } from '../api/customerApi'
 import App from '../App'
+import { goToStep, toReview } from '../test-helpers'
 import RegistrationForm from './RegistrationForm'
 
 const CUSTOMER = {
@@ -30,14 +31,28 @@ function setup(result: ApiResult<CustomerResponse> | Promise<ApiResult<CustomerR
 
 const submitButton = () => screen.getByRole('button', { name: /^Submit/ })
 
+/** Walks to the review step and presses Submit. */
+async function submitFromReview(user: ReturnType<typeof userEvent.setup>) {
+  await toReview(user)
+  await user.click(submitButton())
+}
+
+
 describe('RegistrationForm submit', () => {
   it('reports success with the created customer on 201', async () => {
     const { user, onSuccess } = setup({ kind: 'success', status: 201, data: CUSTOMER })
-    await user.click(submitButton())
+    await submitFromReview(user)
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(CUSTOMER))
   })
 
-  it('maps 400 errors by field, focuses the first one, and sends the rest to a summary', async () => {
+  it('submits only from the review step', async () => {
+    const { user } = setup({ kind: 'success', status: 201, data: CUSTOMER })
+    expect(screen.queryByRole('button', { name: /^Submit/ })).not.toBeInTheDocument()
+    await toReview(user)
+    expect(submitButton()).toBeInTheDocument()
+  })
+
+  it('maps 400 errors by field, goes to the first step with an error, focuses it, and sends the rest to a summary', async () => {
     const { user } = setup(
       validation([
         { field: 'email', code: 'email.invalid', message: 'Enter a valid email address.' },
@@ -45,35 +60,55 @@ describe('RegistrationForm submit', () => {
         { field: 'address', code: 'field.required', message: 'Address is required.' },
       ]),
     )
-    await user.click(submitButton())
+    await submitFromReview(user)
 
     const given = await screen.findByLabelText('Given name')
     await waitFor(() => expect(given).toHaveFocus())
     expect(given).toHaveAttribute('aria-invalid', 'true')
     expect(given).toHaveAccessibleDescription(/Given name is required\./)
-    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(/Enter a valid email address\./)
     expect(screen.getByRole('group', { name: 'There is a problem' })).toHaveTextContent('Address is required.')
     expect(screen.getByRole('status')).toHaveTextContent('3 errors')
+
+    // The email error is kept for its own step.
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(/Enter a valid email address\./)
+    expect(screen.getByRole('group', { name: 'There is a problem' })).toBeInTheDocument()
   })
 
-  it('focuses the summary when no error matches a field', async () => {
+  it('goes to the step of the first error in step order, not the first in the response', async () => {
+    const { user } = setup(
+      validation([
+        { field: 'governmentId.number', code: 'field.required', message: 'ID number is required.' },
+        { field: 'email', code: 'email.invalid', message: 'Enter a valid email address.' },
+      ]),
+    )
+    await submitFromReview(user)
+    const email = await screen.findByLabelText('Email')
+    await waitFor(() => expect(email).toHaveFocus())
+    expect(screen.getByRole('heading', { name: 'Contact' })).toBeInTheDocument()
+  })
+
+  it('shows the summary on the review step and focuses it when no error matches a field', async () => {
     const { user } = setup(validation([{ field: 'employment.employerName', code: 'field.not_allowed', message: 'Not allowed.' }]))
-    await user.click(submitButton())
+    await submitFromReview(user)
     const summary = await screen.findByRole('group', { name: 'There is a problem' })
     await waitFor(() => expect(summary).toHaveFocus())
+    expect(screen.getByRole('heading', { name: 'Review' })).toBeInTheDocument()
   })
 
-  it('shows a duplicate message on 409', async () => {
+  it('shows a duplicate message on the review step on 409', async () => {
     const { user } = setup({ kind: 'problem', status: 409, problem: { type: 'duplicate', title: 'Conflict', status: 409 } })
-    await user.click(submitButton())
+    await submitFromReview(user)
     expect(await screen.findByText(/already registered/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Review' })).toBeInTheDocument()
   })
 
   it('keeps entered values and shows an error on network failure', async () => {
     const { user } = setup({ kind: 'network' })
     await user.type(screen.getByLabelText('Given name'), 'Michael')
-    await user.click(submitButton())
+    await submitFromReview(user)
     expect(await screen.findByText(/could not reach the server/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Edit Personal' }))
     expect(screen.getByLabelText('Given name')).toHaveValue('Michael')
   })
 
@@ -81,7 +116,7 @@ describe('RegistrationForm submit', () => {
     let resolve!: (value: ApiResult<CustomerResponse>) => void
     const pending = new Promise<ApiResult<CustomerResponse>>((r) => (resolve = r))
     const { user, submit } = setup(pending)
-    await user.click(submitButton())
+    await submitFromReview(user)
     expect(submitButton()).toBeDisabled()
     await user.click(submitButton())
     expect(submit).toHaveBeenCalledTimes(1)
@@ -98,7 +133,8 @@ describe('App success screen', () => {
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await goToStep(user, 7)
+    await user.click(screen.getByRole('button', { name: 'Submit application' }))
     expect(await screen.findByRole('heading', { name: 'Registration complete' })).toHaveFocus()
     expect(screen.getByText(CUSTOMER.id)).toBeInTheDocument()
     expect(screen.getByText('Michael Davis')).toBeInTheDocument()

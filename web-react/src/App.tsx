@@ -10,7 +10,10 @@ export default function App() {
   return (
     <main className="page">
       <header className="page-header">
-        <h1>Customer registration</h1>
+        <div className="hero-text">
+          <h1>Customer registration</h1>
+          <p className="tagline">Open your account in a few minutes</p>
+        </div>
         <ThemeToggle />
       </header>
       {customer ? <SuccessScreen customer={customer} /> : <RegistrationForm onSuccess={setCustomer} />}
