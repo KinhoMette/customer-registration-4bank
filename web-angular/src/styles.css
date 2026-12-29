@@ -1,48 +1,56 @@
 /* Shared design tokens. The React app uses the same values. */
 :root {
   color-scheme: light;
-  --bg: #f4f6fa;
+  --bg: #f6f3fb;
   --surface: #ffffff;
-  --text: #1b2430;
-  --muted: #4a5668;
-  --primary: #12305b;
+  --text: #1d1530;
+  --muted: #5b5170;
+  --primary: #7a1fd6;
+  --primary-strong: #5a12a8;
   --primary-contrast: #ffffff;
-  --border: #c7cfdb;
+  --accent: #b44cff;
+  --border: #d9d0e8;
   --error: #b3261e;
-  --focus: #1a5fd0;
+  --focus: #5a12a8;
   --success: #1e6b3a;
 }
+
 
 /* System preference, unless the user chose light explicitly. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0f1722;
-    --surface: #172234;
-    --text: #e8edf5;
-    --muted: #aab6c8;
-    --primary: #7fb0ff;
-    --primary-contrast: #0b1a33;
-    --border: #34455f;
+    --bg: #140b22;
+    --surface: #1e1330;
+    --text: #f1eafc;
+    --muted: #bfb2d6;
+    --primary: #b98cff;
+    --primary-strong: #d4b5ff;
+    --primary-contrast: #1a0b2e;
+    --accent: #d58bff;
+    --border: #3b2a57;
     --error: #ff8f87;
-    --focus: #9cc2ff;
+    --focus: #d4b5ff;
     --success: #6fd08c;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f1722;
-  --surface: #172234;
-  --text: #e8edf5;
-  --muted: #aab6c8;
-  --primary: #7fb0ff;
-  --primary-contrast: #0b1a33;
-  --border: #34455f;
+  --bg: #140b22;
+  --surface: #1e1330;
+  --text: #f1eafc;
+  --muted: #bfb2d6;
+  --primary: #b98cff;
+  --primary-strong: #d4b5ff;
+  --primary-contrast: #1a0b2e;
+  --accent: #d58bff;
+  --border: #3b2a57;
   --error: #ff8f87;
-  --focus: #9cc2ff;
+  --focus: #d4b5ff;
   --success: #6fd08c;
 }
+
 
 * {
   box-sizing: border-box;
@@ -54,4 +62,14 @@ body {
   line-height: 1.5;
   background: var(--bg);
   color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

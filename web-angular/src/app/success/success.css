@@ -3,17 +3,19 @@
 }
 
 section {
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--success);
-  border-radius: 8px;
+  padding: 1.5rem;
+  border-top: 6px solid var(--success);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary-strong) 14%, transparent);
+  animation: step-in 0.25s ease;
   background: var(--surface);
   color: var(--text);
 }
 
 h2 {
   margin: 0 0 1rem;
-  font-size: 1.375rem;
+  font-size: 1.75rem;
+  font-weight: 800;
   color: var(--success);
 }
 
@@ -37,4 +39,11 @@ dt {
 dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }

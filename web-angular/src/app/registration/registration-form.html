@@ -1,5 +1,19 @@
-<form (submit)="onSubmit($event)" novalidate aria-labelledby="form-title">
-  <h2 id="form-title">Registration form</h2>
+<form (submit)="onSubmit($event)" novalidate aria-label="Customer registration form">
+  <nav class="stepper" aria-label="Progress">
+    <ol>
+      @for (title of stepTitles; track title; let i = $index) {
+        <li [class.current]="i === step()" [class.done]="i < step()" [attr.aria-current]="i === step() ? 'step' : null">
+          <span class="circle" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="step-name">{{ title }}</span>
+        </li>
+      }
+    </ol>
+    <p class="step-count" aria-current="step">Step {{ step() + 1 }} of {{ stepTitles.length }}</p>
+    <div class="bar" aria-hidden="true"><span [style.width.%]="stepProgress()"></span></div>
+  </nav>
+
+  <p id="step-announcer" class="sr-only" role="status" aria-live="polite">{{ stepAnnouncement() }}</p>
+
   <p class="note">All fields are required unless marked optional. Use fictitious data only.</p>
 
   <div id="form-status" class="status" role="status" aria-live="polite" tabindex="-1">
@@ -14,9 +28,9 @@
       </ul>
     }
   </div>
-
-  <fieldset>
-    <legend>Personal</legend>
+  @if (step() === 0) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Personal</h2></legend>
     <div class="field">
       <label for="name.givenName">Given name</label>
       <input id="name.givenName" [attr.aria-invalid]="invalid('name.givenName')" [attr.aria-describedby]="desc('name.givenName')" name="givenName" type="text" autocomplete="given-name"
@@ -70,9 +84,11 @@
       }
     </div>
   </fieldset>
+  }
 
-  <fieldset>
-    <legend>Contact</legend>
+  @if (step() === 1) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Contact</h2></legend>
     <div class="field">
       <label for="email">Email</label>
       <input id="email" [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="desc('email')" name="email" type="email" autocomplete="email"
@@ -94,9 +110,11 @@
       }
     </div>
   </fieldset>
+  }
 
-  <fieldset>
-    <legend>Residential address</legend>
+  @if (step() === 2) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Residential address</h2></legend>
     <div class="field">
       <label for="address.street">Street address</label>
       <input id="address.street" [attr.aria-invalid]="invalid('address.street')" [attr.aria-describedby]="desc('address.street')" name="street" type="text" autocomplete="address-line1"
@@ -166,9 +184,11 @@
       </div>
     </fieldset>
   </fieldset>
+  }
 
-  <fieldset>
-    <legend>Housing</legend>
+  @if (step() === 3) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Housing</h2></legend>
     <fieldset class="options">
       <legend>Housing status</legend>
       @for (o of housingOptions; track o.value; let i = $index) {
@@ -197,9 +217,11 @@
       </div>
     }
   </fieldset>
+  }
 
-  <fieldset>
-    <legend>Employment</legend>
+  @if (step() === 4) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Employment</h2></legend>
     <fieldset class="options">
       <legend>Employment status</legend>
       @for (o of employmentOptions; track o.value; let i = $index) {
@@ -265,9 +287,11 @@
       }
     </div>
   </fieldset>
+  }
 
-  <fieldset>
-    <legend>Government ID</legend>
+  @if (step() === 5) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Government ID</h2></legend>
     <div class="field">
       <label for="governmentId.type">ID type</label>
       <select id="governmentId.type" [attr.aria-invalid]="invalid('governmentId.type')" [attr.aria-describedby]="desc('governmentId.type')" name="idType" (change)="onInput('idType', $event)">
@@ -310,9 +334,11 @@
       }
     </div>
   </fieldset>
+  }
 
-  <fieldset>
-    <legend>Credit inquiry consent</legend>
+  @if (step() === 6) {
+  <fieldset class="step">
+    <legend><h2 id="step-title" tabindex="-1">Credit inquiry consent</h2></legend>
     <div class="option">
       <input id="creditInquiryConsent" [attr.aria-invalid]="invalid('creditInquiryConsent')" [attr.aria-describedby]="desc('creditInquiryConsent')" name="creditInquiryConsent" type="checkbox"
         [checked]="model().consent" (change)="onConsent($event)" />
@@ -325,6 +351,37 @@
       <span class="error" id="creditInquiryConsent-error">{{ errText('creditInquiryConsent') }}</span>
     }
   </fieldset>
+  }
 
-  <button type="submit" [disabled]="submitting()">Submit</button>
+  @if (step() === reviewStep) {
+    <section class="review" aria-labelledby="step-title">
+      <h2 id="step-title" tabindex="-1">Review</h2>
+      <p class="note">Check your answers. Social Security and ID numbers show only the last 4 characters.</p>
+      @for (section of summary(); track section.step) {
+        <div class="review-card">
+          <div class="review-head">
+            <h3>{{ section.title }}</h3>
+            <button type="button" class="link" (click)="go(section.step)" [attr.aria-label]="'Edit ' + section.title">Edit</button>
+          </div>
+          <dl>
+            @for (row of section.rows; track row.label) {
+              <dt>{{ row.label }}</dt>
+              <dd [class.empty]="!row.value">{{ row.value || 'Not provided' }}</dd>
+            }
+          </dl>
+        </div>
+      }
+    </section>
+  }
+
+  <div class="actions">
+    @if (step() > 0) {
+      <button type="button" class="secondary" (click)="back()">Back</button>
+    }
+    @if (step() < reviewStep) {
+      <button type="button" (click)="next()">{{ step() === reviewStep - 1 ? 'Review' : 'Next' }}</button>
+    } @else {
+      <button type="submit" [disabled]="submitting()">Submit application</button>
+    }
+  </div>
 </form>

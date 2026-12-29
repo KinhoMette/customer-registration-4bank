@@ -33,6 +33,7 @@ import {
   HOUSING_WITH_PAYMENT,
   ID_TYPE_OPTIONS,
   STATE_OPTIONS,
+  type Option,
 } from './options';
 
 /** The browser's local "today". Tests provide a fixed date. */
@@ -40,6 +41,80 @@ export const TODAY = new InjectionToken<() => Date>('TODAY', {
   providedIn: 'root',
   factory: () => () => new Date(),
 });
+
+/** One screen per section, in form order, then the review screen. */
+const STEP_TITLES = [
+  'Personal',
+  'Contact',
+  'Residential address',
+  'Housing',
+  'Employment',
+  'Government ID',
+  'Credit inquiry consent',
+  'Review',
+] as const;
+const REVIEW_STEP = STEP_TITLES.length - 1;
+
+/** Field ids per step, in screen order. Used to find the step of an API error. */
+const STEP_FIELDS: readonly (readonly string[])[] = [
+  ['name.givenName', 'name.middleName', 'name.familyName', 'name.suffix', 'dateOfBirth', 'ssn'],
+  ['email', 'phone'],
+  [
+    'address.street',
+    'address.unit',
+    'address.city',
+    'address.state',
+    'address.zip',
+    'address.livingSince',
+    'address.livingSince.months',
+  ],
+  ['housing.status', 'housing.monthlyPayment'],
+  [
+    'employment.status',
+    'employment.employerName',
+    'employment.jobTitle',
+    'employment.startDate',
+    'employment.startDate.months',
+    'grossAnnualIncome',
+  ],
+  [
+    'governmentId.type',
+    'governmentId.number',
+    'governmentId.issuingAuthority',
+    'governmentId.expirationDate',
+  ],
+  ['creditInquiryConsent'],
+];
+const PAYMENT_FIELDS = ['housing.monthlyPayment'];
+const EMPLOYER_FIELDS = [
+  'employment.employerName',
+  'employment.jobTitle',
+  'employment.startDate',
+  'employment.startDate.months',
+];
+
+interface SummaryRow {
+  label: string;
+  value: string;
+}
+interface SummarySection {
+  step: number;
+  title: string;
+  rows: SummaryRow[];
+}
+
+/** Shows only the last 4 characters. Short values are fully masked. */
+function maskLast4(value: string): string {
+  if (value.length <= 4) return '*'.repeat(value.length);
+  return '*'.repeat(Math.min(value.length - 4, 8)) + value.slice(-4);
+}
+
+function yearsMonths(years: string, months: string): string {
+  const parts: string[] = [];
+  if (years) parts.push(`${years} ${years === '1' ? 'year' : 'years'}`);
+  if (months) parts.push(`${months} ${months === '1' ? 'month' : 'months'}`);
+  return parts.join(', ');
+}
 
 type TextKey = {
   [K in keyof RegistrationModel]: RegistrationModel[K] extends string ? K : never;
@@ -73,8 +148,99 @@ export class RegistrationForm {
   protected readonly idTypeOptions = ID_TYPE_OPTIONS;
   protected readonly stateOptions = STATE_OPTIONS;
 
-  /** Form state lives in memory only. */
+  /** Form state lives in memory only, so values survive step changes. */
   protected readonly model = signal<RegistrationModel>(emptyModel());
+
+  protected readonly stepTitles = STEP_TITLES;
+  protected readonly reviewStep = REVIEW_STEP;
+  /** Zero-based index of the current step. The last one is the review step. */
+  protected readonly step = signal(0);
+  /** Text for the polite live region on step changes. */
+  protected readonly stepAnnouncement = signal('');
+  protected readonly stepProgress = computed(
+    () => Math.round(((this.step() + 1) / STEP_TITLES.length) * 100),
+  );
+
+  protected readonly summary = computed<SummarySection[]>(() => {
+    const m = this.model();
+    const labelOf = (options: Option[], value: string) =>
+      options.find((o) => o.value === value)?.label ?? value;
+    const usd = (v: string) => (v ? `$${formatMoney(v)}` : '');
+    const fullName = [m.givenName, m.middleName, m.familyName, m.suffix]
+      .filter(Boolean)
+      .join(' ');
+    const digits = m.ssn.replace(/\D/g, '');
+    const address = [m.street, m.unit, m.city, m.state, m.zip].filter(Boolean).join(', ');
+
+    const employment: SummaryRow[] = [
+      { label: 'Employment status', value: labelOf(this.employmentOptions, m.employmentStatus) },
+    ];
+    if (this.showEmployer()) {
+      employment.push(
+        { label: 'Employer', value: m.employerName },
+        { label: 'Job title', value: m.jobTitle },
+        { label: 'Working there since', value: yearsMonths(m.employedYears, m.employedMonths) },
+      );
+    }
+    employment.push({ label: 'Gross annual income', value: usd(m.grossAnnualIncome) });
+
+    const housing: SummaryRow[] = [
+      { label: 'Housing status', value: labelOf(this.housingOptions, m.housingStatus) },
+    ];
+    if (this.showPayment()) {
+      housing.push({ label: 'Monthly housing payment', value: usd(m.monthlyPayment) });
+    }
+
+    return [
+      {
+        step: 0,
+        title: STEP_TITLES[0],
+        rows: [
+          { label: 'Name', value: fullName },
+          { label: 'Date of birth', value: m.dateOfBirth },
+          { label: 'Social Security number', value: digits ? `***-**-${digits.slice(-4)}` : '' },
+        ],
+      },
+      {
+        step: 1,
+        title: STEP_TITLES[1],
+        rows: [
+          { label: 'Email', value: m.email },
+          { label: 'Phone', value: m.phone ? `+1 ${m.phone}` : '' },
+        ],
+      },
+      {
+        step: 2,
+        title: STEP_TITLES[2],
+        rows: [
+          { label: 'Address', value: address },
+          { label: 'Living here since', value: yearsMonths(m.livingYears, m.livingMonths) },
+        ],
+      },
+      { step: 3, title: STEP_TITLES[3], rows: housing },
+      { step: 4, title: STEP_TITLES[4], rows: employment },
+      {
+        step: 5,
+        title: STEP_TITLES[5],
+        rows: [
+          { label: 'ID type', value: labelOf(this.idTypeOptions, m.idType) },
+          { label: 'ID number', value: maskLast4(m.idNumber) },
+          { label: 'Issuing state or country', value: m.idIssuingAuthority },
+          { label: 'Expiration date', value: m.idExpirationDate },
+        ],
+      },
+      {
+        step: 6,
+        title: STEP_TITLES[6],
+        rows: [
+          {
+            label: 'Credit inquiry consent',
+            value: m.consent ? 'Accepted' : 'Not accepted',
+          },
+        ],
+      },
+    ];
+  });
 
   protected readonly showPayment = computed(() =>
     HOUSING_WITH_PAYMENT.includes(this.model().housingStatus),
@@ -134,8 +300,32 @@ export class RegistrationForm {
     return ids.length ? ids.join(' ') : null;
   }
 
+  /** Moves to a step and then focuses its heading. Never validates or blocks. */
+  protected go(target: number): void {
+    this.setStep(target);
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>('#step-title')?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected next(): void {
+    this.go(Math.min(this.step() + 1, REVIEW_STEP));
+  }
+
+  protected back(): void {
+    this.go(Math.max(this.step() - 1, 0));
+  }
+
+  private setStep(target: number): void {
+    this.step.set(target);
+    this.stepAnnouncement.set(`Step ${target + 1} of ${STEP_TITLES.length}: ${STEP_TITLES[target]}`);
+  }
+
   protected onSubmit(event: Event): void {
     event.preventDefault();
+    // Submit exists only on the review step. Enter on another step does nothing.
+    if (this.step() !== REVIEW_STEP) return;
     if (this.submitting()) return;
 
     this.submitting.set(true);
@@ -170,6 +360,7 @@ export class RegistrationForm {
     }
 
     const visible = new Set(this.visibleFieldIds());
+    const stepOf = (id: string) => STEP_FIELDS.findIndex((ids) => ids.includes(id));
     const byField: Record<string, string[]> = {};
     const unmatched: string[] = [];
     const items = Array.isArray(body?.errors) ? body.errors : [];
@@ -186,20 +377,28 @@ export class RegistrationForm {
     this.fieldErrors.set(byField);
     this.summaryErrors.set(unmatched);
     const count = Object.keys(byField).length;
+    // Go to the first step (in step order) that holds a field error, else stay on review.
+    const steps = Object.keys(byField).map(stepOf);
+    const target = steps.length ? Math.min(...steps) : REVIEW_STEP;
     this.statusMessage.set(
       count > 0
-        ? `Please correct ${count} field${count === 1 ? '' : 's'} below.`
+        ? `Please correct ${count} field${count === 1 ? '' : 's'}. The first one is on step ${target + 1} of ${STEP_TITLES.length}.`
         : 'The registration could not be completed.',
     );
+    this.setStep(target);
     this.focusFirstError();
   }
 
-  /** Ids of the inputs on screen. Conditional fields count only while shown. */
+  /** Ids of the fields that exist on the form. Conditional fields count only while shown. */
   private visibleFieldIds(): string[] {
-    return Array.from(this.host.nativeElement.querySelectorAll('form [id]')).map((e) => e.id);
+    const hidden = [
+      ...(this.showPayment() ? [] : PAYMENT_FIELDS),
+      ...(this.showEmployer() ? [] : EMPLOYER_FIELDS),
+    ];
+    return STEP_FIELDS.flat().filter((id) => !hidden.includes(id));
   }
 
-  /** Moves focus to the first field with an error in page order, else to the summary. */
+  /** Moves focus to the first field with an error on the current step, else to the summary. */
   private focusFirstError(): void {
     afterNextRender(
       () => {

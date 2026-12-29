@@ -8,19 +8,30 @@ main {
   padding: 1.5rem 1rem 3rem;
 }
 
-.page-header {
+/* The gradient runs between the two primary tokens so the text keeps its contrast. */
+.hero {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 3px solid var(--primary);
+  margin-bottom: 1.75rem;
+  padding: 2rem 1.75rem 2.25rem;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--primary-strong), var(--primary));
+  color: var(--primary-contrast);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--primary-strong) 35%, transparent);
 }
 
 h1 {
   margin: 0;
-  font-size: 1.75rem;
-  color: var(--primary);
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
 }

@@ -35,12 +35,46 @@ describe('Accessibility (axe-core)', () => {
     await fixture.whenStable();
   });
 
-  it('has no critical or serious violations on the empty form', async () => {
+  const button = (text: string) =>
+    Array.from(root.querySelectorAll('button')).find((b) => b.textContent?.trim() === text) as
+      | HTMLButtonElement
+      | undefined;
+  const stepTitle = () => root.querySelector('#step-title')?.textContent?.trim();
+  async function toStep(title: string) {
+    for (let i = 0; i < 8 && stepTitle() !== title; i++) {
+      button(button('Next') ? 'Next' : 'Review')!.click();
+      await fixture.whenStable();
+    }
+    expect(stepTitle()).toBe(title);
+  }
+
+  it('has no critical or serious violations on the first step', async () => {
     expect(root.querySelector('form')).not.toBeNull();
     expect(await seriousOrCritical(root)).toEqual([]);
   });
 
+  it('has no critical or serious violations on every step screen', async () => {
+    for (const title of [
+      'Contact',
+      'Residential address',
+      'Housing',
+      'Employment',
+      'Government ID',
+      'Credit inquiry consent',
+    ]) {
+      await toStep(title);
+      expect(await seriousOrCritical(root), title).toEqual([]);
+    }
+  });
+
+  it('has no critical or serious violations on the review step', async () => {
+    await toStep('Review');
+    expect(root.querySelector('.review')).not.toBeNull();
+    expect(await seriousOrCritical(root)).toEqual([]);
+  });
+
   it('has no critical or serious violations in the error state', async () => {
+    await toStep('Review');
     root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     http.expectOne((r) => r.method === 'POST').flush(

@@ -1,8 +1,11 @@
 <main>
-  <div class="page-header">
-    <h1>Customer registration</h1>
+  <header class="hero">
+    <div class="hero-text">
+      <h1>Customer registration</h1>
+      <p class="tagline">Open your account in a few minutes</p>
+    </div>
     <app-theme-switch />
-  </div>
+  </header>
   @if (created(); as customer) {
     <app-success [customer]="customer" />
   } @else {
