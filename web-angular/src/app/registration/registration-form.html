@@ -5,6 +5,10 @@
         <li [class.current]="i === step()" [class.done]="i < step()" [attr.aria-current]="i === step() ? 'step' : null">
           <span class="circle" aria-hidden="true">{{ i + 1 }}</span>
           <span class="step-name">{{ title }}</span>
+          @if (stepHasErrors()[i]) {
+            <span class="step-flag" aria-hidden="true">!</span>
+            <span class="sr-only">Has fields to correct</span>
+          }
         </li>
       }
     </ol>
@@ -33,7 +37,7 @@
     <legend><h2 id="step-title" tabindex="-1">Personal</h2></legend>
     <div class="field">
       <label for="name.givenName">Given name</label>
-      <input id="name.givenName" [attr.aria-invalid]="invalid('name.givenName')" [attr.aria-describedby]="desc('name.givenName')" name="givenName" type="text" autocomplete="given-name"
+      <input id="name.givenName" (blur)="onBlur('name.givenName')" [attr.aria-invalid]="invalid('name.givenName')" [attr.aria-describedby]="desc('name.givenName')" name="givenName" type="text" autocomplete="given-name"
         [value]="model().givenName" (input)="onInput('givenName', $event)" />
       @if (errText('name.givenName')) {
         <span class="error" id="name.givenName-error">{{ errText('name.givenName') }}</span>
@@ -41,7 +45,7 @@
     </div>
     <div class="field">
       <label for="name.middleName">Middle name (optional)</label>
-      <input id="name.middleName" [attr.aria-invalid]="invalid('name.middleName')" [attr.aria-describedby]="desc('name.middleName')" name="middleName" type="text" autocomplete="additional-name"
+      <input id="name.middleName" (blur)="onBlur('name.middleName')" [attr.aria-invalid]="invalid('name.middleName')" [attr.aria-describedby]="desc('name.middleName')" name="middleName" type="text" autocomplete="additional-name"
         [value]="model().middleName" (input)="onInput('middleName', $event)" />
       @if (errText('name.middleName')) {
         <span class="error" id="name.middleName-error">{{ errText('name.middleName') }}</span>
@@ -49,7 +53,7 @@
     </div>
     <div class="field">
       <label for="name.familyName">Family name</label>
-      <input id="name.familyName" [attr.aria-invalid]="invalid('name.familyName')" [attr.aria-describedby]="desc('name.familyName')" name="familyName" type="text" autocomplete="family-name"
+      <input id="name.familyName" (blur)="onBlur('name.familyName')" [attr.aria-invalid]="invalid('name.familyName')" [attr.aria-describedby]="desc('name.familyName')" name="familyName" type="text" autocomplete="family-name"
         [value]="model().familyName" (input)="onInput('familyName', $event)" />
       @if (errText('name.familyName')) {
         <span class="error" id="name.familyName-error">{{ errText('name.familyName') }}</span>
@@ -57,7 +61,7 @@
     </div>
     <div class="field">
       <label for="name.suffix">Suffix (optional)</label>
-      <input id="name.suffix" [attr.aria-invalid]="invalid('name.suffix')" [attr.aria-describedby]="desc('name.suffix')" name="suffix" type="text" autocomplete="honorific-suffix"
+      <input id="name.suffix" (blur)="onBlur('name.suffix')" [attr.aria-invalid]="invalid('name.suffix')" [attr.aria-describedby]="desc('name.suffix')" name="suffix" type="text" autocomplete="honorific-suffix"
         [value]="model().suffix" (input)="onInput('suffix', $event)" />
       @if (errText('name.suffix')) {
         <span class="error" id="name.suffix-error">{{ errText('name.suffix') }}</span>
@@ -65,7 +69,7 @@
     </div>
     <div class="field">
       <label for="dateOfBirth">Date of birth</label>
-      <input id="dateOfBirth" [attr.aria-invalid]="invalid('dateOfBirth')" [attr.aria-describedby]="desc('dateOfBirth', 'dateOfBirth-hint')" name="dateOfBirth" type="text" inputmode="numeric" autocomplete="bday"
+      <input id="dateOfBirth" (blur)="onBlur('dateOfBirth')" [attr.aria-invalid]="invalid('dateOfBirth')" [attr.aria-describedby]="desc('dateOfBirth', 'dateOfBirth-hint')" name="dateOfBirth" type="text" inputmode="numeric" autocomplete="bday"
         maxlength="10"
         [value]="model().dateOfBirth" (input)="onMasked('dateOfBirth', $event, maskDate)" />
       <span class="hint" id="dateOfBirth-hint">MM/DD/YYYY</span>
@@ -75,7 +79,7 @@
     </div>
     <div class="field">
       <label for="ssn">Social Security number</label>
-      <input id="ssn" [attr.aria-invalid]="invalid('ssn')" [attr.aria-describedby]="desc('ssn', 'ssn-hint')" name="ssn" type="text" inputmode="numeric" autocomplete="off"
+      <input id="ssn" (blur)="onBlur('ssn')" [attr.aria-invalid]="invalid('ssn')" [attr.aria-describedby]="desc('ssn', 'ssn-hint')" name="ssn" type="text" inputmode="numeric" autocomplete="off"
         maxlength="11"
         [value]="model().ssn" (input)="onMasked('ssn', $event, maskSsn)" />
       <span class="hint" id="ssn-hint">###-##-####</span>
@@ -91,7 +95,7 @@
     <legend><h2 id="step-title" tabindex="-1">Contact</h2></legend>
     <div class="field">
       <label for="email">Email</label>
-      <input id="email" [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="desc('email')" name="email" type="email" autocomplete="email"
+      <input id="email" (blur)="onBlur('email')" [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="desc('email')" name="email" type="email" autocomplete="email"
         [value]="model().email" (input)="onInput('email', $event)" />
       @if (errText('email')) {
         <span class="error" id="email-error">{{ errText('email') }}</span>
@@ -101,7 +105,7 @@
       <label for="phone">Phone</label>
       <div class="phone">
         <span class="prefix" aria-hidden="true">+1</span>
-        <input id="phone" [attr.aria-invalid]="invalid('phone')" [attr.aria-describedby]="desc('phone', 'phone-hint')" name="phone" type="tel" autocomplete="tel-national" maxlength="14"
+        <input id="phone" (blur)="onBlur('phone')" [attr.aria-invalid]="invalid('phone')" [attr.aria-describedby]="desc('phone', 'phone-hint')" name="phone" type="tel" autocomplete="tel-national" maxlength="14"
           [value]="model().phone" (input)="onMasked('phone', $event, maskPhone)" />
       </div>
       <span class="hint" id="phone-hint">US number with country code +1, for example (512) 555-0198</span>
@@ -117,7 +121,7 @@
     <legend><h2 id="step-title" tabindex="-1">Residential address</h2></legend>
     <div class="field">
       <label for="address.street">Street address</label>
-      <input id="address.street" [attr.aria-invalid]="invalid('address.street')" [attr.aria-describedby]="desc('address.street')" name="street" type="text" autocomplete="address-line1"
+      <input id="address.street" (blur)="onBlur('address.street')" [attr.aria-invalid]="invalid('address.street')" [attr.aria-describedby]="desc('address.street')" name="street" type="text" autocomplete="address-line1"
         [value]="model().street" (input)="onInput('street', $event)" />
       @if (errText('address.street')) {
         <span class="error" id="address.street-error">{{ errText('address.street') }}</span>
@@ -125,7 +129,7 @@
     </div>
     <div class="field">
       <label for="address.unit">Apartment or unit (optional)</label>
-      <input id="address.unit" [attr.aria-invalid]="invalid('address.unit')" [attr.aria-describedby]="desc('address.unit')" name="unit" type="text" autocomplete="address-line2"
+      <input id="address.unit" (blur)="onBlur('address.unit')" [attr.aria-invalid]="invalid('address.unit')" [attr.aria-describedby]="desc('address.unit')" name="unit" type="text" autocomplete="address-line2"
         [value]="model().unit" (input)="onInput('unit', $event)" />
       @if (errText('address.unit')) {
         <span class="error" id="address.unit-error">{{ errText('address.unit') }}</span>
@@ -133,7 +137,7 @@
     </div>
     <div class="field">
       <label for="address.city">City</label>
-      <input id="address.city" [attr.aria-invalid]="invalid('address.city')" [attr.aria-describedby]="desc('address.city')" name="city" type="text" autocomplete="address-level2"
+      <input id="address.city" (blur)="onBlur('address.city')" [attr.aria-invalid]="invalid('address.city')" [attr.aria-describedby]="desc('address.city')" name="city" type="text" autocomplete="address-level2"
         [value]="model().city" (input)="onInput('city', $event)" />
       @if (errText('address.city')) {
         <span class="error" id="address.city-error">{{ errText('address.city') }}</span>
@@ -141,7 +145,7 @@
     </div>
     <div class="field">
       <label for="address.state">State</label>
-      <select id="address.state" [attr.aria-invalid]="invalid('address.state')" [attr.aria-describedby]="desc('address.state')" name="state" autocomplete="address-level1"
+      <select id="address.state" (blur)="onBlur('address.state')" [attr.aria-invalid]="invalid('address.state')" [attr.aria-describedby]="desc('address.state')" name="state" autocomplete="address-level1"
         (change)="onInput('state', $event)">
         <option value="" [selected]="model().state === ''">Select a state</option>
         @for (o of stateOptions; track o.value) {
@@ -154,7 +158,7 @@
     </div>
     <div class="field">
       <label for="address.zip">ZIP code</label>
-      <input id="address.zip" [attr.aria-invalid]="invalid('address.zip')" [attr.aria-describedby]="desc('address.zip', 'zip-hint')" name="zip" type="text" inputmode="numeric" autocomplete="postal-code"
+      <input id="address.zip" (blur)="onBlur('address.zip')" [attr.aria-invalid]="invalid('address.zip')" [attr.aria-describedby]="desc('address.zip', 'zip-hint')" name="zip" type="text" inputmode="numeric" autocomplete="postal-code"
         maxlength="10"
         [value]="model().zip" (input)="onInput('zip', $event)" />
       <span class="hint" id="zip-hint">#####  or  #####-####</span>
@@ -166,7 +170,7 @@
       <legend>Living here since</legend>
       <div class="field">
         <label for="address.livingSince">Years</label>
-        <input id="address.livingSince" [attr.aria-invalid]="invalid('address.livingSince')" [attr.aria-describedby]="desc('address.livingSince')" name="livingYears" type="text" inputmode="numeric"
+        <input id="address.livingSince" (blur)="onBlur('address.livingSince')" [attr.aria-invalid]="invalid('address.livingSince')" [attr.aria-describedby]="desc('address.livingSince')" name="livingYears" type="text" inputmode="numeric"
           autocomplete="off" maxlength="3"
           [value]="model().livingYears" (input)="onInput('livingYears', $event)" />
         @if (errText('address.livingSince')) {
@@ -175,7 +179,7 @@
       </div>
       <div class="field">
         <label for="address.livingSince.months">Months</label>
-        <input id="address.livingSince.months" [attr.aria-invalid]="invalid('address.livingSince.months')" [attr.aria-describedby]="desc('address.livingSince.months')" name="livingMonths" type="text" inputmode="numeric"
+        <input id="address.livingSince.months" (blur)="onBlur('address.livingSince.months')" [attr.aria-invalid]="invalid('address.livingSince.months')" [attr.aria-describedby]="desc('address.livingSince.months')" name="livingMonths" type="text" inputmode="numeric"
           autocomplete="off" maxlength="3"
           [value]="model().livingMonths" (input)="onInput('livingMonths', $event)" />
         @if (errText('address.livingSince.months')) {
@@ -194,7 +198,7 @@
       @for (o of housingOptions; track o.value; let i = $index) {
         <div class="option">
           <input type="radio" name="housingStatus" [id]="i === 0 ? 'housing.status' : 'housing.status.' + o.value" [attr.aria-invalid]="i === 0 ? invalid('housing.status') : null" [attr.aria-describedby]="i === 0 ? desc('housing.status') : null"
-            [value]="o.value" [checked]="model().housingStatus === o.value"
+            (blur)="onRadioBlur('housing.status', $event)" [value]="o.value" [checked]="model().housingStatus === o.value"
             (change)="set('housingStatus', o.value)" />
           <label [for]="i === 0 ? 'housing.status' : 'housing.status.' + o.value">{{ o.label }}</label>
         </div>
@@ -227,7 +231,7 @@
       @for (o of employmentOptions; track o.value; let i = $index) {
         <div class="option">
           <input type="radio" name="employmentStatus" [id]="i === 0 ? 'employment.status' : 'employment.status.' + o.value" [attr.aria-invalid]="i === 0 ? invalid('employment.status') : null" [attr.aria-describedby]="i === 0 ? desc('employment.status') : null"
-            [value]="o.value" [checked]="model().employmentStatus === o.value"
+            (blur)="onRadioBlur('employment.status', $event)" [value]="o.value" [checked]="model().employmentStatus === o.value"
             (change)="set('employmentStatus', o.value)" />
           <label [for]="i === 0 ? 'employment.status' : 'employment.status.' + o.value">{{ o.label }}</label>
         </div>
@@ -239,7 +243,7 @@
     @if (showEmployer()) {
       <div class="field">
         <label for="employment.employerName">Employer</label>
-        <input id="employment.employerName" [attr.aria-invalid]="invalid('employment.employerName')" [attr.aria-describedby]="desc('employment.employerName')" name="employerName" type="text" autocomplete="organization"
+        <input id="employment.employerName" (blur)="onBlur('employment.employerName')" [attr.aria-invalid]="invalid('employment.employerName')" [attr.aria-describedby]="desc('employment.employerName')" name="employerName" type="text" autocomplete="organization"
           [value]="model().employerName" (input)="onInput('employerName', $event)" />
         @if (errText('employment.employerName')) {
           <span class="error" id="employment.employerName-error">{{ errText('employment.employerName') }}</span>
@@ -247,7 +251,7 @@
       </div>
       <div class="field">
         <label for="employment.jobTitle">Job title</label>
-        <input id="employment.jobTitle" [attr.aria-invalid]="invalid('employment.jobTitle')" [attr.aria-describedby]="desc('employment.jobTitle')" name="jobTitle" type="text" autocomplete="organization-title"
+        <input id="employment.jobTitle" (blur)="onBlur('employment.jobTitle')" [attr.aria-invalid]="invalid('employment.jobTitle')" [attr.aria-describedby]="desc('employment.jobTitle')" name="jobTitle" type="text" autocomplete="organization-title"
           [value]="model().jobTitle" (input)="onInput('jobTitle', $event)" />
         @if (errText('employment.jobTitle')) {
           <span class="error" id="employment.jobTitle-error">{{ errText('employment.jobTitle') }}</span>
@@ -257,7 +261,7 @@
         <legend>Working there since</legend>
         <div class="field">
           <label for="employment.startDate">Years</label>
-          <input id="employment.startDate" [attr.aria-invalid]="invalid('employment.startDate')" [attr.aria-describedby]="desc('employment.startDate')" name="employedYears" type="text" inputmode="numeric"
+          <input id="employment.startDate" (blur)="onBlur('employment.startDate')" [attr.aria-invalid]="invalid('employment.startDate')" [attr.aria-describedby]="desc('employment.startDate')" name="employedYears" type="text" inputmode="numeric"
             autocomplete="off" maxlength="3"
             [value]="model().employedYears" (input)="onInput('employedYears', $event)" />
           @if (errText('employment.startDate')) {
@@ -266,7 +270,7 @@
         </div>
         <div class="field">
           <label for="employment.startDate.months">Months</label>
-          <input id="employment.startDate.months" [attr.aria-invalid]="invalid('employment.startDate.months')" [attr.aria-describedby]="desc('employment.startDate.months')" name="employedMonths" type="text" inputmode="numeric"
+          <input id="employment.startDate.months" (blur)="onBlur('employment.startDate.months')" [attr.aria-invalid]="invalid('employment.startDate.months')" [attr.aria-describedby]="desc('employment.startDate.months')" name="employedMonths" type="text" inputmode="numeric"
             autocomplete="off" maxlength="3"
             [value]="model().employedMonths" (input)="onInput('employedMonths', $event)" />
           @if (errText('employment.startDate.months')) {
@@ -294,7 +298,7 @@
     <legend><h2 id="step-title" tabindex="-1">Government ID</h2></legend>
     <div class="field">
       <label for="governmentId.type">ID type</label>
-      <select id="governmentId.type" [attr.aria-invalid]="invalid('governmentId.type')" [attr.aria-describedby]="desc('governmentId.type')" name="idType" (change)="onInput('idType', $event)">
+      <select id="governmentId.type" (blur)="onBlur('governmentId.type')" [attr.aria-invalid]="invalid('governmentId.type')" [attr.aria-describedby]="desc('governmentId.type')" name="idType" (change)="onInput('idType', $event)">
         <option value="" [selected]="model().idType === ''">Select an ID type</option>
         @for (o of idTypeOptions; track o.value) {
           <option [value]="o.value" [selected]="model().idType === o.value">{{ o.label }}</option>
@@ -306,7 +310,7 @@
     </div>
     <div class="field">
       <label for="governmentId.number">ID number</label>
-      <input id="governmentId.number" [attr.aria-invalid]="invalid('governmentId.number')" [attr.aria-describedby]="desc('governmentId.number')" name="idNumber" type="text" autocomplete="off"
+      <input id="governmentId.number" (blur)="onBlur('governmentId.number')" [attr.aria-invalid]="invalid('governmentId.number')" [attr.aria-describedby]="desc('governmentId.number')" name="idNumber" type="text" autocomplete="off"
         [value]="model().idNumber" (input)="onInput('idNumber', $event)" />
       @if (errText('governmentId.number')) {
         <span class="error" id="governmentId.number-error">{{ errText('governmentId.number') }}</span>
@@ -314,7 +318,7 @@
     </div>
     <div class="field">
       <label for="governmentId.issuingAuthority">Issuing state or country</label>
-      <input id="governmentId.issuingAuthority" [attr.aria-invalid]="invalid('governmentId.issuingAuthority')" [attr.aria-describedby]="desc('governmentId.issuingAuthority', 'issuing-hint')" name="idIssuingAuthority" type="text"
+      <input id="governmentId.issuingAuthority" (blur)="onBlur('governmentId.issuingAuthority')" [attr.aria-invalid]="invalid('governmentId.issuingAuthority')" [attr.aria-describedby]="desc('governmentId.issuingAuthority', 'issuing-hint')" name="idIssuingAuthority" type="text"
         autocomplete="off" maxlength="2"
         [value]="model().idIssuingAuthority" (input)="onUpper('idIssuingAuthority', $event)" />
       <span class="hint" id="issuing-hint">Two-letter code, for example TX</span>
@@ -324,7 +328,7 @@
     </div>
     <div class="field">
       <label for="governmentId.expirationDate">Expiration date</label>
-      <input id="governmentId.expirationDate" [attr.aria-invalid]="invalid('governmentId.expirationDate')" [attr.aria-describedby]="desc('governmentId.expirationDate', 'idExpiration-hint')" name="idExpirationDate" type="text" inputmode="numeric"
+      <input id="governmentId.expirationDate" (blur)="onBlur('governmentId.expirationDate')" [attr.aria-invalid]="invalid('governmentId.expirationDate')" [attr.aria-describedby]="desc('governmentId.expirationDate', 'idExpiration-hint')" name="idExpirationDate" type="text" inputmode="numeric"
         autocomplete="off" maxlength="10"
         [value]="model().idExpirationDate"
         (input)="onMasked('idExpirationDate', $event, maskDate)" />
@@ -340,7 +344,7 @@
   <fieldset class="step">
     <legend><h2 id="step-title" tabindex="-1">Credit inquiry consent</h2></legend>
     <div class="option">
-      <input id="creditInquiryConsent" [attr.aria-invalid]="invalid('creditInquiryConsent')" [attr.aria-describedby]="desc('creditInquiryConsent')" name="creditInquiryConsent" type="checkbox"
+      <input id="creditInquiryConsent" (blur)="onBlur('creditInquiryConsent')" [attr.aria-invalid]="invalid('creditInquiryConsent')" [attr.aria-describedby]="desc('creditInquiryConsent')" name="creditInquiryConsent" type="checkbox"
         [checked]="model().consent" (change)="onConsent($event)" />
       <label for="creditInquiryConsent">
         I authorize a credit inquiry about me. (Placeholder text for this learning project. It is

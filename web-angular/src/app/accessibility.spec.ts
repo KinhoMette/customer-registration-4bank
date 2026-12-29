@@ -73,6 +73,20 @@ describe('Accessibility (axe-core)', () => {
     expect(await seriousOrCritical(root)).toEqual([]);
   });
 
+  it('has no critical or serious violations with blurred-invalid fields and a flagged step', async () => {
+    for (const id of ['name.givenName', 'dateOfBirth', 'ssn']) {
+      const el = root.querySelector(`[id="${id}"]`) as HTMLInputElement;
+      el.dispatchEvent(new FocusEvent('blur'));
+    }
+    await fixture.whenStable();
+    expect(root.querySelector('[id="name.givenName-error"]')).not.toBeNull();
+    expect(root.querySelector('[id="dateOfBirth"]')!.getAttribute('aria-describedby')).toContain(
+      'dateOfBirth-error',
+    );
+    expect(root.querySelector('.stepper .step-flag')).not.toBeNull();
+    expect(await seriousOrCritical(root)).toEqual([]);
+  });
+
   it('has no critical or serious violations in the error state', async () => {
     await toStep('Review');
     root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));

@@ -27,6 +27,13 @@ import {
   maskSsn,
 } from './format';
 import {
+  DEPENDENTS,
+  canonicalFieldId,
+  isFieldShown,
+  validateField,
+} from './validation/validate-field';
+import { MESSAGES } from './validation/messages';
+import {
   EMPLOYMENT_OPTIONS,
   EMPLOYMENT_WITH_EMPLOYER,
   HOUSING_OPTIONS,
@@ -116,6 +123,38 @@ function yearsMonths(years: string, months: string): string {
   return parts.join(', ');
 }
 
+/** The field id (API path) each model key belongs to, for validation and API-error clearing. */
+const KEY_FIELD: Record<keyof RegistrationModel, string> = {
+  givenName: 'name.givenName',
+  middleName: 'name.middleName',
+  familyName: 'name.familyName',
+  suffix: 'name.suffix',
+  dateOfBirth: 'dateOfBirth',
+  ssn: 'ssn',
+  email: 'email',
+  phone: 'phone',
+  street: 'address.street',
+  unit: 'address.unit',
+  city: 'address.city',
+  state: 'address.state',
+  zip: 'address.zip',
+  livingYears: 'address.livingSince',
+  livingMonths: 'address.livingSince',
+  housingStatus: 'housing.status',
+  monthlyPayment: 'housing.monthlyPayment',
+  employmentStatus: 'employment.status',
+  employerName: 'employment.employerName',
+  jobTitle: 'employment.jobTitle',
+  employedYears: 'employment.startDate',
+  employedMonths: 'employment.startDate',
+  grossAnnualIncome: 'grossAnnualIncome',
+  idType: 'governmentId.type',
+  idNumber: 'governmentId.number',
+  idIssuingAuthority: 'governmentId.issuingAuthority',
+  idExpirationDate: 'governmentId.expirationDate',
+  consent: 'creditInquiryConsent',
+};
+
 type TextKey = {
   [K in keyof RegistrationModel]: RegistrationModel[K] extends string ? K : never;
 }[keyof RegistrationModel];
@@ -138,6 +177,13 @@ export class RegistrationForm {
   protected readonly submitting = signal(false);
   /** API messages by field path (for example ddress.zip). */
   protected readonly fieldErrors = signal<Record<string, string[]>>({});
+  /**
+   * Instant-feedback error codes by field id (decision C5). Feedback only: the API always
+   * validates again, and its messages (fieldErrors) replace these on the same field.
+   */
+  protected readonly uiErrors = signal<Record<string, string>>({});
+  /** Fields the user has left at least once. Only these are re-validated while typing. */
+  private readonly touched = new Set<string>();
   /** Status text announced in the live region. */
   protected readonly statusMessage = signal('');
   /** API messages that match no field on the form. */
@@ -256,6 +302,7 @@ export class RegistrationForm {
 
   protected set<K extends TextKey>(key: K, value: string): void {
     this.model.update((m) => ({ ...m, [key]: value }));
+    this.changed(key);
   }
 
   protected onInput(key: TextKey, event: Event): void {
@@ -279,15 +326,70 @@ export class RegistrationForm {
     const formatted = formatMoney(input.value);
     input.value = formatted;
     this.set(key, formatted);
+    this.onBlur(KEY_FIELD[key]);
   }
+
+  /** The API message for a field if it has one, else the instant-feedback message. */
+  protected errText(id: string): string {
+    const fromApi = (this.fieldErrors()[id] ?? []).join(' ');
+    if (fromApi) return fromApi;
+    const code = this.uiErrors()[id];
+    return code ? (MESSAGES[code] ?? '') : '';
+  }
+
+  /** Validates a field when the user leaves it. Never moves focus or blocks anything. */
+  protected onBlur(id: string): void {
+    const field = canonicalFieldId(id);
+    this.touched.add(field);
+    this.validate(field);
+    this.revalidateDependents(field);
+  }
+
+  /** Radio groups: skip the blur that only moves focus to another radio of the same group. */
+  protected onRadioBlur(id: string, event: FocusEvent): void {
+    const from = event.target as HTMLInputElement;
+    const to = event.relatedTarget as HTMLInputElement | null;
+    if (to?.type === 'radio' && to.name === from.name) return;
+    this.onBlur(id);
+  }
+
+  /** A value changed: the API error on that field is stale, the instant feedback may be too. */
+  private changed(key: keyof RegistrationModel): void {
+    const field = KEY_FIELD[key];
+    if (this.fieldErrors()[field]) {
+      this.fieldErrors.update(({ [field]: _removed, ...rest }) => rest);
+    }
+    if (this.touched.has(field)) this.validate(field);
+    this.revalidateDependents(field);
+  }
+
+  private revalidateDependents(field: string): void {
+    for (const dependent of DEPENDENTS[field] ?? []) {
+      if (this.touched.has(dependent) || this.uiErrors()[dependent]) this.validate(dependent);
+    }
+  }
+
+  private validate(field: string): void {
+    const code = validateField(field, this.model(), this.today());
+    this.uiErrors.update((errors) => {
+      if ((errors[field] ?? null) === code) return errors;
+      const { [field]: _old, ...rest } = errors;
+      return code ? { ...rest, [field]: code } : rest;
+    });
+  }
+
+  /** True for steps that have a field with an error (API or instant feedback). Not blocking. */
+  protected readonly stepHasErrors = computed(() => {
+    const m = this.model();
+    return STEP_FIELDS.map((ids) =>
+      ids.some((id) => isFieldShown(id, m) && this.errText(canonicalFieldId(id)) !== ''),
+    );
+  });
 
   protected onConsent(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.model.update((m) => ({ ...m, consent: checked }));
-  }
-
-  protected errText(id: string): string {
-    return (this.fieldErrors()[id] ?? []).join(' ');
+    this.changed('consent');
   }
 
   protected invalid(id: string): 'true' | null {
