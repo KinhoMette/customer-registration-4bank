@@ -31,6 +31,11 @@ CustomerRegistration.Api.Security.CryptoOptionsExtensions.AddCryptoOptions(build
 // --- Data (task 7.3): lazy connection string, no connection at startup ---
 CustomerRegistration.Api.Data.CustomerDataExtensions.AddCustomerData(builder.Services, builder.Configuration);
 
+// --- Customer registration endpoint (task 8.1 part A) ---
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<CustomerRegistration.Api.Customers.Validation.CustomerRequestValidator>();
+// --- End customer registration endpoint ---
+
 var app = builder.Build();
 
 // First in the pipeline so it also covers later middleware, in every environment.
@@ -51,6 +56,8 @@ app.Use(async (context, next) =>
 
 app.UseCors();
 // --- End host hardening ---
+
+CustomerRegistration.Api.Customers.CustomerEndpoints.MapCustomerEndpoints(app);
 
 app.Run();
 
