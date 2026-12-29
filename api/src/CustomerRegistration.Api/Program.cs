@@ -36,6 +36,13 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CustomerRegistration.Api.Customers.Validation.CustomerRequestValidator>();
 // --- End customer registration endpoint ---
 
+// --- Customer registration persistence (task 8.1 part B) ---
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<CustomerRegistration.Api.Security.ISsnHasher, CustomerRegistration.Api.Security.SsnHasher>();
+builder.Services.AddSingleton<CustomerRegistration.Api.Security.ISensitiveDataProtector, CustomerRegistration.Api.Security.SensitiveDataProtector>();
+builder.Services.AddScoped<CustomerRegistration.Api.Customers.ICustomerRegistrationService, CustomerRegistration.Api.Customers.CustomerRegistrationService>();
+// --- End customer registration persistence ---
+
 var app = builder.Build();
 
 // First in the pipeline so it also covers later middleware, in every environment.
