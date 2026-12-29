@@ -415,6 +415,49 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
   - Verification: the report lists every test suite with executed or not executed.
   - _Requirements: 14.1_
 
+- [ ] 17. Refactor the API to tactical DDD (C7)
+  - Decision C7 in `docs/open-questions.md`. Behavior, contract, error codes, and database schema do not change. No new dependency. Run the sub-tasks in order.
+  - [ ] 17.1 Domain model: value objects and the Customer aggregate
+    - Objective: move the business rules into a Domain folder with no framework dependencies.
+    - Depends on: 9.1, 9.2, 9.3.
+    - Files: `api/src/CustomerRegistration.Api/Domain/`.
+    - Agent: api-dev.
+    - Done when: value objects have factory methods that return the same field paths and error codes as today. The aggregate's factory collects all errors from every section and never yields an invalid Customer. Consent is created inside the aggregate. Domain references no EF, ASP.NET, or Security types. The existing rule unit tests run against the domain (moved or adapted, same cases).
+    - Verification: `dotnet build` and `dotnet test --blame-hang-timeout 60s --blame-hang-dump-type none` in a real run, no database.
+    - _Requirements: 1.2, 3.x, 4.x, 5.x, 6.x, 7.x, 8.x, 9.x, 12.1_
+  - [ ] 17.2 Application layer: use cases and ports
+    - Objective: use cases that orchestrate the domain through ports.
+    - Depends on: 17.1.
+    - Files: `api/src/CustomerRegistration.Api/Application/`.
+    - Agent: api-dev.
+    - Done when: RegisterCustomer and GetCustomer use cases exist, with ports ICustomerRepository, ISsnHasher, ISensitiveDataProtector, and TimeProvider. Duplicate detection returns a result. The masked response projection is in place. Unit tests use in-memory fakes.
+    - Verification: `dotnet build` and `dotnet test --blame-hang-timeout 60s --blame-hang-dump-type none` in a real run, no database.
+    - _Requirements: 1.1, 2.1, 2.2, 2.3, 2.4, 2.5, 10.2_
+  - [ ] 17.3 Infrastructure: persistence and crypto adapters
+    - Objective: implement the ports with EF Core and the existing crypto, with the same schema.
+    - Depends on: 17.2.
+    - Files: `api/src/CustomerRegistration.Api/Infrastructure/`, `Infrastructure/Persistence/Migrations/` (moved).
+    - Agent: api-dev.
+    - Done when: EF mappings of the aggregate (owned types for value objects) produce the SAME schema. `dotnet ef migrations add SchemaCheck` produces an empty migration that is then removed (no database connection, fake design-time host). The repository implements the port. The duplicate unique-violation mapping is kept. Crypto classes are moved behind the ports.
+    - Verification: `dotnet build` and `dotnet test --blame-hang-timeout 60s --blame-hang-dump-type none` in a real run, no database.
+    - _Requirements: 10.2, 11.1, 11.3, 14.3_
+  - [ ] 17.4 Api layer and wiring
+    - Objective: thin endpoints that call the use cases, with one composition point.
+    - Depends on: 17.3.
+    - Files: `api/src/CustomerRegistration.Api/Api/`, `api/src/CustomerRegistration.Api/Program.cs`.
+    - Agent: api-dev.
+    - Done when: endpoints call the use cases only. DTOs stay identical to the contract. JSON binding and problem mapping are unchanged. Program.cs composes the layers in one place.
+    - Verification: `dotnet build` and `dotnet test --blame-hang-timeout 60s --blame-hang-dump-type none` in a real run, no database.
+    - _Requirements: 2.1, 2.2, 12.1, 12.2_
+  - [ ] 17.5 Architecture test and cleanup
+    - Objective: enforce the dependency rule and remove the old structure.
+    - Depends on: 17.4.
+    - Files: `api/tests/CustomerRegistration.Api.Tests/Architecture/`.
+    - Agent: api-dev.
+    - Done when: a reflection test enforces the dependency rule. Old folders (Customers/, Data/, Security/, Errors/ as now) are gone or reduced to what the new structure needs. The full suite passes with the same number of tests or more and the same skipped DB tests. Contract drift and leak tests are unchanged and green.
+    - Verification: `dotnet build` and `dotnet test --blame-hang-timeout 60s --blame-hang-dump-type none` in a real run, no database.
+    - _Requirements: 11.6, 12.1_
+
 ## Task Dependency Graph
 
 Tasks in the same wave do not depend on each other. Waves run in order.
@@ -444,7 +487,12 @@ Tasks in the same wave do not depend on each other. Waves run in order.
     { "id": 19, "tasks": ["10"] },
     { "id": 20, "tasks": ["13", "15.1"] },
     { "id": 21, "tasks": ["14", "15.2"] },
-    { "id": 22, "tasks": ["16"] }
+    { "id": 22, "tasks": ["16"] },
+    { "id": 23, "tasks": ["17.1"] },
+    { "id": 24, "tasks": ["17.2"] },
+    { "id": 25, "tasks": ["17.3"] },
+    { "id": 26, "tasks": ["17.4"] },
+    { "id": 27, "tasks": ["17.5"] }
   ]
 }
 ```
@@ -457,6 +505,7 @@ Tasks in the same wave do not depend on each other. Waves run in order.
 - Validation 6.1 to 6.6 is strictly in order, because every sub-task edits the same orchestrator class and test builder.
 - The database path 7.1 → 7.5 is in order, and 7.2 waits for the owner to run the script.
 - The closing path 13 → 14 and 15.2 → 16 is in order.
+- 17.1 to 17.5 are strictly in order, because they move the same files.
 
 ### Parallel work
 

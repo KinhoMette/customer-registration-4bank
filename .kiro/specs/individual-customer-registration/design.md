@@ -38,6 +38,8 @@ React UI (web-react/) ──────┘
 
 Dependencies are listed for approval in `tasks.md`. Libraries such as FluentValidation, AutoMapper, MediatR, or a repository layer are intentionally not used.
 
+> Note: decision C7 (`docs/open-questions.md`) supersedes the "no repository layer" statement above for the API. MediatR, AutoMapper, and FluentValidation are still not used.
+
 ### Repository layout
 
 ```text
@@ -73,6 +75,20 @@ customer-registration-4bank/
 - One API project organized by feature folders, not by technical layers. Two endpoints do not justify separate Domain, Application, and Infrastructure projects.
 - Each component has its own folder, build, and dependencies, matching the agents' folder ownership.
 - `docs/api/openapi.yaml` lives outside every component, because the API, both UIs, QA, and the future MCP server all read it.
+- Note: decision C7 supersedes the single-feature-folder layout shown above and the line "One API project organized by feature folders". The API folders become the four described in "API structure (C7)". The tree above shows the layout before task 17.
+
+#### API structure (C7)
+
+Tactical DDD inside the single project `api/src/CustomerRegistration.Api`:
+
+- `Domain/`: Customer aggregate root with its ConsentRecord entity, value objects (PersonName, DateOfBirth, Ssn, Email, PhoneNumber, Address, Housing, Employment, Money, GovernmentId), and domain error codes. No EF, ASP.NET, or crypto dependencies.
+- `Application/`: use cases RegisterCustomer and GetCustomer, and ports ICustomerRepository, ISsnHasher, ISensitiveDataProtector. The clock is `TimeProvider`.
+- `Infrastructure/`: EF Core DbContext and mappings, repository, crypto implementations, migrations.
+- `Api/`: minimal API endpoints, request and response DTOs, JSON binding, problem mapping.
+
+Dependency rule: Domain depends on nothing. Application depends on Domain. Infrastructure and Api depend on Application and Domain. A reflection test over namespaces enforces it.
+
+Unchanged: the HTTP contract (`docs/api/openapi.yaml`), error codes and messages, validation behavior (all errors returned together, same field paths and codes), the database schema (the migration must produce no schema change), and the security rules. Task 17 carries out the refactor.
 
 ## Components and Interfaces
 
