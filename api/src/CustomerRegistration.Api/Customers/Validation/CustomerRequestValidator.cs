@@ -14,6 +14,7 @@ public sealed class CustomerRequestValidator(TimeProvider timeProvider)
         var errors = new List<FieldError>();
 
         IdentityRules.Validate(request, today, errors);
+        ContactRules.Validate(request, errors);
 
         return errors;
     }

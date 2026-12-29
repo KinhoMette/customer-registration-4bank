@@ -59,4 +59,10 @@ public static class RequestBuilder
 
     public static CreateCustomerRequest WithSsn(this CreateCustomerRequest request, string? value) =>
         request with { Ssn = value };
+
+    public static CreateCustomerRequest WithEmail(this CreateCustomerRequest request, string? value) =>
+        request with { Email = value };
+
+    public static CreateCustomerRequest WithPhone(this CreateCustomerRequest request, string? value) =>
+        request with { Phone = value };
 }
