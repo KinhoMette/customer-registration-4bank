@@ -1,4 +1,15 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type MouseEvent,
+} from 'react'
 import {
   createCustomer,
   type ApiResult,
@@ -29,6 +40,7 @@ import {
 import ReviewStep from './ReviewStep'
 import Stepper from './Stepper'
 import { REVIEW_STEP, STEP_TITLES, stepForField } from './steps'
+import { messageForField, VALIDATED_FIELDS } from './validation/fieldValidation'
 import './registration.css'
 
 export interface RegistrationFormProps {
@@ -45,6 +57,19 @@ const FieldErrorsContext = createContext<Record<string, string[]>>({})
 function useFieldErrors(field: string | undefined): string[] {
   const all = useContext(FieldErrorsContext)
   return field ? (all[field] ?? []) : []
+}
+
+/** `blur` marks a field as visited (its UI rule then runs). `change` drops the API error of that field. */
+interface FieldEvents {
+  blur: (field: string) => void
+  change: (field: string) => void
+}
+
+const FieldEventsContext = createContext<FieldEvents>({ blur: () => {}, change: () => {} })
+
+/** True when focus moved to something outside the group (or nowhere). */
+function leftGroup(event: FocusEvent<HTMLElement>): boolean {
+  return !event.currentTarget.contains(event.relatedTarget as Node | null)
 }
 
 function FieldErrors({ id, messages }: { id: string; messages: string[] }) {
@@ -73,6 +98,8 @@ interface TextFieldProps {
   type?: 'text' | 'email' | 'tel'
   maxLength?: number
   prefix?: string
+  /** False when a parent group judges the blur (duration fields). */
+  trackBlur?: boolean
 }
 
 function TextField({
@@ -87,11 +114,13 @@ function TextField({
   type = 'text',
   maxLength,
   prefix,
+  trackBlur = true,
 }: TextFieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const errors = useFieldErrors(field)
+  const events = useContext(FieldEventsContext)
   const describedBy = [hint ? hintId : '', errors.length ? errorId : ''].filter(Boolean).join(' ')
   return (
     <div className="field">
@@ -110,7 +139,13 @@ function TextField({
           id={id}
           type={type}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            onChange(e.target.value)
+            if (field) events.change(field)
+          }}
+          onBlur={() => {
+            if (field && trackBlur) events.blur(field)
+          }}
           autoComplete={autoComplete ?? 'off'}
           inputMode={inputMode}
           maxLength={maxLength}
@@ -137,13 +172,20 @@ function SelectField({ field, label, value, options, onChange, autoComplete }: S
   const id = useId()
   const errorId = `${id}-error`
   const errors = useFieldErrors(field)
+  const events = useContext(FieldEventsContext)
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <select
         id={id}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          onChange(e.target.value)
+          if (field) events.change(field)
+        }}
+        onBlur={() => {
+          if (field) events.blur(field)
+        }}
         autoComplete={autoComplete ?? 'off'}
         aria-describedby={errors.length ? errorId : undefined}
         aria-invalid={errors.length ? true : undefined}
@@ -173,8 +215,15 @@ interface RadioGroupProps {
 function RadioGroup({ field, legend, name, value, options, onChange }: RadioGroupProps) {
   const id = useId()
   const errors = useFieldErrors(field)
+  const events = useContext(FieldEventsContext)
   return (
-    <fieldset className="radio-group" aria-describedby={errors.length ? id : undefined}>
+    <fieldset
+      className="radio-group"
+      aria-describedby={errors.length ? id : undefined}
+      onBlur={(e) => {
+        if (field && leftGroup(e)) events.blur(field)
+      }}
+    >
       <legend>{legend}</legend>
       <FieldErrors id={id} messages={errors} />
       {options.map((o, index) => (
@@ -184,7 +233,10 @@ function RadioGroup({ field, legend, name, value, options, onChange }: RadioGrou
             name={name}
             value={o.value}
             checked={value === o.value}
-            onChange={() => onChange(o.value)}
+            onChange={() => {
+              onChange(o.value)
+              if (field) events.change(field)
+            }}
             data-field={index === 0 ? field : undefined}
             aria-invalid={errors.length ? true : undefined}
           />
@@ -205,11 +257,33 @@ interface DurationFieldProps {
 }
 
 function DurationField({ field, legend, years, months, onYears, onMonths }: DurationFieldProps) {
+  const events = useContext(FieldEventsContext)
+  // Years and Months are one value: it is judged when focus leaves both, not between them.
   return (
-    <fieldset className="duration">
+    <fieldset
+      className="duration"
+      onBlur={(e) => {
+        if (field && leftGroup(e)) events.blur(field)
+      }}
+    >
       <legend>{legend}</legend>
-      <TextField field={field} label="Years" value={years} onChange={(v) => onYears(maskCount(v))} inputMode="numeric" />
-      <TextField label="Months" value={months} onChange={(v) => onMonths(maskCount(v))} inputMode="numeric" />
+      <TextField
+        field={field}
+        label="Years"
+        value={years}
+        onChange={(v) => onYears(maskCount(v))}
+        inputMode="numeric"
+        trackBlur={false}
+      />
+      <TextField
+        label="Months"
+        value={months}
+        onChange={(v) => {
+          onMonths(maskCount(v))
+          if (field) events.change(field)
+        }}
+        inputMode="numeric"
+      />
     </fieldset>
   )
 }
@@ -251,7 +325,10 @@ export default function RegistrationForm({
   // All values live here, so they survive step changes. Only the current step is rendered.
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES)
   const [step, setStep] = useState(0)
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
+  // Errors from the API, by field. They replace the UI error of the same field until it changes.
+  const [apiErrors, setApiErrors] = useState<Record<string, string[]>>({})
+  // Fields the user has left at least once. Only these show UI errors (feedback only, never blocking).
+  const [visited, setVisited] = useState<ReadonlySet<string>>(new Set())
   const [summary, setSummary] = useState<string[]>([])
   const [announcement, setAnnouncement] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -270,6 +347,46 @@ export default function RegistrationForm({
   const showEmployment =
     values.employmentStatus !== '' && EMPLOYMENT_WITH_DETAILS.includes(values.employmentStatus)
 
+  // Visited fields are re-judged on every change, so an error clears as soon as the value is valid.
+  // The date part of `now` is the clock for the rules, like for the years-and-months conversion.
+  const todayKey = now().toDateString()
+  const uiErrors = useMemo(() => {
+    const result: Record<string, string[]> = {}
+    for (const field of VALIDATED_FIELDS) {
+      if (!visited.has(field)) continue
+      const message = messageForField(field, values, now())
+      if (message) result[field] = [message]
+    }
+    return result
+    // `now` is a prop that may change identity every render, so the memo is keyed on its date.
+  }, [values, visited, todayKey])
+
+  // API errors win over UI errors on the same field.
+  const fieldErrors = useMemo(() => ({ ...uiErrors, ...apiErrors }), [uiErrors, apiErrors])
+
+  const fieldEvents = useMemo<FieldEvents>(
+    () => ({
+      blur: (field) => setVisited((current) => (current.has(field) ? current : new Set(current).add(field))),
+      change: (field) =>
+        setApiErrors((current) => {
+          if (!(field in current)) return current
+          const { [field]: _removed, ...rest } = current
+          return rest
+        }),
+    }),
+    [],
+  )
+
+  // Steps holding a field with an error, for the stepper marker.
+  const stepsWithErrors = useMemo(() => {
+    const steps = new Set<number>()
+    for (const field of Object.keys(fieldErrors)) {
+      const index = stepForField(field)
+      if (index !== undefined) steps.add(index)
+    }
+    return steps
+  }, [fieldErrors])
+
   // After a step change focus goes to the step heading. After API errors it goes to the
   // first errored field of the step, or to the summary when no field is shown.
   useEffect(() => {
@@ -278,10 +395,28 @@ export default function RegistrationForm({
       headingRef.current?.focus()
       return
     }
-    const firstInvalid = formRef.current?.querySelector<HTMLElement>('[data-field][aria-invalid="true"]')
+    // Only fields with an API error take focus, not fields that merely failed a UI check.
+    const firstInvalid = [
+      ...(formRef.current?.querySelectorAll<HTMLElement>('[data-field][aria-invalid="true"]') ?? []),
+    ].find((el) => (el.dataset.field ?? '') in apiErrors)
     if (firstInvalid) firstInvalid.focus()
     else summaryRef.current?.focus()
   }, [focusTick])
+
+  // Back and Next keep the focus where it is on mouse down, so an error that appears under the
+  // field cannot move the button before the click lands. The click then leaves the field (which
+  // validates it) and changes step.
+  function navButton(target: number) {
+    return {
+      onMouseDown: (e: MouseEvent<HTMLButtonElement>) => e.preventDefault(),
+      onClick: () => {
+        if (document.activeElement instanceof HTMLElement && formRef.current?.contains(document.activeElement)) {
+          document.activeElement.blur()
+        }
+        goTo(target)
+      },
+    }
+  }
 
   // Back, Next, and Edit never validate or block: the API decides.
   function goTo(next: number) {
@@ -305,7 +440,7 @@ export default function RegistrationForm({
       if (shown.has(error.field)) (matched[error.field] ??= []).push(error.message)
       else unmatched.push(error.message)
     }
-    setFieldErrors(matched)
+    setApiErrors(matched)
     setSummary(unmatched)
     const steps = Object.keys(matched).map((f) => stepForField(f) ?? REVIEW_STEP)
     setStep(steps.length > 0 ? Math.min(...steps) : REVIEW_STEP)
@@ -327,7 +462,7 @@ export default function RegistrationForm({
     if (inFlight.current) return
     inFlight.current = true
     setSubmitting(true)
-    setFieldErrors({})
+    setApiErrors({})
     setSummary([])
     setAnnouncement('Submitting.')
     try {
@@ -363,7 +498,7 @@ export default function RegistrationForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate aria-label="Customer registration" className="wizard">
-      <Stepper step={step} />
+      <Stepper step={step} stepsWithErrors={stepsWithErrors} />
       <div role="status" aria-live="polite" className="visually-hidden">
         {announcement}
       </div>
@@ -377,6 +512,7 @@ export default function RegistrationForm({
           </ul>
         </div>
       ) : null}
+      <FieldEventsContext.Provider value={fieldEvents}>
       <FieldErrorsContext.Provider value={fieldErrors}>
         {step === 0 ? (
           <fieldset key="personal" className="step">
@@ -483,6 +619,7 @@ export default function RegistrationForm({
                 <TextField field="employment.employerName" label="Employer" value={values.employerName} onChange={set('employerName')} autoComplete="organization" />
                 <TextField field="employment.jobTitle" label="Job title" value={values.jobTitle} onChange={set('jobTitle')} autoComplete="organization-title" />
                 <DurationField
+                  field="employment.startDate"
                   legend="Working there since"
                   years={values.workingYears}
                   months={values.workingMonths}
@@ -535,7 +672,11 @@ export default function RegistrationForm({
               <input
                 type="checkbox"
                 checked={values.consent}
-                onChange={(e) => set('consent')(e.target.checked)}
+                onChange={(e) => {
+                  set('consent')(e.target.checked)
+                  fieldEvents.change('creditInquiryConsent')
+                }}
+                onBlur={() => fieldEvents.blur('creditInquiryConsent')}
                 data-field="creditInquiryConsent"
                 aria-describedby={fieldErrors.creditInquiryConsent ? 'consent-error' : undefined}
                 aria-invalid={fieldErrors.creditInquiryConsent ? true : undefined}
@@ -548,17 +689,18 @@ export default function RegistrationForm({
 
         {step === REVIEW_STEP ? <ReviewStep ref={headingRef} values={values} onEdit={goTo} /> : null}
       </FieldErrorsContext.Provider>
+      </FieldEventsContext.Provider>
 
       <div className="actions">
         {step > 0 ? (
-          <button key="back" type="button" className="secondary" onClick={() => goTo(step - 1)}>
+          <button key="back" type="button" className="secondary" {...navButton(step - 1)}>
             Back
           </button>
         ) : (
           <span />
         )}
         {step < REVIEW_STEP ? (
-          <button key="next" type="button" className="primary" onClick={() => goTo(step + 1)}>
+          <button key="next" type="button" className="primary" {...navButton(step + 1)}>
             {step === REVIEW_STEP - 1 ? 'Review' : 'Next'}
           </button>
         ) : (

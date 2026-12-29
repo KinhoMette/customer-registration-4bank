@@ -36,6 +36,18 @@ describe('accessibility (axe-core)', () => {
     expect(await criticalOrSerious(container)).toEqual([])
   })
 
+  it('has no critical or serious violations with a field invalid after blur and a flagged step', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await user.type(screen.getByLabelText('Date of birth'), '1321311')
+    await user.tab()
+    expect(screen.getByLabelText('Date of birth')).toHaveAttribute('aria-invalid', 'true')
+    expect(await criticalOrSerious(container)).toEqual([])
+    await goToStep(user, 1)
+    expect(screen.getByRole('navigation', { name: 'Progress' })).toHaveTextContent('has fields to fix')
+    expect(await criticalOrSerious(container)).toEqual([])
+  })
+
   it('has no critical or serious violations in the error state', async () => {
     const result: ApiResult<CustomerResponse> = {
       kind: 'validation',
