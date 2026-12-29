@@ -1,0 +1,2066 @@
+{
+    "meta":  {
+                 "description":  "Shared UI field-validation vectors for the Angular and React front-ends (decision C5). Each case gives the value after the UI converts it to API shape and the error code the API validators return today. The API is the authority.",
+                 "today":  "2025-06-15",
+                 "todayNote":  "Fixed clock used by the API unit tests. UI tests must freeze the current date to this value.",
+                 "schemaVersion":  1,
+                 "caseShape":  "{ id, context?, input, expectedCode (null when valid), apiOnly? }. context holds the other field values the rule depends on, keyed by JSON field path. apiOnly cases cover values a UI normally never sends (for example an empty string for an optional field, or an enum value outside the select list); UIs may skip them.",
+                 "sources":  [
+                                 "api/src/CustomerRegistration.Api/Customers/Validation/IdentityRules.cs",
+                                 "api/src/CustomerRegistration.Api/Customers/Validation/ContactRules.cs",
+                                 "api/src/CustomerRegistration.Api/Customers/Validation/AddressRules.cs",
+                                 "api/src/CustomerRegistration.Api/Customers/Validation/HousingEmploymentRules.cs",
+                                 "api/src/CustomerRegistration.Api/Customers/Validation/GovernmentIdRules.cs",
+                                 "api/src/CustomerRegistration.Api/Customers/Validation/ConsentRules.cs",
+                                 "api/src/CustomerRegistration.Api/Customers/CustomerRequestNormalizer.cs",
+                                 "api/src/CustomerRegistration.Api/Errors/ErrorCodes.cs",
+                                 "api/tests/CustomerRegistration.Api.Tests/Unit/Validation/",
+                                 "docs/api/openapi.yaml"
+                             ]
+             },
+    "messages":  {
+                     "field.required":  "This field is required.",
+                     "field.not_allowed":  "This field is not allowed for the selected options.",
+                     "string.empty":  "This field must not be empty.",
+                     "string.too_long":  "This value is too long.",
+                     "string.invalid_characters":  "This value contains characters that are not allowed.",
+                     "date.invalid":  "Enter a valid date in MM/DD/YYYY format.",
+                     "date.in_future":  "This date must not be in the future.",
+                     "date.before_birth":  "This date must not be before the date of birth.",
+                     "dob.too_young":  "The customer must be at least 18 years old.",
+                     "dob.too_old":  "The date of birth is out of the accepted range.",
+                     "ssn.invalid_format":  "SSN must be 9 digits, with or without dashes.",
+                     "ssn.invalid_number":  "This SSN is not a valid number.",
+                     "email.invalid":  "Enter a valid email address.",
+                     "phone.invalid":  "Enter a valid US phone number.",
+                     "state.invalid":  "Select a valid US state.",
+                     "zip.invalid_format":  "ZIP code must be 5 digits or ZIP+4.",
+                     "enum.invalid":  "Select one of the allowed options.",
+                     "money.invalid":  "Enter a valid amount in USD.",
+                     "money.out_of_range":  "This amount is outside the accepted range.",
+                     "id.number_invalid":  "The ID number format is not valid.",
+                     "id.issuing_authority_invalid":  "The issuing authority is not valid for this ID type.",
+                     "id.expired":  "The ID has expired.",
+                     "id.expiration_too_far":  "The ID expiration date is too far in the future.",
+                     "consent.required":  "Consent to the credit inquiry is required."
+                 },
+    "fields":  {
+                   "name.givenName":  [
+                                          {
+                                              "id":  "name.givenName.valid",
+                                              "input":  "Michael",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.apostrophe",
+                                              "input":  "O\u0027Brien",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.typographic-apostrophe",
+                                              "input":  "O’Brien",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.hyphen-period-space",
+                                              "input":  "Mary-Jane St. Claire",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.accented",
+                                              "input":  "José",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.surrounding-spaces-trimmed",
+                                              "input":  "  Ann  ",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.max-50",
+                                              "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "name.givenName.over-50",
+                                              "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                              "expectedCode":  "string.too_long"
+                                          },
+                                          {
+                                              "id":  "name.givenName.digit",
+                                              "input":  "Jo3",
+                                              "expectedCode":  "string.invalid_characters"
+                                          },
+                                          {
+                                              "id":  "name.givenName.symbol",
+                                              "input":  "Ann@",
+                                              "expectedCode":  "string.invalid_characters"
+                                          },
+                                          {
+                                              "id":  "name.givenName.no-letter",
+                                              "input":  "-.-",
+                                              "expectedCode":  "string.invalid_characters"
+                                          },
+                                          {
+                                              "id":  "name.givenName.empty",
+                                              "input":  "",
+                                              "expectedCode":  "field.required"
+                                          },
+                                          {
+                                              "id":  "name.givenName.spaces-only",
+                                              "input":  "   ",
+                                              "expectedCode":  "field.required"
+                                          },
+                                          {
+                                              "id":  "name.givenName.null",
+                                              "input":  null,
+                                              "expectedCode":  "field.required"
+                                          }
+                                      ],
+                   "name.familyName":  [
+                                           {
+                                               "id":  "name.familyName.valid",
+                                               "input":  "Michael",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.apostrophe",
+                                               "input":  "O\u0027Brien",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.typographic-apostrophe",
+                                               "input":  "O’Brien",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.hyphen-period-space",
+                                               "input":  "Mary-Jane St. Claire",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.accented",
+                                               "input":  "José",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.surrounding-spaces-trimmed",
+                                               "input":  "  Ann  ",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.max-50",
+                                               "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.familyName.over-50",
+                                               "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                               "expectedCode":  "string.too_long"
+                                           },
+                                           {
+                                               "id":  "name.familyName.digit",
+                                               "input":  "Jo3",
+                                               "expectedCode":  "string.invalid_characters"
+                                           },
+                                           {
+                                               "id":  "name.familyName.symbol",
+                                               "input":  "Ann@",
+                                               "expectedCode":  "string.invalid_characters"
+                                           },
+                                           {
+                                               "id":  "name.familyName.no-letter",
+                                               "input":  "-.-",
+                                               "expectedCode":  "string.invalid_characters"
+                                           },
+                                           {
+                                               "id":  "name.familyName.empty",
+                                               "input":  "",
+                                               "expectedCode":  "field.required"
+                                           },
+                                           {
+                                               "id":  "name.familyName.spaces-only",
+                                               "input":  "   ",
+                                               "expectedCode":  "field.required"
+                                           },
+                                           {
+                                               "id":  "name.familyName.null",
+                                               "input":  null,
+                                               "expectedCode":  "field.required"
+                                           }
+                                       ],
+                   "name.middleName":  [
+                                           {
+                                               "id":  "name.middleName.null-omitted",
+                                               "input":  null,
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.middleName.valid",
+                                               "input":  "Robert",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.middleName.max-50",
+                                               "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                               "expectedCode":  null
+                                           },
+                                           {
+                                               "id":  "name.middleName.over-50",
+                                               "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                               "expectedCode":  "string.too_long"
+                                           },
+                                           {
+                                               "id":  "name.middleName.digit",
+                                               "input":  "R2",
+                                               "expectedCode":  "string.invalid_characters"
+                                           },
+                                           {
+                                               "id":  "name.middleName.empty-string",
+                                               "input":  "",
+                                               "expectedCode":  "string.empty",
+                                               "apiOnly":  true
+                                           },
+                                           {
+                                               "id":  "name.middleName.spaces-only",
+                                               "input":  "   ",
+                                               "expectedCode":  "string.empty",
+                                               "apiOnly":  true
+                                           }
+                                       ],
+                   "name.suffix":  [
+                                       {
+                                           "id":  "name.suffix.null-omitted",
+                                           "input":  null,
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "name.suffix.valid",
+                                           "input":  "Jr.",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "name.suffix.max-10",
+                                           "input":  "Sr.Sr.Sr.S",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "name.suffix.over-10",
+                                           "input":  "Sr.Sr.Sr.Sr",
+                                           "expectedCode":  "string.too_long"
+                                       },
+                                       {
+                                           "id":  "name.suffix.period-only",
+                                           "input":  ".",
+                                           "expectedCode":  "string.invalid_characters"
+                                       },
+                                       {
+                                           "id":  "name.suffix.digit",
+                                           "input":  "III3",
+                                           "expectedCode":  "string.invalid_characters"
+                                       },
+                                       {
+                                           "id":  "name.suffix.empty-string",
+                                           "input":  "",
+                                           "expectedCode":  "string.empty",
+                                           "apiOnly":  true
+                                       }
+                                   ],
+                   "dateOfBirth":  [
+                                       {
+                                           "id":  "dateOfBirth.valid",
+                                           "input":  "1988-05-22",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.exactly-18-today",
+                                           "input":  "2007-06-15",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.one-day-short-of-18",
+                                           "input":  "2007-06-16",
+                                           "expectedCode":  "dob.too_young"
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.born-today",
+                                           "input":  "2025-06-15",
+                                           "expectedCode":  "dob.too_young"
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.tomorrow",
+                                           "input":  "2025-06-16",
+                                           "expectedCode":  "date.in_future"
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.age-120-today",
+                                           "input":  "1905-06-15",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.age-120-day-before-birthday",
+                                           "input":  "1904-06-16",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.age-121",
+                                           "input":  "1904-06-15",
+                                           "expectedCode":  "dob.too_old"
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.far-past",
+                                           "input":  "1800-01-01",
+                                           "expectedCode":  "dob.too_old"
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.leap-day",
+                                           "input":  "2000-02-29",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "dateOfBirth.null",
+                                           "input":  null,
+                                           "expectedCode":  "field.required"
+                                       }
+                                   ],
+                   "ssn":  [
+                               {
+                                   "id":  "ssn.valid",
+                                   "input":  "123-45-6789",
+                                   "expectedCode":  null
+                               },
+                               {
+                                   "id":  "ssn.valid-900-series",
+                                   "input":  "900-12-3456",
+                                   "expectedCode":  null
+                               },
+                               {
+                                   "id":  "ssn.trimmed",
+                                   "input":  " 123-45-6789 ",
+                                   "expectedCode":  null
+                               },
+                               {
+                                   "id":  "ssn.area-000",
+                                   "input":  "000-12-3456",
+                                   "expectedCode":  "ssn.invalid_number"
+                               },
+                               {
+                                   "id":  "ssn.area-666",
+                                   "input":  "666-12-3456",
+                                   "expectedCode":  "ssn.invalid_number"
+                               },
+                               {
+                                   "id":  "ssn.group-00",
+                                   "input":  "123-00-6789",
+                                   "expectedCode":  "ssn.invalid_number"
+                               },
+                               {
+                                   "id":  "ssn.serial-0000",
+                                   "input":  "123-45-0000",
+                                   "expectedCode":  "ssn.invalid_number"
+                               },
+                               {
+                                   "id":  "ssn.all-zero-example",
+                                   "input":  "000-00-0000",
+                                   "expectedCode":  "ssn.invalid_number"
+                               },
+                               {
+                                   "id":  "ssn.no-dashes",
+                                   "input":  "123456789",
+                                   "expectedCode":  "ssn.invalid_format"
+                               },
+                               {
+                                   "id":  "ssn.too-short",
+                                   "input":  "123-45-678",
+                                   "expectedCode":  "ssn.invalid_format"
+                               },
+                               {
+                                   "id":  "ssn.too-long",
+                                   "input":  "123-45-67890",
+                                   "expectedCode":  "ssn.invalid_format"
+                               },
+                               {
+                                   "id":  "ssn.letter",
+                                   "input":  "12a-45-6789",
+                                   "expectedCode":  "ssn.invalid_format"
+                               },
+                               {
+                                   "id":  "ssn.wrong-dash-positions",
+                                   "input":  "1234-5-6789",
+                                   "expectedCode":  "ssn.invalid_format"
+                               },
+                               {
+                                   "id":  "ssn.empty",
+                                   "input":  "",
+                                   "expectedCode":  "field.required"
+                               },
+                               {
+                                   "id":  "ssn.null",
+                                   "input":  null,
+                                   "expectedCode":  "field.required"
+                               }
+                           ],
+                   "email":  [
+                                 {
+                                     "id":  "email.valid",
+                                     "input":  "michael.davis@example.com",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "email.uppercase-lowercased",
+                                     "input":  "Michael.Davis@Example.COM",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "email.plus-tag",
+                                     "input":  "michael+loan@example.com",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "email.trimmed",
+                                     "input":  "  michael.davis@example.com ",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "email.local-64",
+                                     "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "email.local-65",
+                                     "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.total-254",
+                                     "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "email.total-255",
+                                     "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.label-64",
+                                     "input":  "a@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.no-at",
+                                     "input":  "michael.davisexample.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.two-at",
+                                     "input":  "a@b@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.no-domain-dot",
+                                     "input":  "michael@example",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.empty-local",
+                                     "input":  "@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.leading-dot-local",
+                                     "input":  ".michael@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.trailing-dot-local",
+                                     "input":  "michael.@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.double-dot-local",
+                                     "input":  "mich..ael@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.inner-space",
+                                     "input":  "mich ael@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.domain-leading-hyphen",
+                                     "input":  "a@-example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.domain-double-dot",
+                                     "input":  "a@example..com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.domain-trailing-dot",
+                                     "input":  "a@example.com.",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.non-ascii",
+                                     "input":  "josé@example.com",
+                                     "expectedCode":  "email.invalid"
+                                 },
+                                 {
+                                     "id":  "email.empty",
+                                     "input":  "",
+                                     "expectedCode":  "field.required"
+                                 },
+                                 {
+                                     "id":  "email.null",
+                                     "input":  null,
+                                     "expectedCode":  "field.required"
+                                 }
+                             ],
+                   "phone":  [
+                                 {
+                                     "id":  "phone.formatted-plus1",
+                                     "input":  "+1 (512) 555-0198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.parens",
+                                     "input":  "(512) 555-0198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.dashes",
+                                     "input":  "512-555-0198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.dots",
+                                     "input":  "512.555.0198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.ten-digits",
+                                     "input":  "5125550198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.e164",
+                                     "input":  "+15125550198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.leading-1-eleven-digits",
+                                     "input":  "1-512-555-0198",
+                                     "expectedCode":  null
+                                 },
+                                 {
+                                     "id":  "phone.area-starts-0",
+                                     "input":  "(012) 555-0198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.area-starts-1",
+                                     "input":  "(112) 555-0198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.exchange-starts-1",
+                                     "input":  "(512) 155-0198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.seven-digits",
+                                     "input":  "555-0198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.eleven-digits-not-1",
+                                     "input":  "25125550198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.international",
+                                     "input":  "+44 20 7946 0958",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.letter",
+                                     "input":  "512-555-019x",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.unbalanced-paren",
+                                     "input":  "(512 555-0198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.plus-in-middle",
+                                     "input":  "512+555+0198",
+                                     "expectedCode":  "phone.invalid"
+                                 },
+                                 {
+                                     "id":  "phone.empty",
+                                     "input":  "",
+                                     "expectedCode":  "field.required"
+                                 },
+                                 {
+                                     "id":  "phone.null",
+                                     "input":  null,
+                                     "expectedCode":  "field.required"
+                                 }
+                             ],
+                   "address.street":  [
+                                          {
+                                              "id":  "address.street.valid",
+                                              "input":  "412 W 4th St",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "address.street.max-100",
+                                              "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "address.street.over-100",
+                                              "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                              "expectedCode":  "string.too_long"
+                                          },
+                                          {
+                                              "id":  "address.street.control-char",
+                                              "input":  "412 W\u00074th",
+                                              "expectedCode":  "string.invalid_characters"
+                                          },
+                                          {
+                                              "id":  "address.street.empty",
+                                              "input":  "",
+                                              "expectedCode":  "field.required"
+                                          },
+                                          {
+                                              "id":  "address.street.spaces-only",
+                                              "input":  "   ",
+                                              "expectedCode":  "field.required"
+                                          },
+                                          {
+                                              "id":  "address.street.null",
+                                              "input":  null,
+                                              "expectedCode":  "field.required"
+                                          }
+                                      ],
+                   "address.unit":  [
+                                        {
+                                            "id":  "address.unit.null-omitted",
+                                            "input":  null,
+                                            "expectedCode":  null
+                                        },
+                                        {
+                                            "id":  "address.unit.valid",
+                                            "input":  "Apt 12",
+                                            "expectedCode":  null
+                                        },
+                                        {
+                                            "id":  "address.unit.max-30",
+                                            "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                            "expectedCode":  null
+                                        },
+                                        {
+                                            "id":  "address.unit.over-30",
+                                            "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                            "expectedCode":  "string.too_long"
+                                        },
+                                        {
+                                            "id":  "address.unit.control-char",
+                                            "input":  "Apt\u000712",
+                                            "expectedCode":  "string.invalid_characters"
+                                        },
+                                        {
+                                            "id":  "address.unit.empty-string",
+                                            "input":  "",
+                                            "expectedCode":  "string.empty",
+                                            "apiOnly":  true
+                                        },
+                                        {
+                                            "id":  "address.unit.spaces-only",
+                                            "input":  "   ",
+                                            "expectedCode":  "string.empty",
+                                            "apiOnly":  true
+                                        }
+                                    ],
+                   "address.city":  [
+                                        {
+                                            "id":  "address.city.valid",
+                                            "input":  "Austin",
+                                            "expectedCode":  null
+                                        },
+                                        {
+                                            "id":  "address.city.max-60",
+                                            "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                            "expectedCode":  null
+                                        },
+                                        {
+                                            "id":  "address.city.over-60",
+                                            "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                            "expectedCode":  "string.too_long"
+                                        },
+                                        {
+                                            "id":  "address.city.control-char",
+                                            "input":  "Aus\u0007tin",
+                                            "expectedCode":  "string.invalid_characters"
+                                        },
+                                        {
+                                            "id":  "address.city.empty",
+                                            "input":  "",
+                                            "expectedCode":  "field.required"
+                                        },
+                                        {
+                                            "id":  "address.city.null",
+                                            "input":  null,
+                                            "expectedCode":  "field.required"
+                                        }
+                                    ],
+                   "address.state":  [
+                                         {
+                                             "id":  "address.state.valid-tx",
+                                             "input":  "TX",
+                                             "expectedCode":  null
+                                         },
+                                         {
+                                             "id":  "address.state.valid-dc",
+                                             "input":  "DC",
+                                             "expectedCode":  null
+                                         },
+                                         {
+                                             "id":  "address.state.valid-first",
+                                             "input":  "AL",
+                                             "expectedCode":  null
+                                         },
+                                         {
+                                             "id":  "address.state.valid-last",
+                                             "input":  "WY",
+                                             "expectedCode":  null
+                                         },
+                                         {
+                                             "id":  "address.state.lowercase",
+                                             "input":  "tx",
+                                             "expectedCode":  "state.invalid"
+                                         },
+                                         {
+                                             "id":  "address.state.territory",
+                                             "input":  "PR",
+                                             "expectedCode":  "state.invalid"
+                                         },
+                                         {
+                                             "id":  "address.state.military",
+                                             "input":  "AA",
+                                             "expectedCode":  "state.invalid"
+                                         },
+                                         {
+                                             "id":  "address.state.unknown",
+                                             "input":  "ZZ",
+                                             "expectedCode":  "state.invalid"
+                                         },
+                                         {
+                                             "id":  "address.state.full-name",
+                                             "input":  "Texas",
+                                             "expectedCode":  "state.invalid"
+                                         },
+                                         {
+                                             "id":  "address.state.empty",
+                                             "input":  "",
+                                             "expectedCode":  "field.required"
+                                         },
+                                         {
+                                             "id":  "address.state.null",
+                                             "input":  null,
+                                             "expectedCode":  "field.required"
+                                         }
+                                     ],
+                   "address.zip":  [
+                                       {
+                                           "id":  "address.zip.five-digits",
+                                           "input":  "78701",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "address.zip.zip-plus-4",
+                                           "input":  "78701-1234",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "address.zip.trimmed",
+                                           "input":  " 78701 ",
+                                           "expectedCode":  null
+                                       },
+                                       {
+                                           "id":  "address.zip.four-digits",
+                                           "input":  "7870",
+                                           "expectedCode":  "zip.invalid_format"
+                                       },
+                                       {
+                                           "id":  "address.zip.six-digits",
+                                           "input":  "787011",
+                                           "expectedCode":  "zip.invalid_format"
+                                       },
+                                       {
+                                           "id":  "address.zip.nine-digits-no-dash",
+                                           "input":  "787011234",
+                                           "expectedCode":  "zip.invalid_format"
+                                       },
+                                       {
+                                           "id":  "address.zip.short-plus-4",
+                                           "input":  "78701-123",
+                                           "expectedCode":  "zip.invalid_format"
+                                       },
+                                       {
+                                           "id":  "address.zip.letter",
+                                           "input":  "7870a",
+                                           "expectedCode":  "zip.invalid_format"
+                                       },
+                                       {
+                                           "id":  "address.zip.empty",
+                                           "input":  "",
+                                           "expectedCode":  "field.required"
+                                       },
+                                       {
+                                           "id":  "address.zip.null",
+                                           "input":  null,
+                                           "expectedCode":  "field.required"
+                                       }
+                                   ],
+                   "address.livingSince":  [
+                                               {
+                                                   "id":  "address.livingSince.valid",
+                                                   "context":  {
+                                                                   "dateOfBirth":  "1988-05-22"
+                                                               },
+                                                   "input":  "2022-01-15",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.today",
+                                                   "context":  {
+                                                                   "dateOfBirth":  "1988-05-22"
+                                                               },
+                                                   "input":  "2025-06-15",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.tomorrow",
+                                                   "context":  {
+                                                                   "dateOfBirth":  "1988-05-22"
+                                                               },
+                                                   "input":  "2025-06-16",
+                                                   "expectedCode":  "date.in_future"
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.equal-to-birth-date",
+                                                   "context":  {
+                                                                   "dateOfBirth":  "1988-05-22"
+                                                               },
+                                                   "input":  "1988-05-22",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.day-before-birth",
+                                                   "context":  {
+                                                                   "dateOfBirth":  "1988-05-22"
+                                                               },
+                                                   "input":  "1988-05-21",
+                                                   "expectedCode":  "date.before_birth"
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.null",
+                                                   "context":  {
+                                                                   "dateOfBirth":  "1988-05-22"
+                                                               },
+                                                   "input":  null,
+                                                   "expectedCode":  "field.required"
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.no-dob-old-date-ok",
+                                                   "context":  {
+                                                                   "dateOfBirth":  null
+                                                               },
+                                                   "input":  "1900-01-01",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "address.livingSince.no-dob-future",
+                                                   "context":  {
+                                                                   "dateOfBirth":  null
+                                                               },
+                                                   "input":  "2025-06-16",
+                                                   "expectedCode":  "date.in_future"
+                                               }
+                                           ],
+                   "housing.status":  [
+                                          {
+                                              "id":  "housing.status.valid-own_mortgage",
+                                              "input":  "OWN_MORTGAGE",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "housing.status.valid-own_free_and_clear",
+                                              "input":  "OWN_FREE_AND_CLEAR",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "housing.status.valid-rent",
+                                              "input":  "RENT",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "housing.status.valid-living_with_family",
+                                              "input":  "LIVING_WITH_FAMILY",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "housing.status.valid-other",
+                                              "input":  "OTHER",
+                                              "expectedCode":  null
+                                          },
+                                          {
+                                              "id":  "housing.status.null",
+                                              "input":  null,
+                                              "expectedCode":  "field.required"
+                                          },
+                                          {
+                                              "id":  "housing.status.unknown-value",
+                                              "input":  "CONDO",
+                                              "expectedCode":  "enum.invalid",
+                                              "apiOnly":  true
+                                          }
+                                      ],
+                   "housing.monthlyPayment":  [
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-valid",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  1850,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-min",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  0.01,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-max",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  100000,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-over-max",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  100000.01,
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-zero",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  0,
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-negative",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  "-5",
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-three-decimals",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  1850.005,
+                                                      "expectedCode":  "money.invalid"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.rent-null",
+                                                      "context":  {
+                                                                      "housing.status":  "RENT"
+                                                                  },
+                                                      "input":  null,
+                                                      "expectedCode":  "field.required"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-valid",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  1850,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-min",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  0.01,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-max",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  100000,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-over-max",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  100000.01,
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-zero",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  0,
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-negative",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  "-5",
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-three-decimals",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  1850.005,
+                                                      "expectedCode":  "money.invalid"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_mortgage-null",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_MORTGAGE"
+                                                                  },
+                                                      "input":  null,
+                                                      "expectedCode":  "field.required"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_free_and_clear-null",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_FREE_AND_CLEAR"
+                                                                  },
+                                                      "input":  null,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_free_and_clear-zero-not-allowed",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_FREE_AND_CLEAR"
+                                                                  },
+                                                      "input":  0,
+                                                      "expectedCode":  "field.not_allowed"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.own_free_and_clear-value-not-allowed",
+                                                      "context":  {
+                                                                      "housing.status":  "OWN_FREE_AND_CLEAR"
+                                                                  },
+                                                      "input":  500,
+                                                      "expectedCode":  "field.not_allowed"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.living_with_family-null",
+                                                      "context":  {
+                                                                      "housing.status":  "LIVING_WITH_FAMILY"
+                                                                  },
+                                                      "input":  null,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.living_with_family-zero-not-allowed",
+                                                      "context":  {
+                                                                      "housing.status":  "LIVING_WITH_FAMILY"
+                                                                  },
+                                                      "input":  0,
+                                                      "expectedCode":  "field.not_allowed"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.living_with_family-value-not-allowed",
+                                                      "context":  {
+                                                                      "housing.status":  "LIVING_WITH_FAMILY"
+                                                                  },
+                                                      "input":  500,
+                                                      "expectedCode":  "field.not_allowed"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.other-null",
+                                                      "context":  {
+                                                                      "housing.status":  "OTHER"
+                                                                  },
+                                                      "input":  null,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.other-valid",
+                                                      "context":  {
+                                                                      "housing.status":  "OTHER"
+                                                                  },
+                                                      "input":  500,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.other-min",
+                                                      "context":  {
+                                                                      "housing.status":  "OTHER"
+                                                                  },
+                                                      "input":  0.01,
+                                                      "expectedCode":  null
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.other-zero",
+                                                      "context":  {
+                                                                      "housing.status":  "OTHER"
+                                                                  },
+                                                      "input":  0,
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.other-over-max",
+                                                      "context":  {
+                                                                      "housing.status":  "OTHER"
+                                                                  },
+                                                      "input":  100000.01,
+                                                      "expectedCode":  "money.out_of_range"
+                                                  },
+                                                  {
+                                                      "id":  "housing.monthlyPayment.other-three-decimals",
+                                                      "context":  {
+                                                                      "housing.status":  "OTHER"
+                                                                  },
+                                                      "input":  10.001,
+                                                      "expectedCode":  "money.invalid"
+                                                  }
+                                              ],
+                   "employment.status":  [
+                                             {
+                                                 "id":  "employment.status.valid-employed_full_time",
+                                                 "input":  "EMPLOYED_FULL_TIME",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-employed_part_time",
+                                                 "input":  "EMPLOYED_PART_TIME",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-self_employed",
+                                                 "input":  "SELF_EMPLOYED",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-retired",
+                                                 "input":  "RETIRED",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-student",
+                                                 "input":  "STUDENT",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-military",
+                                                 "input":  "MILITARY",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-homemaker",
+                                                 "input":  "HOMEMAKER",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.valid-unemployed",
+                                                 "input":  "UNEMPLOYED",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "employment.status.null",
+                                                 "input":  null,
+                                                 "expectedCode":  "field.required"
+                                             },
+                                             {
+                                                 "id":  "employment.status.unknown-value",
+                                                 "input":  "FREELANCER",
+                                                 "expectedCode":  "enum.invalid",
+                                                 "apiOnly":  true
+                                             }
+                                         ],
+                   "employment.employerName":  [
+                                                   {
+                                                       "id":  "employment.employerName.valid-employed_full_time",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.valid-employed_part_time",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_PART_TIME"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.valid-self_employed",
+                                                       "context":  {
+                                                                       "employment.status":  "SELF_EMPLOYED"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.valid-military",
+                                                       "context":  {
+                                                                       "employment.status":  "MILITARY"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.max-100",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                   },
+                                                       "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.over-100",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                   },
+                                                       "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                                       "expectedCode":  "string.too_long"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.control-char",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                   },
+                                                       "input":  "Ex\u0007Corp",
+                                                       "expectedCode":  "string.invalid_characters"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.required-empty",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                   },
+                                                       "input":  "",
+                                                       "expectedCode":  "field.required"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.required-null",
+                                                       "context":  {
+                                                                       "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                   },
+                                                       "input":  null,
+                                                       "expectedCode":  "field.required"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.retired-null",
+                                                       "context":  {
+                                                                       "employment.status":  "RETIRED"
+                                                                   },
+                                                       "input":  null,
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.retired-value-not-allowed",
+                                                       "context":  {
+                                                                       "employment.status":  "RETIRED"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  "field.not_allowed"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.student-null",
+                                                       "context":  {
+                                                                       "employment.status":  "STUDENT"
+                                                                   },
+                                                       "input":  null,
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.student-value-not-allowed",
+                                                       "context":  {
+                                                                       "employment.status":  "STUDENT"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  "field.not_allowed"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.homemaker-null",
+                                                       "context":  {
+                                                                       "employment.status":  "HOMEMAKER"
+                                                                   },
+                                                       "input":  null,
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.homemaker-value-not-allowed",
+                                                       "context":  {
+                                                                       "employment.status":  "HOMEMAKER"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  "field.not_allowed"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.unemployed-null",
+                                                       "context":  {
+                                                                       "employment.status":  "UNEMPLOYED"
+                                                                   },
+                                                       "input":  null,
+                                                       "expectedCode":  null
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.unemployed-value-not-allowed",
+                                                       "context":  {
+                                                                       "employment.status":  "UNEMPLOYED"
+                                                                   },
+                                                       "input":  "Example Corp",
+                                                       "expectedCode":  "field.not_allowed"
+                                                   },
+                                                   {
+                                                       "id":  "employment.employerName.retired-empty-string",
+                                                       "context":  {
+                                                                       "employment.status":  "RETIRED"
+                                                                   },
+                                                       "input":  "",
+                                                       "expectedCode":  "field.not_allowed",
+                                                       "apiOnly":  true
+                                                   }
+                                               ],
+                   "employment.jobTitle":  [
+                                               {
+                                                   "id":  "employment.jobTitle.valid-employed_full_time",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_FULL_TIME"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.valid-employed_part_time",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_PART_TIME"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.valid-self_employed",
+                                                   "context":  {
+                                                                   "employment.status":  "SELF_EMPLOYED"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.valid-military",
+                                                   "context":  {
+                                                                   "employment.status":  "MILITARY"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.max-100",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_FULL_TIME"
+                                                               },
+                                                   "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.over-100",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_FULL_TIME"
+                                                               },
+                                                   "input":  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                                   "expectedCode":  "string.too_long"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.control-char",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_FULL_TIME"
+                                                               },
+                                                   "input":  "Ex\u0007Corp",
+                                                   "expectedCode":  "string.invalid_characters"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.required-empty",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_FULL_TIME"
+                                                               },
+                                                   "input":  "",
+                                                   "expectedCode":  "field.required"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.required-null",
+                                                   "context":  {
+                                                                   "employment.status":  "EMPLOYED_FULL_TIME"
+                                                               },
+                                                   "input":  null,
+                                                   "expectedCode":  "field.required"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.retired-null",
+                                                   "context":  {
+                                                                   "employment.status":  "RETIRED"
+                                                               },
+                                                   "input":  null,
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.retired-value-not-allowed",
+                                                   "context":  {
+                                                                   "employment.status":  "RETIRED"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  "field.not_allowed"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.student-null",
+                                                   "context":  {
+                                                                   "employment.status":  "STUDENT"
+                                                               },
+                                                   "input":  null,
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.student-value-not-allowed",
+                                                   "context":  {
+                                                                   "employment.status":  "STUDENT"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  "field.not_allowed"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.homemaker-null",
+                                                   "context":  {
+                                                                   "employment.status":  "HOMEMAKER"
+                                                               },
+                                                   "input":  null,
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.homemaker-value-not-allowed",
+                                                   "context":  {
+                                                                   "employment.status":  "HOMEMAKER"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  "field.not_allowed"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.unemployed-null",
+                                                   "context":  {
+                                                                   "employment.status":  "UNEMPLOYED"
+                                                               },
+                                                   "input":  null,
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.unemployed-value-not-allowed",
+                                                   "context":  {
+                                                                   "employment.status":  "UNEMPLOYED"
+                                                               },
+                                                   "input":  "Senior Systems Analyst",
+                                                   "expectedCode":  "field.not_allowed"
+                                               },
+                                               {
+                                                   "id":  "employment.jobTitle.retired-empty-string",
+                                                   "context":  {
+                                                                   "employment.status":  "RETIRED"
+                                                               },
+                                                   "input":  "",
+                                                   "expectedCode":  "field.not_allowed",
+                                                   "apiOnly":  true
+                                               }
+                                           ],
+                   "employment.startDate":  [
+                                                {
+                                                    "id":  "employment.startDate.valid",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.today",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  "2025-06-15",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.tomorrow",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  "2025-06-16",
+                                                    "expectedCode":  "date.in_future"
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.equal-to-birth-date",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  "1988-05-22",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.day-before-birth",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  "1988-05-21",
+                                                    "expectedCode":  "date.before_birth"
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.required-null",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  null,
+                                                    "expectedCode":  "field.required"
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.valid-employed_part_time",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "EMPLOYED_PART_TIME"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.valid-self_employed",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "SELF_EMPLOYED"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.valid-military",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "MILITARY"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.no-dob-old-date-ok",
+                                                    "context":  {
+                                                                    "dateOfBirth":  null,
+                                                                    "employment.status":  "EMPLOYED_FULL_TIME"
+                                                                },
+                                                    "input":  "1900-01-01",
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.retired-null",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "RETIRED"
+                                                                },
+                                                    "input":  null,
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.retired-value-not-allowed",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "RETIRED"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  "field.not_allowed"
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.student-null",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "STUDENT"
+                                                                },
+                                                    "input":  null,
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.student-value-not-allowed",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "STUDENT"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  "field.not_allowed"
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.homemaker-null",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "HOMEMAKER"
+                                                                },
+                                                    "input":  null,
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.homemaker-value-not-allowed",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "HOMEMAKER"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  "field.not_allowed"
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.unemployed-null",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "UNEMPLOYED"
+                                                                },
+                                                    "input":  null,
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "employment.startDate.unemployed-value-not-allowed",
+                                                    "context":  {
+                                                                    "dateOfBirth":  "1988-05-22",
+                                                                    "employment.status":  "UNEMPLOYED"
+                                                                },
+                                                    "input":  "2021-06-01",
+                                                    "expectedCode":  "field.not_allowed"
+                                                }
+                                            ],
+                   "grossAnnualIncome":  [
+                                             {
+                                                 "id":  "grossAnnualIncome.valid",
+                                                 "input":  115000,
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.zero",
+                                                 "input":  0,
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.max",
+                                                 "input":  10000000,
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.with-cents",
+                                                 "input":  115000.5,
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.over-max",
+                                                 "input":  10000000.01,
+                                                 "expectedCode":  "money.out_of_range"
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.negative",
+                                                 "input":  "-1",
+                                                 "expectedCode":  "money.out_of_range"
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.three-decimals",
+                                                 "input":  115000.005,
+                                                 "expectedCode":  "money.invalid"
+                                             },
+                                             {
+                                                 "id":  "grossAnnualIncome.null",
+                                                 "input":  null,
+                                                 "expectedCode":  "field.required"
+                                             }
+                                         ],
+                   "governmentId.type":  [
+                                             {
+                                                 "id":  "governmentId.type.valid-drivers_license",
+                                                 "input":  "DRIVERS_LICENSE",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.valid-state_id",
+                                                 "input":  "STATE_ID",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.valid-us_passport",
+                                                 "input":  "US_PASSPORT",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.valid-foreign_passport",
+                                                 "input":  "FOREIGN_PASSPORT",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.valid-permanent_resident_card",
+                                                 "input":  "PERMANENT_RESIDENT_CARD",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.valid-military_id",
+                                                 "input":  "MILITARY_ID",
+                                                 "expectedCode":  null
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.null",
+                                                 "input":  null,
+                                                 "expectedCode":  "field.required"
+                                             },
+                                             {
+                                                 "id":  "governmentId.type.unknown-value",
+                                                 "input":  "LIBRARY_CARD",
+                                                 "expectedCode":  "enum.invalid",
+                                                 "apiOnly":  true
+                                             }
+                                         ],
+                   "governmentId.number":  [
+                                               {
+                                                   "id":  "governmentId.number.valid",
+                                                   "input":  "00000000",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.min-4",
+                                                   "input":  "ABCD",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.max-30",
+                                                   "input":  "111111111111111111111111111111",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.lowercase-uppercased",
+                                                   "input":  "abcd1234",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.inner-spaces-removed",
+                                                   "input":  " 1234 5678 ",
+                                                   "expectedCode":  null
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.three-chars",
+                                                   "input":  "AB1",
+                                                   "expectedCode":  "id.number_invalid"
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.over-30",
+                                                   "input":  "1111111111111111111111111111111",
+                                                   "expectedCode":  "id.number_invalid"
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.hyphen",
+                                                   "input":  "AB-1234",
+                                                   "expectedCode":  "id.number_invalid"
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.non-ascii-letter",
+                                                   "input":  "é123",
+                                                   "expectedCode":  "id.number_invalid"
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.empty",
+                                                   "input":  "",
+                                                   "expectedCode":  "field.required"
+                                               },
+                                               {
+                                                   "id":  "governmentId.number.null",
+                                                   "input":  null,
+                                                   "expectedCode":  "field.required"
+                                               }
+                                           ],
+                   "governmentId.issuingAuthority":  [
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.drivers_license-TX",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  "TX",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.drivers_license-DC",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  "DC",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.drivers_license-US",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  "US",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.drivers_license-ZZ",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  "ZZ",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.drivers_license-tx",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  "tx",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.state_id-CA",
+                                                             "context":  {
+                                                                             "governmentId.type":  "STATE_ID"
+                                                                         },
+                                                             "input":  "CA",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.state_id-MX",
+                                                             "context":  {
+                                                                             "governmentId.type":  "STATE_ID"
+                                                                         },
+                                                             "input":  "MX",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.us_passport-US",
+                                                             "context":  {
+                                                                             "governmentId.type":  "US_PASSPORT"
+                                                                         },
+                                                             "input":  "US",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.us_passport-TX",
+                                                             "context":  {
+                                                                             "governmentId.type":  "US_PASSPORT"
+                                                                         },
+                                                             "input":  "TX",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.foreign_passport-MX",
+                                                             "context":  {
+                                                                             "governmentId.type":  "FOREIGN_PASSPORT"
+                                                                         },
+                                                             "input":  "MX",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.foreign_passport-GB",
+                                                             "context":  {
+                                                                             "governmentId.type":  "FOREIGN_PASSPORT"
+                                                                         },
+                                                             "input":  "GB",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.foreign_passport-US",
+                                                             "context":  {
+                                                                             "governmentId.type":  "FOREIGN_PASSPORT"
+                                                                         },
+                                                             "input":  "US",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.foreign_passport-ZZ",
+                                                             "context":  {
+                                                                             "governmentId.type":  "FOREIGN_PASSPORT"
+                                                                         },
+                                                             "input":  "ZZ",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.foreign_passport-mx",
+                                                             "context":  {
+                                                                             "governmentId.type":  "FOREIGN_PASSPORT"
+                                                                         },
+                                                             "input":  "mx",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.permanent_resident_card-US",
+                                                             "context":  {
+                                                                             "governmentId.type":  "PERMANENT_RESIDENT_CARD"
+                                                                         },
+                                                             "input":  "US",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.permanent_resident_card-MX",
+                                                             "context":  {
+                                                                             "governmentId.type":  "PERMANENT_RESIDENT_CARD"
+                                                                         },
+                                                             "input":  "MX",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.military_id-US",
+                                                             "context":  {
+                                                                             "governmentId.type":  "MILITARY_ID"
+                                                                         },
+                                                             "input":  "US",
+                                                             "expectedCode":  null
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.military_id-TX",
+                                                             "context":  {
+                                                                             "governmentId.type":  "MILITARY_ID"
+                                                                         },
+                                                             "input":  "TX",
+                                                             "expectedCode":  "id.issuing_authority_invalid"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.empty",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  "",
+                                                             "expectedCode":  "field.required"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.null",
+                                                             "context":  {
+                                                                             "governmentId.type":  "DRIVERS_LICENSE"
+                                                                         },
+                                                             "input":  null,
+                                                             "expectedCode":  "field.required"
+                                                         },
+                                                         {
+                                                             "id":  "governmentId.issuingAuthority.type-missing-presence-only",
+                                                             "context":  {
+                                                                             "governmentId.type":  null
+                                                                         },
+                                                             "input":  "TX",
+                                                             "expectedCode":  null
+                                                         }
+                                                     ],
+                   "governmentId.expirationDate":  [
+                                                       {
+                                                           "id":  "governmentId.expirationDate.valid",
+                                                           "input":  "2029-05-31",
+                                                           "expectedCode":  null
+                                                       },
+                                                       {
+                                                           "id":  "governmentId.expirationDate.today",
+                                                           "input":  "2025-06-15",
+                                                           "expectedCode":  null
+                                                       },
+                                                       {
+                                                           "id":  "governmentId.expirationDate.yesterday",
+                                                           "input":  "2025-06-14",
+                                                           "expectedCode":  "id.expired"
+                                                       },
+                                                       {
+                                                           "id":  "governmentId.expirationDate.exactly-20-years",
+                                                           "input":  "2045-06-15",
+                                                           "expectedCode":  null
+                                                       },
+                                                       {
+                                                           "id":  "governmentId.expirationDate.over-20-years",
+                                                           "input":  "2045-06-16",
+                                                           "expectedCode":  "id.expiration_too_far"
+                                                       },
+                                                       {
+                                                           "id":  "governmentId.expirationDate.null",
+                                                           "input":  null,
+                                                           "expectedCode":  "field.required"
+                                                       }
+                                                   ],
+                   "creditInquiryConsent":  [
+                                                {
+                                                    "id":  "creditInquiryConsent.accepted",
+                                                    "input":  true,
+                                                    "expectedCode":  null
+                                                },
+                                                {
+                                                    "id":  "creditInquiryConsent.declined",
+                                                    "input":  false,
+                                                    "expectedCode":  "consent.required"
+                                                },
+                                                {
+                                                    "id":  "creditInquiryConsent.missing",
+                                                    "input":  null,
+                                                    "expectedCode":  "consent.required"
+                                                }
+                                            ]
+               },
+    "notes":  [
+                  {
+                      "topic":  "Impossible or malformed dates typed as MM/DD/YYYY",
+                      "rule":  "The API only receives ISO dates, so it never sees text like 13/21/311, 02/30/2000, 2/3/2000, or 05/22/88. The UI converts typed text to YYYY-MM-DD before sending, so it must report date.invalid itself when the text is not a real calendar date in MM/DD/YYYY (wrong digit count, month outside 1-12, day outside the month, 02/29 in a non-leap year). Use the date.invalid message. Applies to dateOfBirth, address.livingSince, employment.startDate, and governmentId.expirationDate. The vectors for these fields cover only valid ISO dates and the rules that follow from them."
+                  },
+                  {
+                      "topic":  "Empty and missing values",
+                      "rule":  "A required field that is blank after trimming is field.required. An empty optional field must be omitted (null), not sent as an empty string, because the API answers string.empty (or field.not_allowed for fields that must be absent). Cases marked apiOnly document that API behavior."
+                  },
+                  {
+                      "topic":  "Normalization before validation",
+                      "rule":  "The API trims strings, lowercases email, uppercases and strips whitespace from the government ID number, replaces the typographic apostrophe with a plain one, and converts a 10-digit phone (or 11 digits starting with 1) with common separators to +1XXXXXXXXXX. Vector inputs are raw typed text; expectedCode is the result after that normalization. UIs must apply the same checks to the trimmed text."
+                  },
+                  {
+                      "topic":  "Money",
+                      "rule":  "Amounts reach the validator as numbers. Text that is not a number (letters, empty, more than one decimal point) is money.invalid and is judged by the UI before conversion. More than two decimals is money.invalid. A negative value, or one outside the range, is money.out_of_range."
+                  },
+                  {
+                      "topic":  "SSN dashes",
+                      "rule":  "The message says \"with or without dashes\", but the API accepts only ###-##-####. A UI that lets users type 9 digits must insert the dashes before validating; the vector 123456789 stays ssn.invalid_format because that is what the API returns today."
+                  },
+                  {
+                      "topic":  "Select lists",
+                      "rule":  "State, housing status, employment status, and ID type are normally selects, so enum.invalid and state.invalid cases cannot occur from the UI. The API returns enum.invalid only for an undefined numeric enum value (for example 99); an unknown string such as CONDO is rejected earlier, at JSON deserialization, so the enum.invalid cases are apiOnly and a UI should never produce them."
+                  },
+                  {
+                      "topic":  "Context-dependent fields",
+                      "rule":  "Fields with a context object depend on other values: housing.monthlyPayment on housing.status, employment.* on employment.status, livingSince and startDate on dateOfBirth, issuingAuthority on governmentId.type. A null dateOfBirth skips the before-birth check. A missing ID type makes issuingAuthority a presence-only check."
+                  },
+                  {
+                      "topic":  "Dates and the clock",
+                      "rule":  "All date comparisons use meta.today as the current date. The API compares the ID expiration with the server UTC date, so a UI in another time zone may differ for a few hours around midnight UTC."
+                  }
+              ]
+}
