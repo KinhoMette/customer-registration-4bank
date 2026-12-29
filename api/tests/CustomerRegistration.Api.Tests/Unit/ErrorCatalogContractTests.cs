@@ -1,4 +1,5 @@
 using CustomerRegistration.Api.Errors;
+using CustomerRegistration.Api.Tests.Support;
 using YamlDotNet.RepresentationModel;
 
 namespace CustomerRegistration.Api.Tests.Unit;
@@ -26,30 +27,10 @@ public class ErrorCatalogContractTests
 
     private static List<string> ReadContractCodes()
     {
-        var path = FindContractFile();
-        using var reader = new StreamReader(path);
-        var yaml = new YamlStream();
-        yaml.Load(reader);
-
-        var root = (YamlMappingNode)yaml.Documents[0].RootNode;
+        var root = ContractFile.LoadRoot();
         var node = root.Children[new YamlScalarNode("x-error-codes")];
         return ((YamlSequenceNode)node).Children
             .Select(c => ((YamlScalarNode)c).Value!)
             .ToList();
-    }
-
-    private static string FindContractFile()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            var candidate = Path.Combine(dir.FullName, "docs", "api", "openapi.yaml");
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-            dir = dir.Parent;
-        }
-        throw new FileNotFoundException("docs/api/openapi.yaml was not found above the test output folder.");
     }
 }
