@@ -10,7 +10,7 @@ namespace CustomerRegistration.Api.Tests.Integration;
 // Task 8.2. No database is used: the reader is a stub.
 public sealed class CustomerGetTests : IDisposable
 {
-    private static readonly Guid KnownId = Guid.Parse("3f2c9a1e-5b7d-4c8e-9a10-1b2c3d4e5f60");
+    internal static readonly Guid KnownId = Guid.Parse("3f2c9a1e-5b7d-4c8e-9a10-1b2c3d4e5f60");
 
     private readonly StubReader _reader = new();
     private readonly WebApplicationFactory<Program> _factory;
@@ -133,7 +133,7 @@ public sealed class CustomerGetTests : IDisposable
         115000m,
         new GovernmentIdResponse(GovernmentIdType.DRIVERS_LICENSE, "TX", new DateOnly(2029, 5, 31)));
 
-    private sealed class StubReader : ICustomerReader
+    internal sealed class StubReader : ICustomerReader
     {
         public int Calls { get; private set; }
         public Guid? LastId { get; private set; }

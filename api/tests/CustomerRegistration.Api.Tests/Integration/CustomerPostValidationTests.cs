@@ -289,7 +289,7 @@ public sealed class CustomerPostValidationTests : IDisposable
         Assert.DoesNotContain("ICustomerRegistrationService", raw);
     }
 
-    private sealed class StubService : ICustomerRegistrationService
+    internal sealed class StubService : ICustomerRegistrationService
     {
         public static readonly Guid CustomerId = Guid.Parse("11111111-2222-3333-4444-555555555555");
 
@@ -313,7 +313,7 @@ public sealed class CustomerPostValidationTests : IDisposable
     }
 
     // A stream that reports no length, so the request has no Content-Length.
-    private sealed class ChunkedStream(byte[] data) : Stream
+    internal sealed class ChunkedStream(byte[] data) : Stream
     {
         private int _position;
         public override bool CanRead => true;
