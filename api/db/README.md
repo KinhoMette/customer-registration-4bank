@@ -84,3 +84,35 @@ psql -U postgres -h localhost -p 5432 -d postgres -c "SHOW listen_addresses;"
 ```
 
 Expected: `localhost`. If not, set `listen_addresses = 'localhost'` in `postgresql.conf` and restart the service.
+
+## Apply the grants
+
+Run this once after the first migration has created the tables (`dotnet ef database update` with the owner connection string). It is safe to re-run. Run it as the owner role, which owns the tables:
+
+```powershell
+psql -U customer_registration_owner -h localhost -p 5432 -d customer_registration -f api/db/grants.sql
+```
+
+`grants.sql` gives `customer_registration_app` `USAGE` on schema `public` and `SELECT, INSERT` on `customers` and `consent_records`. Nothing else is granted, so consent records are append-only. Re-run it after a later migration that adds tables the API must access.
+
+Nothing here has been run yet.
+
+## Verify
+
+Connect as the app role (psql prompts for its password):
+
+```powershell
+psql -U customer_registration_app -h localhost -p 5432 -d customer_registration
+```
+
+Then run:
+
+```sql
+SELECT count(*) FROM consent_records;   -- succeeds
+UPDATE consent_records SET ip_address = ip_address;   -- must fail: permission denied for table consent_records
+DELETE FROM consent_records;            -- must fail: permission denied for table consent_records
+TRUNCATE consent_records;               -- must fail: permission denied for table consent_records
+UPDATE customers SET id = id;           -- must fail: permission denied for table customers
+```
+
+Each of the four statements marked "must fail" must return `ERROR:  permission denied for table ...`. To list the granted privileges, run `\dp customers consent_records` as any role: the app role must show only `r` (SELECT) and `a` (INSERT).
