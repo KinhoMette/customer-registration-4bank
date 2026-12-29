@@ -111,6 +111,21 @@ public static class RequestBuilder
     public static CreateCustomerRequest WithEmploymentStartDate(this CreateCustomerRequest request, DateOnly? value) =>
         request.WithEmployment(request.Employment! with { StartDate = value });
 
+    public static CreateCustomerRequest WithGovernmentId(this CreateCustomerRequest request, GovernmentIdRequest? value) =>
+        request with { GovernmentId = value };
+
+    public static CreateCustomerRequest WithIdType(this CreateCustomerRequest request, GovernmentIdType? value) =>
+        request.WithGovernmentId(request.GovernmentId! with { Type = value });
+
+    public static CreateCustomerRequest WithIdNumber(this CreateCustomerRequest request, string? value) =>
+        request.WithGovernmentId(request.GovernmentId! with { Number = value });
+
+    public static CreateCustomerRequest WithIdAuthority(this CreateCustomerRequest request, string? value) =>
+        request.WithGovernmentId(request.GovernmentId! with { IssuingAuthority = value });
+
+    public static CreateCustomerRequest WithIdExpiration(this CreateCustomerRequest request, DateOnly? value) =>
+        request.WithGovernmentId(request.GovernmentId! with { ExpirationDate = value });
+
     public static CreateCustomerRequest WithGrossAnnualIncome(this CreateCustomerRequest request, decimal? value) =>
         request with { GrossAnnualIncome = value };
 }
