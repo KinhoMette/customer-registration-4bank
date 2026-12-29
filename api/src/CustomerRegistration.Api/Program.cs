@@ -43,6 +43,10 @@ builder.Services.AddSingleton<CustomerRegistration.Api.Security.ISensitiveDataPr
 builder.Services.AddScoped<CustomerRegistration.Api.Customers.ICustomerRegistrationService, CustomerRegistration.Api.Customers.CustomerRegistrationService>();
 // --- End customer registration persistence ---
 
+// --- Customer read (task 8.2) ---
+builder.Services.AddScoped<CustomerRegistration.Api.Customers.ICustomerReader, CustomerRegistration.Api.Customers.CustomerReader>();
+// --- End customer read ---
+
 var app = builder.Build();
 
 // First in the pipeline so it also covers later middleware, in every environment.

@@ -50,7 +50,26 @@ public static class CustomerEndpoints
     public static WebApplication MapCustomerEndpoints(this WebApplication app)
     {
         app.MapPost("/api/v1/customers", CreateAsync);
+        app.MapGet("/api/v1/customers/{id}", GetAsync);
         return app;
+    }
+
+    // The id is bound as text so a malformed value is answered here, before any data access,
+    // and is never echoed. Only the canonical 36-character form is accepted (any letter case).
+    private static async Task<IResult> GetAsync(
+        string id, HttpContext context, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParseExact(id, "D", out var customerId))
+        {
+            return Problem(context, StatusCodes.Status400BadRequest, "malformed-request", "Malformed customer id");
+        }
+
+        var reader = context.RequestServices.GetRequiredService<ICustomerReader>();
+        var customer = await reader.FindAsync(customerId, cancellationToken);
+
+        return customer is null
+            ? Problem(context, StatusCodes.Status404NotFound, "not-found", "Customer not found")
+            : Results.Ok(customer);
     }
 
     private static async Task<IResult> CreateAsync(
