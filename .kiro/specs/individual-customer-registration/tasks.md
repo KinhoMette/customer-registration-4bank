@@ -299,6 +299,15 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: plain CSS only, no new UI library or dependency. Sober light look, banking style, navy blue as the primary color, English text. Centered form with a maximum width; each section in a card; fields in a responsive grid (one column on narrow screens, two on wide); clear heading hierarchy; styled inputs, buttons, field errors, error summary and success screen; visible focus kept. Colors defined as CSS custom properties. A dark theme: follows `prefers-color-scheme` by default, with a visible, keyboard-accessible toggle (light/dark/system or light/dark) whose choice is kept in `localStorage` (store only the theme value, nothing else). Both front-ends look the same. Text contrast meets WCAG AA in both themes. No business rules.
     - Verification: build and tests pass in a real run (existing tests and axe tests unchanged and still green). Owner checks the look and contrast in a real browser (jsdom cannot check contrast).
     - _Requirements: 13.3, 13.4, 13.5_
+  - [ ] 11.6 Redesign as a modern digital-bank stepped form
+    - Objective: a modern digital-bank look and a stepped flow for the Angular form, using plain CSS only.
+    - Depends on: 11.5.
+    - Files: `web-angular/src/app/**`, `web-angular/src/styles.css`.
+    - Agent: angular-dev.
+    - Done when: vibrant purple fintech look (gradient header/hero, large bold type, very rounded cards and buttons, soft shadows, subtle transitions that respect `prefers-reduced-motion`). Light and dark themes kept, with the theme toggle. The seven sections become steps (one per screen) with a progress indicator, Back/Next buttons, and a final review step before submit. Form state is kept in memory when moving between steps. Next and Back never block or validate (the API decides). All existing field ids, labels, payload, and API behavior stay unchanged. When the API returns errors, the UI goes to the step holding the first error (in step order), shows the error summary, and focuses the first errored field. Unmatched errors stay in the summary. Focus moves to the step heading on step change. The progress indicator and step changes are announced accessibly (`aria-current="step"`, live region). Keyboard navigation works. WCAG AA contrast in both themes. No new UI library or dependency. Text in English. No business rules in the UI.
+    - Shared design tokens (both apps use the same). Light: `--bg #f6f3fb`, `--surface #ffffff`, `--text #1d1530`, `--muted #5b5170`, `--primary #7a1fd6`, `--primary-strong #5a12a8`, `--primary-contrast #ffffff`, `--accent #b44cff`, `--border #d9d0e8`, `--error #b3261e`, `--focus #5a12a8`, `--success #1e6b3a`. Dark: `--bg #140b22`, `--surface #1e1330`, `--text #f1eafc`, `--muted #bfb2d6`, `--primary #b98cff`, `--primary-strong #d4b5ff`, `--primary-contrast #1a0b2e`, `--accent #d58bff`, `--border #3b2a57`, `--error #ff8f87`, `--focus #d4b5ff`, `--success #6fd08c`. Card radius 20px, button radius 999px.
+    - Verification: build and tests pass in a real run (tests updated for the stepped flow; axe tests kept green for a step view, the review step, and an error state). Owner checks look and contrast in a real browser.
+    - _Requirements: 13.1, 13.3, 13.4, 13.5, 13.6_
 
 - [x] 12. Build the React front-end
   - [x] 12.1 Create the app skeleton and the API client
@@ -337,10 +346,19 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: plain CSS only, no new UI library or dependency. Sober light look, banking style, navy blue as the primary color, English text. Centered form with a maximum width; each section in a card; fields in a responsive grid (one column on narrow screens, two on wide); clear heading hierarchy; styled inputs, buttons, field errors, error summary and success screen; visible focus kept. Colors defined as CSS custom properties. A dark theme: follows `prefers-color-scheme` by default, with a visible, keyboard-accessible toggle (light/dark/system or light/dark) whose choice is kept in `localStorage` (store only the theme value, nothing else). Both front-ends look the same. Text contrast meets WCAG AA in both themes. No business rules.
     - Verification: build and tests pass in a real run (existing tests and axe tests unchanged and still green). Owner checks the look and contrast in a real browser (jsdom cannot check contrast).
     - _Requirements: 13.3, 13.4, 13.5_
+  - [ ] 12.6 Redesign as a modern digital-bank stepped form (same look and behavior as 11.6)
+    - Objective: a modern digital-bank look and a stepped flow for the React form, using plain CSS only.
+    - Depends on: 12.5.
+    - Files: `web-react/src/**`.
+    - Agent: react-dev.
+    - Done when: vibrant purple fintech look (gradient header/hero, large bold type, very rounded cards and buttons, soft shadows, subtle transitions that respect `prefers-reduced-motion`). Light and dark themes kept, with the theme toggle. The seven sections become steps (one per screen) with a progress indicator, Back/Next buttons, and a final review step before submit. Form state is kept in memory when moving between steps. Next and Back never block or validate (the API decides). All existing field ids, labels, payload, and API behavior stay unchanged. When the API returns errors, the UI goes to the step holding the first error (in step order), shows the error summary, and focuses the first errored field. Unmatched errors stay in the summary. Focus moves to the step heading on step change. The progress indicator and step changes are announced accessibly (`aria-current="step"`, live region). Keyboard navigation works. WCAG AA contrast in both themes. No new UI library or dependency. Text in English. No business rules in the UI.
+    - Shared design tokens (both apps use the same). Light: `--bg #f6f3fb`, `--surface #ffffff`, `--text #1d1530`, `--muted #5b5170`, `--primary #7a1fd6`, `--primary-strong #5a12a8`, `--primary-contrast #ffffff`, `--accent #b44cff`, `--border #d9d0e8`, `--error #b3261e`, `--focus #5a12a8`, `--success #1e6b3a`. Dark: `--bg #140b22`, `--surface #1e1330`, `--text #f1eafc`, `--muted #bfb2d6`, `--primary #b98cff`, `--primary-strong #d4b5ff`, `--primary-contrast #1a0b2e`, `--accent #d58bff`, `--border #3b2a57`, `--error #ff8f87`, `--focus #d4b5ff`, `--success #6fd08c`. Card radius 20px, button radius 999px.
+    - Verification: build and tests pass in a real run (tests updated for the stepped flow; axe tests kept green for a step view, the review step, and an error state). Owner checks look and contrast in a real browser.
+    - _Requirements: 13.1, 13.3, 13.4, 13.5, 13.6_
 
 - [ ] 13. [OWNER] Front-end checkpoint
   - Objective: owner tries both UIs against the running API.
-  - Depends on: 10, 11.4, 11.5, 12.4, 12.5.
+  - Depends on: 10, 11.4, 11.5, 11.6, 12.4, 12.5, 12.6.
   - Files: none.
   - Agent: angular-dev and react-dev report, orchestrator consolidates.
   - Done when: the owner accepts both UIs or opens fixes.
@@ -395,20 +413,21 @@ Tasks in the same wave do not depend on each other. Waves run in order.
     { "id": 4, "tasks": ["2.3", "7.2", "11.3", "12.3"] },
     { "id": 5, "tasks": ["3.1", "4.1", "5.1", "7.3", "11.4", "12.4"] },
     { "id": 6, "tasks": ["11.5", "12.5"] },
-    { "id": 7, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
-    { "id": 8, "tasks": ["3.4", "6.1", "7.5"] },
-    { "id": 9, "tasks": ["6.2"] },
-    { "id": 10, "tasks": ["6.3"] },
-    { "id": 11, "tasks": ["6.4"] },
-    { "id": 12, "tasks": ["6.5"] },
-    { "id": 13, "tasks": ["6.6"] },
-    { "id": 14, "tasks": ["8.1"] },
-    { "id": 15, "tasks": ["8.2"] },
-    { "id": 16, "tasks": ["9.1", "9.2", "9.3"] },
-    { "id": 17, "tasks": ["10"] },
-    { "id": 18, "tasks": ["13", "15.1"] },
-    { "id": 19, "tasks": ["14", "15.2"] },
-    { "id": 20, "tasks": ["16"] }
+    { "id": 7, "tasks": ["11.6", "12.6"] },
+    { "id": 8, "tasks": ["3.2", "3.3", "4.2", "5.2", "7.4"] },
+    { "id": 9, "tasks": ["3.4", "6.1", "7.5"] },
+    { "id": 10, "tasks": ["6.2"] },
+    { "id": 11, "tasks": ["6.3"] },
+    { "id": 12, "tasks": ["6.4"] },
+    { "id": 13, "tasks": ["6.5"] },
+    { "id": 14, "tasks": ["6.6"] },
+    { "id": 15, "tasks": ["8.1"] },
+    { "id": 16, "tasks": ["8.2"] },
+    { "id": 17, "tasks": ["9.1", "9.2", "9.3"] },
+    { "id": 18, "tasks": ["10"] },
+    { "id": 19, "tasks": ["13", "15.1"] },
+    { "id": 20, "tasks": ["14", "15.2"] },
+    { "id": 21, "tasks": ["16"] }
   ]
 }
 ```
@@ -426,6 +445,7 @@ Tasks in the same wave do not depend on each other. Waves run in order.
 
 - The Angular track (11.x) and the React track (12.x) run in parallel with each other and with the whole API track. They only need the frozen contract (task 0) and the root files (task 1). Their component tests use a stubbed client.
 - 11.5 and 12.5 (styling and dark theme) run in parallel with each other and with the API track. They touch only CSS and the theme folders of each app.
+- 11.6 and 12.6 (stepped redesign) run in parallel with each other and with the API track.
 - Inside the API track, these groups touch different files and can run side by side: 3.x (Security), 4.x (Errors), 5.x (Customers records), and 7.x (Data, db scripts).
 - 9.1, 9.2, and 9.3 add separate test files.
 - 13 (UI checkpoint) and 15.1 (e2e tool proposal) are independent.
