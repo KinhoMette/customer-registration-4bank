@@ -59,7 +59,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Verification: integration test with a test-only endpoint that throws: 500, problem JSON, no exception text.
     - _Requirements: 11.6, 12.1_
 
-- [ ] 3. Implement keys and crypto
+- [x] 3. Implement keys and crypto
   - [x] 3.1 Load and check the keys at startup
     - Objective: the API cannot run with missing or weak keys.
     - Depends on: 2.3.
@@ -84,7 +84,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: the same normalized SSN always gives the same 32-byte value, and different keys give different values.
     - Verification: unit tests for both properties.
     - _Requirements: 10.2_
-  - [ ] 3.4 Checkpoint: run all crypto tests
+  - [x] 3.4 Checkpoint: run all crypto tests
     - Depends on: 3.2, 3.3.
     - Agent: api-dev.
     - Done when: all tests under `Unit/Security` pass in a real run.
@@ -127,9 +127,9 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Verification: unit tests for each transformation.
     - _Requirements: 3.2, 4.1, 4.4_
 
-- [ ] 6. Implement validation, one section at a time
+- [x] 6. Implement validation, one section at a time
   - Shared files in all sub-tasks: `api/src/CustomerRegistration.Api/Customers/Validation/CustomerRequestValidator.cs` (orchestrates sections) and `api/tests/.../Support/RequestBuilder.cs`. Each sub-task adds its own rules file and test file. Run the sub-tasks in order.
-  - [ ] 6.1 Name, date of birth, and SSN
+  - [x] 6.1 Name, date of birth, and SSN
     - Objective: identity rules.
     - Depends on: 4.1, 5.2.
     - Files: `Validation/IdentityRules.cs`, `Unit/Validation/IdentityRulesTests.cs`, plus the shared files.
@@ -137,35 +137,35 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: rules for name parts, real dates, age 18 to 120 with the 02/29 rule, and SSN format and invalid numbers return the contract codes.
     - Verification: unit tests for every boundary in `docs/qa/test-plan.md` under R3, using the fixed clock.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
-  - [ ] 6.2 Email and phone
+  - [x] 6.2 Email and phone
     - Depends on: 6.1.
     - Files: `Validation/ContactRules.cs`, `Unit/Validation/ContactRulesTests.cs`, plus the shared files.
     - Agent: api-dev.
     - Done when: email and phone rules return the contract codes.
     - Verification: unit tests for the R4 cases.
     - _Requirements: 4.1, 4.3, 4.5_
-  - [ ] 6.3 Address and time at address
+  - [x] 6.3 Address and time at address
     - Depends on: 6.2.
     - Files: `Validation/AddressRules.cs`, `Unit/Validation/AddressRulesTests.cs`, plus the shared files.
     - Agent: api-dev.
     - Done when: lengths, state list, ZIP formats, and start date rules return the contract codes.
     - Verification: unit tests for the R5 cases.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
-  - [ ] 6.4 Housing, employment, and income
+  - [x] 6.4 Housing, employment, and income
     - Depends on: 6.3.
     - Files: `Validation/HousingEmploymentRules.cs`, `Unit/Validation/HousingEmploymentRulesTests.cs`, plus the shared files.
     - Agent: api-dev.
     - Done when: the conditional required and not-allowed fields and the money ranges return the contract codes.
     - Verification: unit tests for every housing and employment status, and the money boundaries.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
-  - [ ] 6.5 Government ID
+  - [x] 6.5 Government ID
     - Depends on: 6.4.
     - Files: `Validation/GovernmentIdRules.cs`, `Unit/Validation/GovernmentIdRulesTests.cs`, plus the shared files.
     - Agent: api-dev.
     - Done when: type, number, issuing authority per type, and expiration rules return the contract codes.
     - Verification: unit tests for the R8 cases, including expiration on the server date and one day before.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
-  - [ ] 6.6 Consent and the full validator
+  - [x] 6.6 Consent and the full validator
     - Depends on: 6.5.
     - Files: `Validation/ConsentRules.cs`, `Unit/Validation/CustomerRequestValidatorTests.cs`, plus the shared files.
     - Agent: api-dev.
@@ -291,7 +291,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: `axe-core` reports no critical or serious violations on the empty form and the error state.
     - Verification: `npm test` in a real run.
     - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 11.5 Style the form and add a dark theme
+  - [x] 11.5 Style the form and add a dark theme
     - Objective: a sober banking look for the Angular form, with a light and a dark theme, using plain CSS only.
     - Depends on: 11.4.
     - Files: `web-angular/src/styles.css`, `web-angular/src/app/**/*.css`, small theme-switch component or logic under `web-angular/src/app/theme/` if needed.
@@ -329,7 +329,7 @@ Owner approval gates are marked **[OWNER]**. Dependencies listed in a task need 
     - Done when: `axe-core` reports no critical or serious violations on the empty form and the error state.
     - Verification: `npx vitest run` in a real run.
     - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 12.5 Style the form and add a dark theme (same look as 11.5)
+  - [x] 12.5 Style the form and add a dark theme (same look as 11.5)
     - Objective: a sober banking look for the React form, with a light and a dark theme, using plain CSS only.
     - Depends on: 12.4.
     - Files: `web-react/src/**/*.css`, small theme-switch component under `web-react/src/theme/` if needed.

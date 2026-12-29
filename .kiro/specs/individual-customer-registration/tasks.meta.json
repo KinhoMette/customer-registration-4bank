@@ -257,6 +257,108 @@
         "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
         "timestamp": 1798492156769
       }
+    ],
+    "6.1 Name, date of birth, and SSN": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547299499
+      }
+    ],
+    "12.5 Style the form and add a dark theme (same look as 11.5)": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547299838
+      }
+    ],
+    "3.4 Checkpoint: run all crypto tests": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547300121
+      }
+    ],
+    "11.5 Style the form and add a dark theme": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547300605
+      }
+    ],
+    "3. Implement keys and crypto": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547300843
+      }
+    ],
+    "6.2 Email and phone": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547310468
+      },
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547486954
+      }
+    ],
+    "6.3 Address and time at address": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547487404
+      },
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547640214
+      }
+    ],
+    "6.4 Housing, employment, and income": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547640578
+      },
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547799138
+      }
+    ],
+    "6.5 Government ID": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798547822654
+      },
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798548082124
+      }
+    ],
+    "6.6 Consent and the full validator": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798548082942
+      },
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798548314007
+      }
+    ],
+    "6. Implement validation, one section at a time": [
+      {
+        "executionId": "36265f2a-3426-4e55-ac80-71afd71f3a63",
+        "chatSessionId": "sess_b91debcb-74b0-4eb0-8a1c-0645c2c564d0",
+        "timestamp": 1798548314577
+      }
     ]
   }
 }
