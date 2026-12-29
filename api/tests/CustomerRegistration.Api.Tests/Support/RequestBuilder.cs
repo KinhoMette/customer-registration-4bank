@@ -86,4 +86,31 @@ public static class RequestBuilder
 
     public static CreateCustomerRequest WithLivingSince(this CreateCustomerRequest request, DateOnly? value) =>
         request.WithAddress(request.Address! with { LivingSince = value });
+
+    public static CreateCustomerRequest WithHousing(this CreateCustomerRequest request, HousingRequest? value) =>
+        request with { Housing = value };
+
+    public static CreateCustomerRequest WithHousing(
+        this CreateCustomerRequest request, HousingStatus? status, decimal? monthlyPayment) =>
+        request with { Housing = new HousingRequest(status, monthlyPayment) };
+
+    public static CreateCustomerRequest WithEmployment(this CreateCustomerRequest request, EmploymentRequest? value) =>
+        request with { Employment = value };
+
+    public static CreateCustomerRequest WithEmployment(
+        this CreateCustomerRequest request, EmploymentStatus? status,
+        string? employerName = null, string? jobTitle = null, DateOnly? startDate = null) =>
+        request with { Employment = new EmploymentRequest(status, employerName, jobTitle, startDate) };
+
+    public static CreateCustomerRequest WithEmployerName(this CreateCustomerRequest request, string? value) =>
+        request.WithEmployment(request.Employment! with { EmployerName = value });
+
+    public static CreateCustomerRequest WithJobTitle(this CreateCustomerRequest request, string? value) =>
+        request.WithEmployment(request.Employment! with { JobTitle = value });
+
+    public static CreateCustomerRequest WithEmploymentStartDate(this CreateCustomerRequest request, DateOnly? value) =>
+        request.WithEmployment(request.Employment! with { StartDate = value });
+
+    public static CreateCustomerRequest WithGrossAnnualIncome(this CreateCustomerRequest request, decimal? value) =>
+        request with { GrossAnnualIncome = value };
 }
