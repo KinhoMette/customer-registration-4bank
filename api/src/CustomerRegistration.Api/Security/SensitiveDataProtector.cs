@@ -18,7 +18,7 @@ public interface ISensitiveDataProtector
 /// AES-256-GCM. Layout: [key version][12-byte nonce][ciphertext][16-byte tag].
 /// The key version byte is authenticated as associated data.
 /// </summary>
-public sealed class SensitiveDataProtector : ISensitiveDataProtector
+public sealed class SensitiveDataProtector : ISensitiveDataProtector, Application.ISensitiveDataProtector
 {
     public const byte CurrentKeyVersion = 1;
     private const int NonceSize = 12;

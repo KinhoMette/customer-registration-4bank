@@ -11,7 +11,8 @@ public interface ISsnHasher
     byte[] Hash(string normalizedSsn);
 }
 
-public sealed class SsnHasher : ISsnHasher
+// Also implements the Application port. Task 17.3 moves this class and drops the old interface.
+public sealed class SsnHasher : ISsnHasher, Application.ISsnHasher
 {
     private readonly byte[] _key;
 
