@@ -65,4 +65,25 @@ public static class RequestBuilder
 
     public static CreateCustomerRequest WithPhone(this CreateCustomerRequest request, string? value) =>
         request with { Phone = value };
+
+    public static CreateCustomerRequest WithAddress(this CreateCustomerRequest request, AddressRequest? value) =>
+        request with { Address = value };
+
+    public static CreateCustomerRequest WithStreet(this CreateCustomerRequest request, string? value) =>
+        request.WithAddress(request.Address! with { Street = value });
+
+    public static CreateCustomerRequest WithUnit(this CreateCustomerRequest request, string? value) =>
+        request.WithAddress(request.Address! with { Unit = value });
+
+    public static CreateCustomerRequest WithCity(this CreateCustomerRequest request, string? value) =>
+        request.WithAddress(request.Address! with { City = value });
+
+    public static CreateCustomerRequest WithState(this CreateCustomerRequest request, string? value) =>
+        request.WithAddress(request.Address! with { State = value });
+
+    public static CreateCustomerRequest WithZip(this CreateCustomerRequest request, string? value) =>
+        request.WithAddress(request.Address! with { Zip = value });
+
+    public static CreateCustomerRequest WithLivingSince(this CreateCustomerRequest request, DateOnly? value) =>
+        request.WithAddress(request.Address! with { LivingSince = value });
 }
