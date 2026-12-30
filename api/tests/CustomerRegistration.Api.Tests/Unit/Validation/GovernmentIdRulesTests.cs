@@ -1,7 +1,8 @@
+using CustomerRegistration.Api.Errors;
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -15,16 +16,16 @@ public class GovernmentIdRulesTests
     private const string Authority = "governmentId.issuingAuthority";
     private const string Expiration = "governmentId.expirationDate";
 
-    private static List<FieldError> Run(CreateCustomerRequest request, DateOnly? today = null)
+    private static List<DomainError> Run(CreateCustomerRequest request, DateOnly? today = null)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         errors.AddRange(DomainSections.GovernmentId(
             CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT));
         return errors;
     }
 
-    private static void AssertOnly(List<FieldError> errors, string field, string code) =>
-        Assert.Equal([new FieldError(field, code)], errors);
+    private static void AssertOnly(List<DomainError> errors, string field, string code) =>
+        Assert.Equal([new DomainError(field, code)], errors);
 
     private static CreateCustomerRequest Id(GovernmentIdType type, string? authority) =>
         RequestBuilder.Valid().WithIdType(type).WithIdAuthority(authority);
@@ -47,8 +48,8 @@ public class GovernmentIdRulesTests
     [Fact]
     public void Missing_type_is_required_and_undefined_type_is_enum_invalid()
     {
-        AssertOnly(Run(RequestBuilder.Valid().WithIdType(null)), Type, ErrorCodes.FieldRequired);
-        AssertOnly(Run(RequestBuilder.Valid().WithIdType((GovernmentIdType)99)), Type, ErrorCodes.EnumInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdType(null)), Type, CustomerErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdType((GovernmentIdType)99)), Type, CustomerErrorCodes.EnumInvalid);
     }
 
     [Fact]
@@ -58,10 +59,10 @@ public class GovernmentIdRulesTests
 
         Assert.Equal(
             [
-                new FieldError(Type, ErrorCodes.FieldRequired),
-                new FieldError(Number, ErrorCodes.FieldRequired),
-                new FieldError(Authority, ErrorCodes.FieldRequired),
-                new FieldError(Expiration, ErrorCodes.FieldRequired),
+                new DomainError(Type, CustomerErrorCodes.FieldRequired),
+                new DomainError(Number, CustomerErrorCodes.FieldRequired),
+                new DomainError(Authority, CustomerErrorCodes.FieldRequired),
+                new DomainError(Expiration, CustomerErrorCodes.FieldRequired),
             ],
             errors);
     }
@@ -77,7 +78,7 @@ public class GovernmentIdRulesTests
         var errors = Run(RequestBuilder.Valid().WithIdNumber(number));
 
         if (accepted) Assert.Empty(errors);
-        else AssertOnly(errors, Number, ErrorCodes.IdNumberInvalid);
+        else AssertOnly(errors, Number, CustomerErrorCodes.IdNumberInvalid);
     }
 
     // TC-R8-007, TC-R8-010 (decided: ASCII letters and digits only, per the contract pattern)
@@ -88,14 +89,14 @@ public class GovernmentIdRulesTests
     [InlineData("ÅÅÅÅ1234")]
     [InlineData("١٢٣٤٥٦")]
     public void Id_number_with_symbols_or_non_ascii_characters_is_rejected(string number) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithIdNumber(number)), Number, ErrorCodes.IdNumberInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdNumber(number)), Number, CustomerErrorCodes.IdNumberInvalid);
 
     // TC-R8-008
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     public void Missing_or_empty_id_number_is_required(string? number) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithIdNumber(number)), Number, ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdNumber(number)), Number, CustomerErrorCodes.FieldRequired);
 
     // TC-R8-009: digits, letters, mixed and lowercase letters pass. The normalizer uppercases first.
     [Theory]
@@ -118,8 +119,8 @@ public class GovernmentIdRulesTests
     [Fact]
     public void Drivers_license_accepts_all_fifty_states_and_dc()
     {
-        Assert.Equal(51, CustomerRegistration.Api.Domain.Address.StateCodes.Count);
-        foreach (var state in CustomerRegistration.Api.Domain.Address.StateCodes)
+        Assert.Equal(51, CustomerRegistration.Api.Domain.Customers.ValueObjects.UsState.Codes.Count);
+        foreach (var state in CustomerRegistration.Api.Domain.Customers.ValueObjects.UsState.Codes)
             Assert.Empty(Run(Id(GovernmentIdType.DRIVERS_LICENSE, state)));
     }
 
@@ -132,7 +133,7 @@ public class GovernmentIdRulesTests
     [InlineData(GovernmentIdType.DRIVERS_LICENSE, "PR")]
     [InlineData(GovernmentIdType.STATE_ID, "MX")]
     public void State_issued_types_reject_other_authorities(GovernmentIdType type, string authority) =>
-        AssertOnly(Run(Id(type, authority)), Authority, ErrorCodes.IdIssuingAuthorityInvalid);
+        AssertOnly(Run(Id(type, authority)), Authority, CustomerErrorCodes.IdIssuingAuthorityInvalid);
 
     // TC-R8-014, 019, 022: missing authority
     [Theory]
@@ -141,8 +142,8 @@ public class GovernmentIdRulesTests
     [InlineData(GovernmentIdType.FOREIGN_PASSPORT)]
     public void Missing_or_empty_authority_is_required(GovernmentIdType type)
     {
-        AssertOnly(Run(Id(type, null)), Authority, ErrorCodes.FieldRequired);
-        AssertOnly(Run(Id(type, "")), Authority, ErrorCodes.FieldRequired);
+        AssertOnly(Run(Id(type, null)), Authority, CustomerErrorCodes.FieldRequired);
+        AssertOnly(Run(Id(type, "")), Authority, CustomerErrorCodes.FieldRequired);
     }
 
     // TC-R8-019
@@ -152,7 +153,7 @@ public class GovernmentIdRulesTests
     [InlineData(GovernmentIdType.PERMANENT_RESIDENT_CARD, "us")]
     [InlineData(GovernmentIdType.MILITARY_ID, "TX")]
     public void Us_types_reject_anything_but_us(GovernmentIdType type, string authority) =>
-        AssertOnly(Run(Id(type, authority)), Authority, ErrorCodes.IdIssuingAuthorityInvalid);
+        AssertOnly(Run(Id(type, authority)), Authority, CustomerErrorCodes.IdIssuingAuthorityInvalid);
 
     // TC-R8-020
     [Theory]
@@ -174,20 +175,20 @@ public class GovernmentIdRulesTests
     [InlineData("AA")]
     [InlineData("TX")]
     public void Foreign_passport_rejects_us_malformed_and_unassigned_codes(string authority) =>
-        AssertOnly(Run(Id(GovernmentIdType.FOREIGN_PASSPORT, authority)), Authority, ErrorCodes.IdIssuingAuthorityInvalid);
+        AssertOnly(Run(Id(GovernmentIdType.FOREIGN_PASSPORT, authority)), Authority, CustomerErrorCodes.IdIssuingAuthorityInvalid);
 
     [Fact]
     public void Invalid_type_skips_the_authority_type_check()
     {
         var errors = Run(RequestBuilder.Valid().WithIdType((GovernmentIdType)99).WithIdAuthority("ZZ"));
 
-        AssertOnly(errors, Type, ErrorCodes.EnumInvalid);
+        AssertOnly(errors, Type, CustomerErrorCodes.EnumInvalid);
     }
 
     // TC-R8-025
     [Fact]
     public void Missing_expiration_is_required() =>
-        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(null)), Expiration, ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(null)), Expiration, CustomerErrorCodes.FieldRequired);
 
     // TC-R8-028 to 030
     [Fact]
@@ -197,7 +198,7 @@ public class GovernmentIdRulesTests
 
         Assert.Empty(Run(RequestBuilder.Valid().WithIdExpiration(today)));
         Assert.Empty(Run(RequestBuilder.Valid().WithIdExpiration(today.AddDays(1))));
-        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(today.AddDays(-1))), Expiration, ErrorCodes.IdExpired);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(today.AddDays(-1))), Expiration, CustomerErrorCodes.IdExpired);
     }
 
     // TC-R8-031: the server date is the UTC date of the injected clock.
@@ -212,7 +213,7 @@ public class GovernmentIdRulesTests
 
         Assert.DoesNotContain(new CustomerRequestValidator(lastSecond).Validate(
             CustomerRequestNormalizer.Normalize(request)), e => e.Field == Expiration);
-        Assert.Contains(new FieldError(Expiration, ErrorCodes.IdExpired), new CustomerRequestValidator(nextDay).Validate(
+        Assert.Contains(new DomainError(Expiration, CustomerErrorCodes.IdExpired), new CustomerRequestValidator(nextDay).Validate(
             CustomerRequestNormalizer.Normalize(request)));
     }
 
@@ -223,8 +224,8 @@ public class GovernmentIdRulesTests
         var limit = RequestBuilder.TodayT.AddYears(20);
 
         Assert.Empty(Run(RequestBuilder.Valid().WithIdExpiration(limit)));
-        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(limit.AddDays(1))), Expiration, ErrorCodes.IdExpirationTooFar);
-        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(new DateOnly(9999, 12, 31))), Expiration, ErrorCodes.IdExpirationTooFar);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(limit.AddDays(1))), Expiration, CustomerErrorCodes.IdExpirationTooFar);
+        AssertOnly(Run(RequestBuilder.Valid().WithIdExpiration(new DateOnly(9999, 12, 31))), Expiration, CustomerErrorCodes.IdExpirationTooFar);
     }
 
     [Fact]
@@ -234,8 +235,8 @@ public class GovernmentIdRulesTests
 
         foreach (var error in Run(request))
         {
-            Assert.DoesNotContain("SECRET", error.Code + ErrorCodes.MessageFor(error.Code), StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("SENTINEL", error.Code + ErrorCodes.MessageFor(error.Code), StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("SECRET", error.Code + ErrorMessages.MessageFor(error.Code), StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("SENTINEL", error.Code + ErrorMessages.MessageFor(error.Code), StringComparison.OrdinalIgnoreCase);
         }
     }
 }

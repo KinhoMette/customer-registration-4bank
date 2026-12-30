@@ -1,4 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+
+namespace CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 /// <summary>
 /// Housing status and monthly payment (R6, Q9, D6). RENT and OWN_MORTGAGE require a payment. OTHER accepts
@@ -19,16 +22,19 @@ public sealed record Housing
     public HousingStatus Status { get; }
     public Money? MonthlyPayment { get; }
 
+    public override string ToString() =>
+        MonthlyPayment is null ? Status.ToString() : $"{Status}, {MonthlyPayment}/month";
+
     public static DomainResult<Housing> Create(HousingStatus? status, decimal? monthlyPayment)
     {
         const string statusField = "housing.status";
         const string paymentField = "housing.monthlyPayment";
 
         if (status is null)
-            return Fail(statusField, ErrorCodes.FieldRequired);
+            return Fail(statusField, CustomerErrorCodes.FieldRequired);
 
         if (!Enum.IsDefined(status.Value))
-            return Fail(statusField, ErrorCodes.EnumInvalid);
+            return Fail(statusField, CustomerErrorCodes.EnumInvalid);
 
         switch (status.Value)
         {
@@ -42,7 +48,7 @@ public sealed record Housing
             default:
                 // Any value, including 0, is rejected. Only null means "not provided".
                 return monthlyPayment is not null
-                    ? Fail(paymentField, ErrorCodes.FieldNotAllowed)
+                    ? Fail(paymentField, CustomerErrorCodes.FieldNotAllowed)
                     : DomainResult<Housing>.Success(new Housing(status.Value, null));
         }
     }
@@ -53,5 +59,5 @@ public sealed record Housing
             : DomainResult<Housing>.Failure(payment.Errors);
 
     private static DomainResult<Housing> Fail(string field, string code) =>
-        DomainResult<Housing>.Failure([new FieldError(field, code)]);
+        DomainResult<Housing>.Failure([new DomainError(field, code)]);
 }

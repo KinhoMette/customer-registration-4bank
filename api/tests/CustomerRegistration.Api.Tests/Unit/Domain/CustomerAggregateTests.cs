@@ -1,9 +1,11 @@
-using CustomerRegistration.Api.Customers;
+﻿using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Domain;
+using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 using CustomerRegistration.Api.Tests.Support;
-using Customer = CustomerRegistration.Api.Domain.Customer;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using Customer = CustomerRegistration.Api.Domain.Customers.Customer;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 
 namespace CustomerRegistration.Api.Tests.Unit.DomainModel;
 
@@ -51,12 +53,12 @@ public class CustomerAggregateTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(
-            [new FieldError("name.givenName", ErrorCodes.FieldRequired),
-             new FieldError("email", ErrorCodes.EmailInvalid),
-             new FieldError("address.zip", ErrorCodes.ZipInvalidFormat),
-             new FieldError("grossAnnualIncome", ErrorCodes.MoneyOutOfRange),
-             new FieldError("governmentId.number", ErrorCodes.IdNumberInvalid),
-             new FieldError("creditInquiryConsent", ErrorCodes.ConsentRequired)],
+            [new DomainError("name.givenName", CustomerErrorCodes.FieldRequired),
+             new DomainError("email", CustomerErrorCodes.EmailInvalid),
+             new DomainError("address.zip", CustomerErrorCodes.ZipInvalidFormat),
+             new DomainError("grossAnnualIncome", CustomerErrorCodes.MoneyOutOfRange),
+             new DomainError("governmentId.number", CustomerErrorCodes.IdNumberInvalid),
+             new DomainError("creditInquiryConsent", CustomerErrorCodes.ConsentRequired)],
             result.Errors);
     }
 
@@ -92,9 +94,9 @@ public class CustomerAggregateTests
     [Fact]
     public void Domain_enums_match_the_request_enums_by_name_and_value()
     {
-        AssertSame<CustomerRegistration.Api.Customers.HousingStatus, CustomerRegistration.Api.Domain.HousingStatus>();
-        AssertSame<CustomerRegistration.Api.Customers.EmploymentStatus, CustomerRegistration.Api.Domain.EmploymentStatus>();
-        AssertSame<CustomerRegistration.Api.Customers.GovernmentIdType, CustomerRegistration.Api.Domain.GovernmentIdType>();
+        AssertSame<CustomerRegistration.Api.Customers.HousingStatus, CustomerRegistration.Api.Domain.Customers.HousingStatus>();
+        AssertSame<CustomerRegistration.Api.Customers.EmploymentStatus, CustomerRegistration.Api.Domain.Customers.EmploymentStatus>();
+        AssertSame<CustomerRegistration.Api.Customers.GovernmentIdType, CustomerRegistration.Api.Domain.Customers.GovernmentIdType>();
     }
 
     private static void AssertSame<TRequest, TDomain>()

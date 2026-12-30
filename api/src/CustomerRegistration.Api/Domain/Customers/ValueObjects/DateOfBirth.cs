@@ -1,4 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+
+namespace CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 /// <summary>Date of birth (R3, Q7, D1). The age is measured on <c>today</c>, the UTC date of the clock.</summary>
 public sealed record DateOfBirth
@@ -9,25 +12,27 @@ public sealed record DateOfBirth
 
     private DateOfBirth(DateOnly value) => Value = value;
 
+    public override string ToString() => "DateOfBirth(redacted)";
+
     public DateOnly Value { get; }
 
     public static DomainResult<DateOfBirth> Create(DateOnly? dateOfBirth, DateOnly today)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
 
         if (dateOfBirth is null)
         {
-            errors.Add(new FieldError(Field, ErrorCodes.FieldRequired));
+            errors.Add(new DomainError(Field, CustomerErrorCodes.FieldRequired));
         }
         else if (dateOfBirth.Value > today)
         {
-            errors.Add(new FieldError(Field, ErrorCodes.DateInFuture));
+            errors.Add(new DomainError(Field, CustomerErrorCodes.DateInFuture));
         }
         else
         {
             var age = AgeInWholeYears(dateOfBirth.Value, today);
-            if (age < MinAge) errors.Add(new FieldError(Field, ErrorCodes.DobTooYoung));
-            else if (age > MaxAge) errors.Add(new FieldError(Field, ErrorCodes.DobTooOld));
+            if (age < MinAge) errors.Add(new DomainError(Field, CustomerErrorCodes.DobTooYoung));
+            else if (age > MaxAge) errors.Add(new DomainError(Field, CustomerErrorCodes.DobTooOld));
         }
 
         return DomainResult<DateOfBirth>.From(errors, () => new DateOfBirth(dateOfBirth!.Value));

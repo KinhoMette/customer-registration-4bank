@@ -1,10 +1,12 @@
-using CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 namespace CustomerRegistration.Api.Customers.Validation;
 
 /// <summary>
 /// Thin adapter between the request model and the domain. It maps a normalized request to domain input,
-/// runs <see cref="Domain.Customer.Register"/>, and returns every failing field. All sections always run,
+/// runs <see cref="Domain.Customers.Customer.Register"/>, and returns every failing field. All sections always run,
 /// so every error is returned together. Error order is stable: identity, contact, address,
 /// housing/employment/income, government ID, consent. Errors never hold submitted values.
 /// "Today" is the UTC date of the injected clock, computed once per call.
@@ -15,14 +17,14 @@ public sealed class CustomerRequestValidator(TimeProvider timeProvider)
     // The validator never stores the customer, so the consent values here are placeholders.
     private const string PlaceholderIp = "0.0.0.0";
 
-    public IReadOnlyList<FieldError> Validate(CreateCustomerRequest request)
+    public IReadOnlyList<DomainError> Validate(CreateCustomerRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var today = DateOnly.FromDateTime(now);
 
-        var result = Domain.Customer.Register(ToDomain(request), today, now, PlaceholderIp, userAgent: null);
+        var result = Domain.Customers.Customer.Register(ToDomain(request), today, now, PlaceholderIp, userAgent: null);
         return result.Errors;
     }
 
@@ -44,13 +46,13 @@ public sealed class CustomerRequestValidator(TimeProvider timeProvider)
             request.Email,
             request.Phone,
             new AddressData(address?.Street, address?.Unit, address?.City, address?.State, address?.Zip, address?.LivingSince),
-            new HousingData((Domain.HousingStatus?)(int?)housing?.Status, housing?.MonthlyPayment),
+            new HousingData((Domain.Customers.HousingStatus?)(int?)housing?.Status, housing?.MonthlyPayment),
             new EmploymentData(
-                (Domain.EmploymentStatus?)(int?)employment?.Status,
+                (Domain.Customers.EmploymentStatus?)(int?)employment?.Status,
                 employment?.EmployerName, employment?.JobTitle, employment?.StartDate),
             request.GrossAnnualIncome,
             new GovernmentIdData(
-                (Domain.GovernmentIdType?)(int?)id?.Type, id?.Number, id?.IssuingAuthority, id?.ExpirationDate),
+                (Domain.Customers.GovernmentIdType?)(int?)id?.Type, id?.Number, id?.IssuingAuthority, id?.ExpirationDate),
             request.CreditInquiryConsent);
     }
 }

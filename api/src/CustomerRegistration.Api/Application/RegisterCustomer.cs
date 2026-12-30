@@ -1,5 +1,7 @@
-using System.Net;
-using CustomerRegistration.Api.Domain;
+﻿using System.Net;
+using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 namespace CustomerRegistration.Api.Application;
 
@@ -18,7 +20,7 @@ public enum RegisterCustomerStatus
 public sealed class RegisterCustomerResult
 {
     private RegisterCustomerResult(
-        RegisterCustomerStatus status, CustomerView? customer, IReadOnlyList<FieldError> errors)
+        RegisterCustomerStatus status, CustomerView? customer, IReadOnlyList<DomainError> errors)
     {
         Status = status;
         Customer = customer;
@@ -31,12 +33,12 @@ public sealed class RegisterCustomerResult
     public CustomerView? Customer { get; }
 
     /// <summary>All field errors, in section order. Empty unless validation failed.</summary>
-    public IReadOnlyList<FieldError> Errors { get; }
+    public IReadOnlyList<DomainError> Errors { get; }
 
     public static RegisterCustomerResult Created(CustomerView customer) =>
         new(RegisterCustomerStatus.Created, customer, []);
 
-    public static RegisterCustomerResult Invalid(IReadOnlyList<FieldError> errors) =>
+    public static RegisterCustomerResult Invalid(IReadOnlyList<DomainError> errors) =>
         new(RegisterCustomerStatus.ValidationFailed, null, errors);
 
     public static RegisterCustomerResult Duplicate() => new(RegisterCustomerStatus.Duplicate, null, []);

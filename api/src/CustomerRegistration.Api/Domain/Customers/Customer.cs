@@ -1,31 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
-/// <summary>Plain input for <see cref="Customer.Register"/>. Already normalized, nullable so missing values become errors.</summary>
-public sealed record CustomerRegistrationData(
-    NameData Name,
-    DateOnly? DateOfBirth,
-    string? Ssn,
-    string? Email,
-    string? Phone,
-    AddressData Address,
-    HousingData Housing,
-    EmploymentData Employment,
-    decimal? GrossAnnualIncome,
-    GovernmentIdData GovernmentId,
-    bool? CreditInquiryConsent);
-
-public sealed record NameData(string? GivenName, string? MiddleName, string? FamilyName, string? Suffix);
-
-public sealed record AddressData(
-    string? Street, string? Unit, string? City, string? State, string? Zip, DateOnly? LivingSince);
-
-public sealed record HousingData(HousingStatus? Status, decimal? MonthlyPayment);
-
-public sealed record EmploymentData(
-    EmploymentStatus? Status, string? EmployerName, string? JobTitle, DateOnly? StartDate);
-
-public sealed record GovernmentIdData(
-    GovernmentIdType? Type, string? Number, string? IssuingAuthority, DateOnly? ExpirationDate);
+namespace CustomerRegistration.Api.Domain.Customers;
 
 /// <summary>
 /// Aggregate root. The only way to get a Customer is <see cref="Register"/>, which runs every value-object
@@ -67,7 +43,7 @@ public sealed class Customer
 
         // Section order is the error order: identity, contact, address, housing/employment/income,
         // government ID, consent. Every section always runs, so all errors are returned together.
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
 
         var name = Collect(PersonName.Create(
             data.Name.GivenName, data.Name.MiddleName, data.Name.FamilyName, data.Name.Suffix), errors);
@@ -91,7 +67,7 @@ public sealed class Customer
             data.GovernmentId.Type, data.GovernmentId.Number, data.GovernmentId.IssuingAuthority,
             data.GovernmentId.ExpirationDate, today), errors);
 
-        Collect(Consent.Accept(data.CreditInquiryConsent), errors);
+        Collect(Consent.Create(data.CreditInquiryConsent), errors);
 
         if (errors.Count > 0) return DomainResult<Customer>.Failure(errors);
 
@@ -115,7 +91,7 @@ public sealed class Customer
         return DomainResult<Customer>.Success(customer);
     }
 
-    private static T? Collect<T>(DomainResult<T> result, List<FieldError> errors)
+    private static T? Collect<T>(DomainResult<T> result, List<DomainError> errors)
     {
         if (result.IsSuccess) return result.Value;
         errors.AddRange(result.Errors);

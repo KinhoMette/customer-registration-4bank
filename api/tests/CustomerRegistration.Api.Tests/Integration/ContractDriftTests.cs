@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -6,8 +6,8 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using CustomerRegistration.Api.Customers;
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;

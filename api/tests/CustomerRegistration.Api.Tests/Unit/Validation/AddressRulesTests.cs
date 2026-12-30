@@ -1,7 +1,8 @@
+using CustomerRegistration.Api.Errors;
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -10,15 +11,15 @@ namespace CustomerRegistration.Api.Tests.Unit.Validation;
 // normalizer first, as in production.
 public class AddressRulesTests
 {
-    private static List<FieldError> Run(CreateCustomerRequest request, DateOnly? today = null)
+    private static List<DomainError> Run(CreateCustomerRequest request, DateOnly? today = null)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         errors.AddRange(DomainSections.Address(CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT));
         return errors;
     }
 
-    private static void AssertOnly(List<FieldError> errors, string field, string code) =>
-        Assert.Equal([new FieldError(field, code)], errors);
+    private static void AssertOnly(List<DomainError> errors, string field, string code) =>
+        Assert.Equal([new DomainError(field, code)], errors);
 
     [Fact]
     public void Valid_request_has_no_address_errors() =>
@@ -42,7 +43,7 @@ public class AddressRulesTests
     public void Text_over_the_maximum_is_too_long(string which, int length) =>
         AssertOnly(
             Run(WithText(RequestBuilder.Valid(), which, new string('a', length))),
-            $"address.{which}", ErrorCodes.StringTooLong);
+            $"address.{which}", CustomerErrorCodes.StringTooLong);
 
     // TC-R5-002, 004: null, empty, and whitespace-only (trimmed to empty) mean missing.
     [Theory]
@@ -53,7 +54,7 @@ public class AddressRulesTests
     [InlineData("city", "")]
     [InlineData("city", "  ")]
     public void Missing_street_or_city_is_required(string which, string? value) =>
-        AssertOnly(Run(WithText(RequestBuilder.Valid(), which, value)), $"address.{which}", ErrorCodes.FieldRequired);
+        AssertOnly(Run(WithText(RequestBuilder.Valid(), which, value)), $"address.{which}", CustomerErrorCodes.FieldRequired);
 
     // TC-R5-005
     [Fact]
@@ -65,7 +66,7 @@ public class AddressRulesTests
     [InlineData("")]
     [InlineData("   ")]
     public void Empty_unit_is_rejected(string value) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithUnit(value)), "address.unit", ErrorCodes.StringEmpty);
+        AssertOnly(Run(RequestBuilder.Valid().WithUnit(value)), "address.unit", CustomerErrorCodes.StringEmpty);
 
     // TC-R5-008, 009, 026
     [Theory]
@@ -87,7 +88,7 @@ public class AddressRulesTests
     public void Control_characters_are_rejected(string which) =>
         AssertOnly(
             Run(WithText(RequestBuilder.Valid(), which, "ab\u0007cd")),
-            $"address.{which}", ErrorCodes.StringInvalidCharacters);
+            $"address.{which}", CustomerErrorCodes.StringInvalidCharacters);
 
     // TC-R5-011: the normalizer trims.
     [Fact]
@@ -98,8 +99,8 @@ public class AddressRulesTests
     [Fact]
     public void All_fifty_states_and_dc_are_accepted()
     {
-        Assert.Equal(51, CustomerRegistration.Api.Domain.Address.StateCodes.Count);
-        foreach (var state in CustomerRegistration.Api.Domain.Address.StateCodes)
+        Assert.Equal(51, CustomerRegistration.Api.Domain.Customers.ValueObjects.UsState.Codes.Count);
+        foreach (var state in CustomerRegistration.Api.Domain.Customers.ValueObjects.UsState.Codes)
             Assert.Empty(Run(RequestBuilder.Valid().WithState(state)));
     }
 
@@ -122,14 +123,14 @@ public class AddressRulesTests
     [InlineData("T1")]
     [InlineData("12")]
     public void Invalid_state_is_rejected(string state) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithState(state)), "address.state", ErrorCodes.StateInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithState(state)), "address.state", CustomerErrorCodes.StateInvalid);
 
     // TC-R5-018
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     public void Missing_state_is_required(string? state) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithState(state)), "address.state", ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithState(state)), "address.state", CustomerErrorCodes.FieldRequired);
 
     // TC-R5-019, 020
     [Theory]
@@ -153,14 +154,14 @@ public class AddressRulesTests
     [InlineData("K1A 0B1")]
     [InlineData("\u0667\u0668\u0667\u0660\u0661")] // Arabic-Indic digits
     public void Invalid_zip_shape_is_rejected(string zip) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithZip(zip)), "address.zip", ErrorCodes.ZipInvalidFormat);
+        AssertOnly(Run(RequestBuilder.Valid().WithZip(zip)), "address.zip", CustomerErrorCodes.ZipInvalidFormat);
 
     // TC-R5-025
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     public void Missing_zip_is_required(string? zip) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithZip(zip)), "address.zip", ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithZip(zip)), "address.zip", CustomerErrorCodes.FieldRequired);
 
     // TC-R5-026: no state and ZIP consistency check.
     [Fact]
@@ -170,7 +171,7 @@ public class AddressRulesTests
     // TC-R5-027
     [Fact]
     public void Missing_start_date_is_required() =>
-        AssertOnly(Run(RequestBuilder.Valid().WithLivingSince(null)), "address.livingSince", ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithLivingSince(null)), "address.livingSince", CustomerErrorCodes.FieldRequired);
 
     // TC-R5-028
     [Fact]
@@ -182,7 +183,7 @@ public class AddressRulesTests
     public void Start_date_one_day_ahead_is_in_the_future() =>
         AssertOnly(
             Run(RequestBuilder.Valid().WithLivingSince(RequestBuilder.TodayT.AddDays(1))),
-            "address.livingSince", ErrorCodes.DateInFuture);
+            "address.livingSince", CustomerErrorCodes.DateInFuture);
 
     // TC-R5-030
     [Fact]
@@ -191,7 +192,7 @@ public class AddressRulesTests
         var dob = new DateOnly(1988, 5, 22);
         AssertOnly(
             Run(RequestBuilder.Valid().WithLivingSince(dob.AddDays(-1))),
-            "address.livingSince", ErrorCodes.DateBeforeBirth);
+            "address.livingSince", CustomerErrorCodes.DateBeforeBirth);
         Assert.Empty(Run(RequestBuilder.Valid().WithLivingSince(dob)));
     }
 
@@ -207,7 +208,7 @@ public class AddressRulesTests
 
         var beforeMidnight = new CustomerRequestValidator(new FixedTimeProvider(new DateTimeOffset(2025, 6, 14, 23, 59, 59, TimeSpan.Zero)));
         Assert.Contains(
-            new FieldError("address.livingSince", ErrorCodes.DateInFuture), beforeMidnight.Validate(request));
+            new DomainError("address.livingSince", CustomerErrorCodes.DateInFuture), beforeMidnight.Validate(request));
 
         var onTheDay = new CustomerRequestValidator(new FixedTimeProvider(new DateTimeOffset(2025, 6, 15, 23, 59, 59, TimeSpan.Zero)));
         Assert.DoesNotContain(onTheDay.Validate(request), e => e.Field == "address.livingSince");
@@ -228,7 +229,7 @@ public class AddressRulesTests
         Assert.All(errors, e =>
         {
             Assert.DoesNotContain("secret-zip", e.ToString());
-            Assert.DoesNotContain("ZZ", ErrorCodes.MessageFor(e.Code));
+            Assert.DoesNotContain("ZZ", ErrorMessages.MessageFor(e.Code));
         });
     }
 

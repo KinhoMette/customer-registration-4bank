@@ -1,4 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+
+namespace CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 /// <summary>
 /// Social Security number in the form ###-##-#### (R3.8, Q8). Create expects a trimmed value.
@@ -18,15 +21,15 @@ public sealed record Ssn
 
     public static DomainResult<Ssn> Create(string? ssn)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
 
         if (string.IsNullOrEmpty(ssn))
         {
-            errors.Add(new FieldError(Field, ErrorCodes.FieldRequired));
+            errors.Add(new DomainError(Field, CustomerErrorCodes.FieldRequired));
         }
         else if (!HasSsnShape(ssn))
         {
-            errors.Add(new FieldError(Field, ErrorCodes.SsnInvalidFormat));
+            errors.Add(new DomainError(Field, CustomerErrorCodes.SsnInvalidFormat));
         }
         else
         {
@@ -36,7 +39,7 @@ public sealed record Ssn
             var serialIsInvalid = ssn.AsSpan(7, 4) is "0000";
             if (areaIsInvalid || groupIsInvalid || serialIsInvalid)
             {
-                errors.Add(new FieldError(Field, ErrorCodes.SsnInvalidNumber));
+                errors.Add(new DomainError(Field, CustomerErrorCodes.SsnInvalidNumber));
             }
         }
 

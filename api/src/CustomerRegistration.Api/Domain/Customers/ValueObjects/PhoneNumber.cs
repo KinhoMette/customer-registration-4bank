@@ -1,4 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+
+namespace CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 /// <summary>
 /// US phone number in E.164 form (R4, D10). Create expects a normalized value: +1XXXXXXXXXX when the
@@ -10,14 +13,16 @@ public sealed record PhoneNumber
 
     private PhoneNumber(string value) => Value = value;
 
+    public override string ToString() => Value;
+
     public string Value { get; }
 
     public static DomainResult<PhoneNumber> Create(string? phone)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
 
-        if (string.IsNullOrEmpty(phone)) errors.Add(new FieldError(Field, ErrorCodes.FieldRequired));
-        else if (!IsValidE164UsPhone(phone)) errors.Add(new FieldError(Field, ErrorCodes.PhoneInvalid));
+        if (string.IsNullOrEmpty(phone)) errors.Add(new DomainError(Field, CustomerErrorCodes.FieldRequired));
+        else if (!IsValidE164UsPhone(phone)) errors.Add(new DomainError(Field, CustomerErrorCodes.PhoneInvalid));
 
         return DomainResult<PhoneNumber>.From(errors, () => new PhoneNumber(phone!));
     }

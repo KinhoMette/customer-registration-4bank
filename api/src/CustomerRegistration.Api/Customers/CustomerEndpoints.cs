@@ -1,8 +1,11 @@
+﻿using CustomerRegistration.Api.Errors;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Domain;
+using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 using Microsoft.Net.Http.Headers;
 
 namespace CustomerRegistration.Api.Customers;
@@ -99,7 +102,7 @@ public static class CustomerEndpoints
             {
                 if (!IsValidEnumValue(document.RootElement, path, enumType))
                 {
-                    return ValidationProblem(context, [new FieldError(field, ErrorCodes.EnumInvalid)]);
+                    return ValidationProblem(context, [new DomainError(field, CustomerErrorCodes.EnumInvalid)]);
                 }
             }
         }
@@ -196,15 +199,15 @@ public static class CustomerEndpoints
 
         var code = field switch
         {
-            _ when DateFields.Contains(field) => ErrorCodes.DateInvalid,
-            _ when EnumFields.Contains(field) => ErrorCodes.EnumInvalid,
-            _ when MoneyFields.Contains(field) => ErrorCodes.MoneyInvalid,
-            "creditInquiryConsent" => ErrorCodes.ConsentRequired,
-            _ when ObjectFields.Contains(field) => ErrorCodes.FieldRequired,
-            _ => ErrorCodes.StringInvalidCharacters,
+            _ when DateFields.Contains(field) => CustomerErrorCodes.DateInvalid,
+            _ when EnumFields.Contains(field) => CustomerErrorCodes.EnumInvalid,
+            _ when MoneyFields.Contains(field) => CustomerErrorCodes.MoneyInvalid,
+            "creditInquiryConsent" => CustomerErrorCodes.ConsentRequired,
+            _ when ObjectFields.Contains(field) => CustomerErrorCodes.FieldRequired,
+            _ => CustomerErrorCodes.StringInvalidCharacters,
         };
 
-        return ValidationProblem(context, [new FieldError(field, code)]);
+        return ValidationProblem(context, [new DomainError(field, code)]);
     }
 
     // "$.address.livingSince" becomes "address.livingSince". Only property names, never values.
@@ -219,14 +222,14 @@ public static class CustomerEndpoints
     private static IResult Malformed(HttpContext context) =>
         Problem(context, StatusCodes.Status400BadRequest, "malformed-request", "Malformed request body");
 
-    private static IResult ValidationProblem(HttpContext context, IReadOnlyList<FieldError> errors) =>
+    private static IResult ValidationProblem(HttpContext context, IReadOnlyList<DomainError> errors) =>
         Results.Json(
             new
             {
                 type = ProblemTypeBase + "validation",
                 title = "Validation failed",
                 status = StatusCodes.Status400BadRequest,
-                errors = errors.Select(e => new { field = e.Field, code = e.Code, message = ErrorCodes.MessageFor(e.Code) }),
+                errors = errors.Select(e => new { field = e.Field, code = e.Code, message = ErrorMessages.MessageFor(e.Code) }),
                 traceId = TraceId(context),
             },
             contentType: ProblemContentType,

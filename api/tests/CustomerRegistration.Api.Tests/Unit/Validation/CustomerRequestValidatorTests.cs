@@ -1,7 +1,7 @@
-using CustomerRegistration.Api.Customers;
+﻿using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -12,7 +12,7 @@ public class CustomerRequestValidatorTests
 {
     private static readonly CustomerRequestValidator Validator = new(new FixedTimeProvider(RequestBuilder.ClockT));
 
-    private static IReadOnlyList<FieldError> Run(CreateCustomerRequest request) =>
+    private static IReadOnlyList<DomainError> Run(CreateCustomerRequest request) =>
         Validator.Validate(CustomerRequestNormalizer.Normalize(request));
 
     // Section order documented on CustomerRequestValidator.
@@ -51,7 +51,7 @@ public class CustomerRequestValidatorTests
     {
         var errors = Run(RequestBuilder.Valid().WithConsent(consent));
 
-        Assert.Equal([new FieldError("creditInquiryConsent", ErrorCodes.ConsentRequired)], errors);
+        Assert.Equal([new DomainError("creditInquiryConsent", CustomerErrorCodes.ConsentRequired)], errors);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public class CustomerRequestValidatorTests
 
         var errors = Run(empty);
 
-        Assert.Contains(errors, e => e.Field == "creditInquiryConsent" && e.Code == ErrorCodes.ConsentRequired);
+        Assert.Contains(errors, e => e.Field == "creditInquiryConsent" && e.Code == CustomerErrorCodes.ConsentRequired);
         Assert.Equal(SectionOrder.Length, errors.Select(e => SectionOf(e.Field)).Distinct().Count());
     }
 }

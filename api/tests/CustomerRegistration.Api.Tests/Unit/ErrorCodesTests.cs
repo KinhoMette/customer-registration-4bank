@@ -1,5 +1,6 @@
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+﻿using CustomerRegistration.Api.Errors;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 
 namespace CustomerRegistration.Api.Tests.Unit;
 
@@ -8,8 +9,8 @@ public class ErrorCodesTests
     [Fact]
     public void Every_message_is_non_empty_and_has_no_placeholder()
     {
-        Assert.NotEmpty(ErrorCodes.Messages);
-        foreach (var (code, message) in ErrorCodes.Messages)
+        Assert.NotEmpty(ErrorMessages.Messages);
+        foreach (var (code, message) in ErrorMessages.Messages)
         {
             Assert.False(string.IsNullOrWhiteSpace(message), code);
             Assert.DoesNotContain("{", message);
@@ -20,6 +21,6 @@ public class ErrorCodesTests
     [Fact]
     public void MessageFor_unknown_code_throws()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => ErrorCodes.MessageFor("nope"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ErrorMessages.MessageFor("nope"));
     }
 }

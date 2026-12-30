@@ -1,7 +1,9 @@
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Domain;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 
 namespace CustomerRegistration.Api.Tests.Support;
 
@@ -12,48 +14,48 @@ namespace CustomerRegistration.Api.Tests.Support;
 /// </summary>
 public static class DomainSections
 {
-    public static List<FieldError> Identity(CreateCustomerRequest request, DateOnly today)
+    public static List<DomainError> Identity(CreateCustomerRequest request, DateOnly today)
     {
         var d = CustomerRequestValidator.ToDomain(request);
-        var errors = new List<FieldError>();
-        errors.AddRange(Domain.PersonName.Create(
+        var errors = new List<DomainError>();
+        errors.AddRange(CustomerRegistration.Api.Domain.Customers.ValueObjects.PersonName.Create(
             d.Name.GivenName, d.Name.MiddleName, d.Name.FamilyName, d.Name.Suffix).Errors);
         errors.AddRange(DateOfBirth.Create(d.DateOfBirth, today).Errors);
         errors.AddRange(Ssn.Create(d.Ssn).Errors);
         return errors;
     }
 
-    public static List<FieldError> Contact(CreateCustomerRequest request)
+    public static List<DomainError> Contact(CreateCustomerRequest request)
     {
         var d = CustomerRequestValidator.ToDomain(request);
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         errors.AddRange(Email.Create(d.Email).Errors);
         errors.AddRange(PhoneNumber.Create(d.Phone).Errors);
         return errors;
     }
 
-    public static List<FieldError> Address(CreateCustomerRequest request, DateOnly today)
+    public static List<DomainError> Address(CreateCustomerRequest request, DateOnly today)
     {
         var d = CustomerRequestValidator.ToDomain(request);
         var a = d.Address;
-        return [.. Domain.Address.Create(a.Street, a.Unit, a.City, a.State, a.Zip, a.LivingSince, d.DateOfBirth, today).Errors];
+        return [.. CustomerRegistration.Api.Domain.Customers.ValueObjects.Address.Create(a.Street, a.Unit, a.City, a.State, a.Zip, a.LivingSince, d.DateOfBirth, today).Errors];
     }
 
-    public static List<FieldError> HousingEmploymentIncome(CreateCustomerRequest request, DateOnly today)
+    public static List<DomainError> HousingEmploymentIncome(CreateCustomerRequest request, DateOnly today)
     {
         var d = CustomerRequestValidator.ToDomain(request);
-        var errors = new List<FieldError>();
-        errors.AddRange(Domain.Housing.Create(d.Housing.Status, d.Housing.MonthlyPayment).Errors);
-        errors.AddRange(Domain.Employment.Create(
+        var errors = new List<DomainError>();
+        errors.AddRange(CustomerRegistration.Api.Domain.Customers.ValueObjects.Housing.Create(d.Housing.Status, d.Housing.MonthlyPayment).Errors);
+        errors.AddRange(CustomerRegistration.Api.Domain.Customers.ValueObjects.Employment.Create(
             d.Employment.Status, d.Employment.EmployerName, d.Employment.JobTitle, d.Employment.StartDate,
             d.DateOfBirth, today).Errors);
         errors.AddRange(Money.CreateGrossAnnualIncome(d.GrossAnnualIncome).Errors);
         return errors;
     }
 
-    public static List<FieldError> GovernmentId(CreateCustomerRequest request, DateOnly today)
+    public static List<DomainError> GovernmentId(CreateCustomerRequest request, DateOnly today)
     {
         var g = CustomerRequestValidator.ToDomain(request).GovernmentId;
-        return [.. Domain.GovernmentId.Create(g.Type, g.Number, g.IssuingAuthority, g.ExpirationDate, today).Errors];
+        return [.. CustomerRegistration.Api.Domain.Customers.ValueObjects.GovernmentId.Create(g.Type, g.Number, g.IssuingAuthority, g.ExpirationDate, today).Errors];
     }
 }

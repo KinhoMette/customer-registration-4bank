@@ -1,3 +1,4 @@
+﻿using CustomerRegistration.Api.Errors;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -87,7 +88,7 @@ public sealed class CustomerPostValidationTests : IDisposable
         foreach (var e in body.GetProperty("errors").EnumerateArray())
         {
             Assert.Equal(
-                CustomerRegistration.Api.Domain.ErrorCodes.MessageFor(e.GetProperty("code").GetString()!),
+                CustomerRegistration.Api.Errors.ErrorMessages.MessageFor(e.GetProperty("code").GetString()!),
                 e.GetProperty("message").GetString());
         }
         Assert.DoesNotContain("not-an-email", raw);

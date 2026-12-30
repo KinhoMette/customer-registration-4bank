@@ -1,12 +1,14 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using CustomerRegistration.Api.Application;
 using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using CustomerRegistration.Api.Domain;
+using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 using CustomerRegistration.Api.Tests.Support;
-using Customer = CustomerRegistration.Api.Domain.Customer;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using Customer = CustomerRegistration.Api.Domain.Customers.Customer;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 
 namespace CustomerRegistration.Api.Tests.Unit.ApplicationLayer;
 
@@ -90,9 +92,9 @@ public class RegisterAndGetCustomerTests
         Assert.Equal(RegisterCustomerStatus.ValidationFailed, result.Status);
         Assert.Null(result.Customer);
         Assert.Equal(
-            [new FieldError("name.givenName", ErrorCodes.FieldRequired),
-             new FieldError("email", ErrorCodes.EmailInvalid),
-             new FieldError("creditInquiryConsent", ErrorCodes.ConsentRequired)],
+            [new DomainError("name.givenName", CustomerErrorCodes.FieldRequired),
+             new DomainError("email", CustomerErrorCodes.EmailInvalid),
+             new DomainError("creditInquiryConsent", CustomerErrorCodes.ConsentRequired)],
             result.Errors);
         Assert.Empty(_repository.Added);
         Assert.Empty(_hasher.Inputs);

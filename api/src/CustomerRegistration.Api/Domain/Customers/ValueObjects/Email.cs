@@ -1,4 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+
+namespace CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 /// <summary>
 /// Email address (R4, Q13, D10). Create expects a trimmed and lowercased value. Null and empty both
@@ -13,14 +16,16 @@ public sealed record Email
 
     private Email(string value) => Value = value;
 
+    public override string ToString() => Value;
+
     public string Value { get; }
 
     public static DomainResult<Email> Create(string? email)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
 
-        if (string.IsNullOrEmpty(email)) errors.Add(new FieldError(Field, ErrorCodes.FieldRequired));
-        else if (!IsValidEmail(email)) errors.Add(new FieldError(Field, ErrorCodes.EmailInvalid));
+        if (string.IsNullOrEmpty(email)) errors.Add(new DomainError(Field, CustomerErrorCodes.FieldRequired));
+        else if (!IsValidEmail(email)) errors.Add(new DomainError(Field, CustomerErrorCodes.EmailInvalid));
 
         return DomainResult<Email>.From(errors, () => new Email(email!));
     }

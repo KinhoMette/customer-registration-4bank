@@ -1,7 +1,7 @@
-using CustomerRegistration.Api.Customers;
+﻿using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -10,15 +10,15 @@ namespace CustomerRegistration.Api.Tests.Unit.Validation;
 // normalizer first, as in production.
 public class ContactRulesTests
 {
-    private static List<FieldError> Run(CreateCustomerRequest request)
+    private static List<DomainError> Run(CreateCustomerRequest request)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         errors.AddRange(DomainSections.Contact(CustomerRequestNormalizer.Normalize(request)));
         return errors;
     }
 
-    private static void AssertOnly(List<FieldError> errors, string field, string code) =>
-        Assert.Equal([new FieldError(field, code)], errors);
+    private static void AssertOnly(List<DomainError> errors, string field, string code) =>
+        Assert.Equal([new DomainError(field, code)], errors);
 
     private static string EmailOfLength(int total)
     {
@@ -69,7 +69,7 @@ public class ContactRulesTests
         Assert.Equal(254, at254.Length);
         Assert.Equal(255, at255.Length);
         Assert.Empty(Run(RequestBuilder.Valid().WithEmail(at254)));
-        AssertOnly(Run(RequestBuilder.Valid().WithEmail(at255)), "email", ErrorCodes.EmailInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithEmail(at255)), "email", CustomerErrorCodes.EmailInvalid);
     }
 
     // D10: local part 1 to 64 characters.
@@ -79,7 +79,7 @@ public class ContactRulesTests
         Assert.Empty(Run(RequestBuilder.Valid().WithEmail(new string('a', 64) + "@example.com")));
         AssertOnly(
             Run(RequestBuilder.Valid().WithEmail(new string('a', 65) + "@example.com")),
-            "email", ErrorCodes.EmailInvalid);
+            "email", CustomerErrorCodes.EmailInvalid);
     }
 
     // TC-R4-005
@@ -88,7 +88,7 @@ public class ContactRulesTests
     [InlineData("")]
     [InlineData("   ")]
     public void Missing_email_is_required(string? value) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithEmail(value)), "email", ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithEmail(value)), "email", CustomerErrorCodes.FieldRequired);
 
     // TC-R4-006, 009, 010 (ASCII-only decision is pending with the owner)
     [Theory]
@@ -113,7 +113,7 @@ public class ContactRulesTests
     [InlineData("jos\u00e9@example.com")]
     [InlineData("a@exa\u00e9mple.com")]
     public void Invalid_email_syntax_is_rejected(string email) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithEmail(email)), "email", ErrorCodes.EmailInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithEmail(email)), "email", CustomerErrorCodes.EmailInvalid);
 
     [Fact]
     public void Email_domain_label_boundary_is_63()
@@ -121,7 +121,7 @@ public class ContactRulesTests
         Assert.Empty(Run(RequestBuilder.Valid().WithEmail("a@" + new string('b', 63) + ".com")));
         AssertOnly(
             Run(RequestBuilder.Valid().WithEmail("a@" + new string('b', 64) + ".com")),
-            "email", ErrorCodes.EmailInvalid);
+            "email", CustomerErrorCodes.EmailInvalid);
     }
 
     // TC-R4-013, 017, 018
@@ -152,7 +152,7 @@ public class ContactRulesTests
     [InlineData("")]
     [InlineData("  ")]
     public void Missing_phone_is_required(string? value) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithPhone(value)), "phone", ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithPhone(value)), "phone", CustomerErrorCodes.FieldRequired);
 
     // TC-R4-021 to 024
     [Theory]
@@ -161,7 +161,7 @@ public class ContactRulesTests
     [InlineData("+1 (512) 055-0198")]
     [InlineData("+1 (512) 155-0198")]
     public void Area_code_or_exchange_starting_with_0_or_1_is_rejected(string phone) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithPhone(phone)), "phone", ErrorCodes.PhoneInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithPhone(phone)), "phone", CustomerErrorCodes.PhoneInvalid);
 
     // TC-R4-025, 026, 027, 028
     [Theory]
@@ -176,7 +176,7 @@ public class ContactRulesTests
     [InlineData("512-555-0198, 512-555-0199")]
     [InlineData("not a phone")]
     public void Other_country_wrong_digit_count_letters_and_lists_are_rejected(string phone) =>
-        AssertOnly(Run(RequestBuilder.Valid().WithPhone(phone)), "phone", ErrorCodes.PhoneInvalid);
+        AssertOnly(Run(RequestBuilder.Valid().WithPhone(phone)), "phone", CustomerErrorCodes.PhoneInvalid);
 
     // An un-normalized value must never pass: the validator accepts only +1 and 10 ASCII digits.
     [Theory]
@@ -186,9 +186,9 @@ public class ContactRulesTests
     [InlineData("+1512555019\u0668")]
     public void Phone_that_skipped_normalization_is_rejected(string phone)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         errors.AddRange(DomainSections.Contact(RequestBuilder.Valid().WithPhone(phone)));
-        AssertOnly(errors, "phone", ErrorCodes.PhoneInvalid);
+        AssertOnly(errors, "phone", CustomerErrorCodes.PhoneInvalid);
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public class ContactRulesTests
     {
         var errors = Run(RequestBuilder.Valid().WithEmail("secret-value").WithPhone("secret-phone"));
         Assert.Equal(
-            [new FieldError("email", ErrorCodes.EmailInvalid), new FieldError("phone", ErrorCodes.PhoneInvalid)],
+            [new DomainError("email", CustomerErrorCodes.EmailInvalid), new DomainError("phone", CustomerErrorCodes.PhoneInvalid)],
             errors);
         Assert.DoesNotContain(errors, e => e.Field.Contains("secret") || e.Code.Contains("secret"));
     }
@@ -207,7 +207,7 @@ public class ContactRulesTests
         var validator = new CustomerRequestValidator(new FixedTimeProvider(RequestBuilder.ClockT));
         var errors = validator.Validate(RequestBuilder.Valid().WithEmail("bad").WithPhone(null));
         Assert.Equal(
-            [new FieldError("email", ErrorCodes.EmailInvalid), new FieldError("phone", ErrorCodes.FieldRequired)],
+            [new DomainError("email", CustomerErrorCodes.EmailInvalid), new DomainError("phone", CustomerErrorCodes.FieldRequired)],
             errors);
     }
 }

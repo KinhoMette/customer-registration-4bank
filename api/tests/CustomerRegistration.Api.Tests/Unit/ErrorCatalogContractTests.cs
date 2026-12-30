@@ -1,18 +1,19 @@
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+﻿using CustomerRegistration.Api.Errors;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 using YamlDotNet.RepresentationModel;
 
 namespace CustomerRegistration.Api.Tests.Unit;
 
-/// <summary>Keeps ErrorCodes.cs and x-error-codes in docs/api/openapi.yaml identical.</summary>
+/// <summary>Keeps CustomerErrorCodes.cs and x-error-codes in docs/api/openapi.yaml identical.</summary>
 public class ErrorCatalogContractTests
 {
     [Fact]
     public void Contract_and_code_list_the_same_error_codes()
     {
         var contractCodes = ReadContractCodes();
-        var codeCodes = ErrorCodes.All.ToList();
+        var codeCodes = ErrorMessages.All.ToList();
 
         Assert.NotEmpty(contractCodes);
         Assert.Empty(contractCodes.GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key));
@@ -21,9 +22,9 @@ public class ErrorCatalogContractTests
         var missingInContract = codeCodes.Except(contractCodes).OrderBy(c => c).ToList();
 
         Assert.True(missingInCode.Count == 0,
-            "In openapi.yaml but not in ErrorCodes.cs: " + string.Join(", ", missingInCode));
+            "In openapi.yaml but not in CustomerErrorCodes.cs: " + string.Join(", ", missingInCode));
         Assert.True(missingInContract.Count == 0,
-            "In ErrorCodes.cs but not in openapi.yaml: " + string.Join(", ", missingInContract));
+            "In CustomerErrorCodes.cs but not in openapi.yaml: " + string.Join(", ", missingInContract));
     }
 
     private static List<string> ReadContractCodes()

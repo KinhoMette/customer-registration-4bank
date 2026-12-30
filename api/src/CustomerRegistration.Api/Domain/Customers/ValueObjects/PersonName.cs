@@ -1,4 +1,7 @@
-namespace CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+
+namespace CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 /// <summary>
 /// Customer name (R3, Q6, D11). Create expects normalized input: strings trimmed, typographic apostrophe
@@ -22,10 +25,13 @@ public sealed record PersonName
     public string FamilyName { get; }
     public string? Suffix { get; }
 
+    public override string ToString() =>
+        string.Join(' ', new[] { GivenName, MiddleName, FamilyName, Suffix }.Where(p => p is not null));
+
     public static DomainResult<PersonName> Create(
         string? givenName, string? middleName, string? familyName, string? suffix)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         ValidatePart("name.givenName", givenName, required: true, PartMaxLength, errors);
         ValidatePart("name.middleName", middleName, required: false, PartMaxLength, errors);
         ValidatePart("name.familyName", familyName, required: true, PartMaxLength, errors);
@@ -35,29 +41,29 @@ public sealed record PersonName
     }
 
     private static void ValidatePart(
-        string field, string? value, bool required, int maxLength, List<FieldError> errors)
+        string field, string? value, bool required, int maxLength, List<DomainError> errors)
     {
         if (value is null)
         {
-            if (required) errors.Add(new FieldError(field, ErrorCodes.FieldRequired));
+            if (required) errors.Add(new DomainError(field, CustomerErrorCodes.FieldRequired));
             return;
         }
 
         if (value.Length == 0)
         {
-            errors.Add(new FieldError(field, required ? ErrorCodes.FieldRequired : ErrorCodes.StringEmpty));
+            errors.Add(new DomainError(field, required ? CustomerErrorCodes.FieldRequired : CustomerErrorCodes.StringEmpty));
             return;
         }
 
         if (!HasOnlyAllowedCharacters(value) || !value.Any(char.IsLetter))
         {
-            errors.Add(new FieldError(field, ErrorCodes.StringInvalidCharacters));
+            errors.Add(new DomainError(field, CustomerErrorCodes.StringInvalidCharacters));
             return;
         }
 
         if (value.Length > maxLength)
         {
-            errors.Add(new FieldError(field, ErrorCodes.StringTooLong));
+            errors.Add(new DomainError(field, CustomerErrorCodes.StringTooLong));
         }
     }
 

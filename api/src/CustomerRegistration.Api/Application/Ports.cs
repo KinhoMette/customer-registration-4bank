@@ -1,4 +1,6 @@
-using CustomerRegistration.Api.Domain;
+﻿using CustomerRegistration.Api.Domain.Common;
+using CustomerRegistration.Api.Domain.Customers;
+using CustomerRegistration.Api.Domain.Customers.ValueObjects;
 
 namespace CustomerRegistration.Api.Application;
 

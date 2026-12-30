@@ -1,4 +1,5 @@
-namespace CustomerRegistration.Api.Domain;
+﻿
+namespace CustomerRegistration.Api.Domain.Customers;
 
 /// <summary>
 /// Proof that the customer accepted the credit inquiry consent. It is created only inside the Customer

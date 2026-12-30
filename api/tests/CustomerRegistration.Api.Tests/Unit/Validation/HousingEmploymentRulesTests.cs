@@ -1,7 +1,7 @@
-using CustomerRegistration.Api.Customers;
+﻿using CustomerRegistration.Api.Customers;
 using CustomerRegistration.Api.Customers.Validation;
-using ErrorCodes = CustomerRegistration.Api.Domain.ErrorCodes;
-using FieldError = CustomerRegistration.Api.Domain.FieldError;
+using CustomerErrorCodes = CustomerRegistration.Api.Domain.Customers.CustomerErrorCodes;
+using DomainError = CustomerRegistration.Api.Domain.Common.DomainError;
 using CustomerRegistration.Api.Tests.Support;
 
 namespace CustomerRegistration.Api.Tests.Unit.Validation;
@@ -12,16 +12,16 @@ public class HousingEmploymentRulesTests
     private const string Payment = "housing.monthlyPayment";
     private const string Income = "grossAnnualIncome";
 
-    private static List<FieldError> Run(CreateCustomerRequest request, DateOnly? today = null)
+    private static List<DomainError> Run(CreateCustomerRequest request, DateOnly? today = null)
     {
-        var errors = new List<FieldError>();
+        var errors = new List<DomainError>();
         errors.AddRange(DomainSections.HousingEmploymentIncome(
             CustomerRequestNormalizer.Normalize(request), today ?? RequestBuilder.TodayT));
         return errors;
     }
 
-    private static void AssertOnly(List<FieldError> errors, string field, string code) =>
-        Assert.Equal([new FieldError(field, code)], errors);
+    private static void AssertOnly(List<DomainError> errors, string field, string code) =>
+        Assert.Equal([new DomainError(field, code)], errors);
 
     private static CreateCustomerRequest Housing(HousingStatus? status, decimal? payment) =>
         RequestBuilder.Valid().WithHousing(status, payment);
@@ -64,14 +64,14 @@ public class HousingEmploymentRulesTests
     [Fact]
     public void Missing_housing_status_is_required()
     {
-        AssertOnly(Run(Housing(null, null)), "housing.status", ErrorCodes.FieldRequired);
-        AssertOnly(Run(RequestBuilder.Valid().WithHousing((HousingRequest?)null)), "housing.status", ErrorCodes.FieldRequired);
+        AssertOnly(Run(Housing(null, null)), "housing.status", CustomerErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithHousing((HousingRequest?)null)), "housing.status", CustomerErrorCodes.FieldRequired);
     }
 
     // TC-R6-023 (the JSON layer rejects lowercase and numeric text). An undefined enum value is enum.invalid.
     [Fact]
     public void Undefined_housing_status_is_enum_invalid() =>
-        AssertOnly(Run(Housing((HousingStatus)99, null)), "housing.status", ErrorCodes.EnumInvalid);
+        AssertOnly(Run(Housing((HousingStatus)99, null)), "housing.status", CustomerErrorCodes.EnumInvalid);
 
     // TC-R6-003 to 006, 012, 020, 021: boundaries for the three statuses that accept a payment.
     [Theory]
@@ -84,12 +84,12 @@ public class HousingEmploymentRulesTests
         Assert.Empty(Run(Housing(status, 100000.00m)));
         Assert.Empty(Run(Housing(status, 1850m)));
         Assert.Empty(Run(Housing(status, 1850.5m)));
-        AssertOnly(Run(Housing(status, 100000.01m)), Payment, ErrorCodes.MoneyOutOfRange);
+        AssertOnly(Run(Housing(status, 100000.01m)), Payment, CustomerErrorCodes.MoneyOutOfRange);
         // TC-R6-022 (inferred): "same range" means 0.00 is rejected for OTHER too.
-        AssertOnly(Run(Housing(status, 0m)), Payment, ErrorCodes.MoneyOutOfRange);
-        AssertOnly(Run(Housing(status, -0.01m)), Payment, ErrorCodes.MoneyOutOfRange);
-        AssertOnly(Run(Housing(status, -1m)), Payment, ErrorCodes.MoneyOutOfRange);
-        AssertOnly(Run(Housing(status, 99999999999999999999m)), Payment, ErrorCodes.MoneyOutOfRange);
+        AssertOnly(Run(Housing(status, 0m)), Payment, CustomerErrorCodes.MoneyOutOfRange);
+        AssertOnly(Run(Housing(status, -0.01m)), Payment, CustomerErrorCodes.MoneyOutOfRange);
+        AssertOnly(Run(Housing(status, -1m)), Payment, CustomerErrorCodes.MoneyOutOfRange);
+        AssertOnly(Run(Housing(status, 99999999999999999999m)), Payment, CustomerErrorCodes.MoneyOutOfRange);
     }
 
     // TC-R6-008
@@ -99,8 +99,8 @@ public class HousingEmploymentRulesTests
     [InlineData(HousingStatus.OTHER)]
     public void Payment_with_more_than_two_decimals_is_invalid(HousingStatus status)
     {
-        AssertOnly(Run(Housing(status, 1850.001m)), Payment, ErrorCodes.MoneyInvalid);
-        AssertOnly(Run(Housing(status, 0.001m)), Payment, ErrorCodes.MoneyInvalid);
+        AssertOnly(Run(Housing(status, 1850.001m)), Payment, CustomerErrorCodes.MoneyInvalid);
+        AssertOnly(Run(Housing(status, 0.001m)), Payment, CustomerErrorCodes.MoneyInvalid);
     }
 
     // TC-R6-010
@@ -108,7 +108,7 @@ public class HousingEmploymentRulesTests
     [InlineData(HousingStatus.RENT)]
     [InlineData(HousingStatus.OWN_MORTGAGE)]
     public void Payment_is_required_for_rent_and_mortgage(HousingStatus status) =>
-        AssertOnly(Run(Housing(status, null)), Payment, ErrorCodes.FieldRequired);
+        AssertOnly(Run(Housing(status, null)), Payment, CustomerErrorCodes.FieldRequired);
 
     // TC-R6-015, 016, 018: any value, including 0, is rejected.
     [Theory]
@@ -117,7 +117,7 @@ public class HousingEmploymentRulesTests
     [InlineData(HousingStatus.LIVING_WITH_FAMILY, 1000.00)]
     [InlineData(HousingStatus.LIVING_WITH_FAMILY, 0.0)]
     public void Payment_is_not_allowed_for_free_and_clear_or_family(HousingStatus status, double payment) =>
-        AssertOnly(Run(Housing(status, (decimal)payment)), Payment, ErrorCodes.FieldNotAllowed);
+        AssertOnly(Run(Housing(status, (decimal)payment)), Payment, CustomerErrorCodes.FieldNotAllowed);
 
     // ---- R7 employment ----
 
@@ -136,13 +136,13 @@ public class HousingEmploymentRulesTests
     [Fact]
     public void Missing_employment_status_is_required()
     {
-        AssertOnly(Run(Employment(null)), "employment.status", ErrorCodes.FieldRequired);
-        AssertOnly(Run(RequestBuilder.Valid().WithEmployment((EmploymentRequest?)null)), "employment.status", ErrorCodes.FieldRequired);
+        AssertOnly(Run(Employment(null)), "employment.status", CustomerErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithEmployment((EmploymentRequest?)null)), "employment.status", CustomerErrorCodes.FieldRequired);
     }
 
     [Fact]
     public void Undefined_employment_status_is_enum_invalid() =>
-        AssertOnly(Run(Employment((EmploymentStatus)99)), "employment.status", ErrorCodes.EnumInvalid);
+        AssertOnly(Run(Employment((EmploymentStatus)99)), "employment.status", CustomerErrorCodes.EnumInvalid);
 
     // TC-R7-005, 006, 007, 010: missing, empty, and whitespace-only (trimmed to empty) are required.
     [Theory]
@@ -152,10 +152,10 @@ public class HousingEmploymentRulesTests
         var valid = ValidEmployment(status);
         foreach (var value in new string?[] { null, "", "   " })
         {
-            AssertOnly(Run(valid.WithEmployerName(value)), "employment.employerName", ErrorCodes.FieldRequired);
-            AssertOnly(Run(valid.WithJobTitle(value)), "employment.jobTitle", ErrorCodes.FieldRequired);
+            AssertOnly(Run(valid.WithEmployerName(value)), "employment.employerName", CustomerErrorCodes.FieldRequired);
+            AssertOnly(Run(valid.WithJobTitle(value)), "employment.jobTitle", CustomerErrorCodes.FieldRequired);
         }
-        AssertOnly(Run(valid.WithEmploymentStartDate(null)), "employment.startDate", ErrorCodes.FieldRequired);
+        AssertOnly(Run(valid.WithEmploymentStartDate(null)), "employment.startDate", CustomerErrorCodes.FieldRequired);
     }
 
     // TC-R7-008, 009
@@ -167,8 +167,8 @@ public class HousingEmploymentRulesTests
         Assert.Empty(Run(valid.WithEmployerName(new string('a', 100))));
         Assert.Empty(Run(valid.WithJobTitle("a")));
         Assert.Empty(Run(valid.WithJobTitle(new string('a', 100))));
-        AssertOnly(Run(valid.WithEmployerName(new string('a', 101))), "employment.employerName", ErrorCodes.StringTooLong);
-        AssertOnly(Run(valid.WithJobTitle(new string('a', 101))), "employment.jobTitle", ErrorCodes.StringTooLong);
+        AssertOnly(Run(valid.WithEmployerName(new string('a', 101))), "employment.employerName", CustomerErrorCodes.StringTooLong);
+        AssertOnly(Run(valid.WithJobTitle(new string('a', 101))), "employment.jobTitle", CustomerErrorCodes.StringTooLong);
     }
 
     // TC-R7-011, 012, 013
@@ -179,8 +179,8 @@ public class HousingEmploymentRulesTests
         foreach (var name in new[] { "AT&T", "Dell Technologies", "3M", "Ben & Jerry's", "Caf\u00e9 \u00c9clair", "  Example Corp  " })
             Assert.Empty(Run(valid.WithEmployerName(name)));
 
-        AssertOnly(Run(valid.WithEmployerName("Bad\tName")), "employment.employerName", ErrorCodes.StringInvalidCharacters);
-        AssertOnly(Run(valid.WithJobTitle("Bad\nTitle")), "employment.jobTitle", ErrorCodes.StringInvalidCharacters);
+        AssertOnly(Run(valid.WithEmployerName("Bad\tName")), "employment.employerName", CustomerErrorCodes.StringInvalidCharacters);
+        AssertOnly(Run(valid.WithJobTitle("Bad\nTitle")), "employment.jobTitle", CustomerErrorCodes.StringInvalidCharacters);
     }
 
     // TC-R7-014 to 017, 018 (D6): any value, even an empty string, is rejected. Null is not provided.
@@ -188,17 +188,17 @@ public class HousingEmploymentRulesTests
     [MemberData(nameof(NotEmployedStatuses))]
     public void Employer_fields_are_not_allowed_for_non_employed_statuses(EmploymentStatus status)
     {
-        AssertOnly(Run(Employment(status, employer: "Example Corp")), "employment.employerName", ErrorCodes.FieldNotAllowed);
-        AssertOnly(Run(Employment(status, title: "Analyst")), "employment.jobTitle", ErrorCodes.FieldNotAllowed);
-        AssertOnly(Run(Employment(status, start: new DateOnly(2021, 6, 1))), "employment.startDate", ErrorCodes.FieldNotAllowed);
-        AssertOnly(Run(Employment(status, employer: "")), "employment.employerName", ErrorCodes.FieldNotAllowed);
+        AssertOnly(Run(Employment(status, employer: "Example Corp")), "employment.employerName", CustomerErrorCodes.FieldNotAllowed);
+        AssertOnly(Run(Employment(status, title: "Analyst")), "employment.jobTitle", CustomerErrorCodes.FieldNotAllowed);
+        AssertOnly(Run(Employment(status, start: new DateOnly(2021, 6, 1))), "employment.startDate", CustomerErrorCodes.FieldNotAllowed);
+        AssertOnly(Run(Employment(status, employer: "")), "employment.employerName", CustomerErrorCodes.FieldNotAllowed);
 
         var all = Run(Employment(status, "Example Corp", "Analyst", new DateOnly(2021, 6, 1)));
         Assert.Equal(
             [
-                new FieldError("employment.employerName", ErrorCodes.FieldNotAllowed),
-                new FieldError("employment.jobTitle", ErrorCodes.FieldNotAllowed),
-                new FieldError("employment.startDate", ErrorCodes.FieldNotAllowed),
+                new DomainError("employment.employerName", CustomerErrorCodes.FieldNotAllowed),
+                new DomainError("employment.jobTitle", CustomerErrorCodes.FieldNotAllowed),
+                new DomainError("employment.startDate", CustomerErrorCodes.FieldNotAllowed),
             ],
             all);
     }
@@ -211,16 +211,16 @@ public class HousingEmploymentRulesTests
         var dob = valid.DateOfBirth!.Value;
 
         Assert.Empty(Run(valid.WithEmploymentStartDate(RequestBuilder.TodayT)));
-        AssertOnly(Run(valid.WithEmploymentStartDate(RequestBuilder.TodayT.AddDays(1))), "employment.startDate", ErrorCodes.DateInFuture);
+        AssertOnly(Run(valid.WithEmploymentStartDate(RequestBuilder.TodayT.AddDays(1))), "employment.startDate", CustomerErrorCodes.DateInFuture);
         Assert.Empty(Run(valid.WithEmploymentStartDate(dob)));
-        AssertOnly(Run(valid.WithEmploymentStartDate(dob.AddDays(-1))), "employment.startDate", ErrorCodes.DateBeforeBirth);
+        AssertOnly(Run(valid.WithEmploymentStartDate(dob.AddDays(-1))), "employment.startDate", CustomerErrorCodes.DateBeforeBirth);
     }
 
     [Fact]
     public void Start_date_uses_the_injected_clock_date()
     {
         var valid = ValidEmployment(EmploymentStatus.EMPLOYED_FULL_TIME).WithEmploymentStartDate(new DateOnly(2025, 6, 15));
-        AssertOnly(Run(valid, new DateOnly(2025, 6, 14)), "employment.startDate", ErrorCodes.DateInFuture);
+        AssertOnly(Run(valid, new DateOnly(2025, 6, 14)), "employment.startDate", CustomerErrorCodes.DateInFuture);
         Assert.Empty(Run(valid, new DateOnly(2025, 6, 15)));
     }
 
@@ -260,7 +260,7 @@ public class HousingEmploymentRulesTests
     // TC-R7-029
     [Fact]
     public void Missing_income_is_required() =>
-        AssertOnly(Run(RequestBuilder.Valid().WithGrossAnnualIncome(null)), Income, ErrorCodes.FieldRequired);
+        AssertOnly(Run(RequestBuilder.Valid().WithGrossAnnualIncome(null)), Income, CustomerErrorCodes.FieldRequired);
 
     // TC-R7-026, 032, 035
     [Theory]
@@ -271,7 +271,7 @@ public class HousingEmploymentRulesTests
     public void Income_outside_the_range_is_out_of_range(string value) =>
         AssertOnly(
             Run(RequestBuilder.Valid().WithGrossAnnualIncome(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture))),
-            Income, ErrorCodes.MoneyOutOfRange);
+            Income, CustomerErrorCodes.MoneyOutOfRange);
 
     // TC-R7-034
     [Theory]
@@ -280,7 +280,7 @@ public class HousingEmploymentRulesTests
     public void Income_with_more_than_two_decimals_is_invalid(string value) =>
         AssertOnly(
             Run(RequestBuilder.Valid().WithGrossAnnualIncome(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture))),
-            Income, ErrorCodes.MoneyInvalid);
+            Income, CustomerErrorCodes.MoneyInvalid);
 
     [Fact]
     public void Errors_never_contain_submitted_values()
